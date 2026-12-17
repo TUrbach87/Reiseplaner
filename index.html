@@ -276,6 +276,41 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Reiseführer */
+.dlg.guide{width:min(580px,96vw);position:relative;padding:0}
+.guide-hero{height:70px;background:linear-gradient(135deg,#1d2a4d,#0d1426)}
+.guide-hero.has-img{height:220px;background-size:cover;background-position:center;position:relative}
+.guide-hero.has-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--panel) 100%)}
+.guide-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;padding:0;justify-content:center;background:rgba(11,17,32,.7);backdrop-filter:blur(6px);z-index:2}
+.guide h2{font-size:27px!important;margin-top:-6px!important}
+.guide-desc{color:var(--gold2);font-size:13px;margin:-6px 0 2px}
+.guide-text{font-size:14px;line-height:1.65;color:#e4e7ee;margin:0}
+.guide-text.muted{color:var(--muted)}
+.guide-link{display:inline-flex;align-items:center;gap:6px;color:var(--gold2);font-size:13px;text-decoration:none;align-self:flex-start}
+.guide-link:hover{text-decoration:underline}
+.guide-load{color:var(--muted);font-size:14px;display:flex;gap:8px;align-items:center}
+.guide-load .ti{animation:spin 1s linear infinite;color:var(--gold)}
+.guide-sec{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;display:flex;flex-direction:column;gap:10px}
+.guide-sec-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600}
+.guide-sec-h .ti{color:var(--gold);font-size:17px}
+.guide-sec-h small{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:400;color:var(--faint);font-size:11px}
+.guide-chips{display:flex;flex-wrap:wrap;gap:6px}
+.guide-chips a{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--ink);text-decoration:none}
+.guide-chips a:hover{border-color:var(--gold);color:var(--gold2)}
+.guide-near{display:flex;flex-direction:column;gap:6px}
+.gn{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.gn img,.gn-ph{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;background:#1a2440;display:grid;place-items:center;color:var(--faint)}
+.gn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gn-t a{color:var(--ink);text-decoration:none;font-weight:500;font-size:14px}
+.gn-t a:hover{color:var(--gold2)}
+.gn-t small{color:var(--faint);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gn button{font-size:12px;padding:5px 10px;flex:none}
+.guide-foot{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.guide-foot input{font-size:13px;padding:7px 10px}
+.guide-foot button{padding:6px 12px;flex:0 0 auto}
+.guide-src{font-size:11px;color:var(--faint)}
+.linklike{border:0;background:none;padding:0;color:var(--gold2);font-size:11px;text-decoration:underline;display:inline}
+
 /* Kalender-Export */
 .hero-acts{display:flex;gap:6px}
 .cal-opts{display:flex;flex-direction:column;gap:2px}
@@ -734,6 +769,15 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
       <p class="dlg-text" style="font-size:12px">Alle Stopps wechseln samt Reihenfolge den Tag. Unterkünfte bleiben an ihren Daten, weil sie gebucht sind.</p>
       <div class="dlg-bar"><span class="sp"></span><button type="button" id="swapClose">Abbrechen</button></div>
     </div>
+  </div>
+</div>
+
+<!-- Reiseführer zu einem Stopp -->
+<div class="modal" id="guideDlg" hidden>
+  <div class="dlg guide">
+    <div class="guide-hero" id="gHero"></div>
+    <button type="button" class="guide-x" id="guideClose" aria-label="Schließen"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="dlg-body" id="gBody"></div>
   </div>
 </div>
 
@@ -1260,6 +1304,7 @@ function stopCard(s, num, ds, color){
       </div>
       <div class="actions">
         <button class="show" title="Auf der Karte zeigen">${ti('focus-2', 'Zeigen')}</button>
+        <button class="guide-btn" title="Reiseführer: Infos, Fotos und Sehenswertes in der Nähe">${ti('book-2', 'Infos')}</button>
         <a class="btn" target="_blank" rel="noopener" title="In Google Maps öffnen" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}">${ti('brand-google-maps', 'Maps')}</a>
         <a class="btn" target="_blank" rel="noopener" title="TikTok-Videos zu diesem Ort suchen" href="https://www.tiktok.com/search?q=${encodeURIComponent(s.name)}">${ti('brand-tiktok', 'Suchen')}</a>
         <button class="tt-add tt" title="TikTok-Video an diesen Ort heften">${ti('video-plus', 'Video')}</button>
@@ -1283,6 +1328,7 @@ function stopCard(s, num, ds, color){
   };
   wrap.querySelector('.del').onclick = () => { state.stops = state.stops.filter(x => x.id !== s.id); save(); render(); };
   wrap.querySelector('.show').onclick = () => map.flyTo([s.lat, s.lon], 15);
+  wrap.querySelector('.guide-btn').onclick = () => openGuide(s);
 
   // Angeheftete Videos
   const vids = wrap.querySelector('.vids');
@@ -1786,6 +1832,158 @@ $('#budAdd').onclick = async () => {
   $('#budText').focus();
 };
 ['budText', 'budAmt'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#budAdd').click(); }));
+
+// ---------- Reiseführer pro Stopp ----------
+// Wikipedia (Beschreibung + Foto), Wikivoyage (Reiseführer der Stadt mit Kapiteln) und Sehenswürdigkeiten
+// im Umkreis. Ergebnisse werden im Browser gespeichert – so sind sie unterwegs auch offline lesbar.
+const WP = 'https://de.wikipedia.org', WV = 'https://de.wikivoyage.org';
+const guideCache = readJson('reiseplaner.guide', {});
+function saveGuideCache(){
+  const keys = Object.keys(guideCache);
+  if (keys.length > 150) keys.sort((a, b) => guideCache[a].at - guideCache[b].at).slice(0, keys.length - 150).forEach(k => delete guideCache[k]);
+  try { localStorage.setItem('reiseplaner.guide', JSON.stringify(guideCache)); } catch {}
+}
+const STOP_WORDS = new Set(['zu', 'von', 'der', 'die', 'das', 'in', 'am', 'im', 'de', 'di', 'del', 'della', 'la', 'le', 'il', 'the', 'of']);
+const tokens = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ß ]/g, ' ').split(/\s+/).filter(w => w && !STOP_WORDS.has(w));
+// Wie gut passt ein Artikeltitel zum Stoppnamen? 1 = alle Wörter des Namens kommen im Titel vor
+function nameScore(name, title){
+  const a = tokens(name), b = new Set(tokens(title.replace(/\(.*\)/, '')));
+  if (!a.length) return 0;
+  return a.filter(w => b.has(w) || [...b].some(x => x.length > 4 && (x.startsWith(w) || w.startsWith(x)))).length / a.length;
+}
+async function wikiSummary(base, title){
+  const r = await fetch(`${base}/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`);
+  if (!r.ok) return null;
+  const d = await r.json();
+  if (d.type === 'disambiguation') return null;
+  return { title: d.title, desc: d.description || '', extract: d.extract || '', thumb: d.thumbnail?.source || '',
+    url: d.content_urls?.desktop?.page || `${base}/wiki/${encodeURIComponent(d.title)}` };
+}
+const geoSearch = async (lat, lon, radius = 1500, limit = 30) =>
+  ((await (await fetch(`${WP}/w/api.php?action=query&list=geosearch&gscoord=${lat}|${lon}&gsradius=${radius}&gslimit=${limit}&format=json&origin=*`)).json()).query?.geosearch || []);
+
+async function findArticle(s, geo){
+  // 1. Artikel ganz in der Nähe, deren Titel zum Namen passt (z. B. „Dom Florenz“ → „Dom zu Florenz“)
+  const scored = geo.map(g => ({ ...g, sc: nameScore(s.name, g.title) })).filter(g => g.sc >= .6)
+    .sort((a, b) => b.sc - a.sc || a.dist - b.dist);
+  if (scored.length) return scored[0].title;
+  // 2. Volltextsuche nach dem Namen, aber nur Treffer in der Nähe (max. 40 km) – sonst landet man woanders
+  try {
+    const d = await (await fetch(`${WP}/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(s.name)}&gsrlimit=6&prop=coordinates&format=json&formatversion=2&origin=*`)).json();
+    const near = (d.query?.pages || []).sort((a, b) => a.index - b.index)
+      .find(p => p.coordinates && airDist(s, { lat: p.coordinates[0].lat, lon: p.coordinates[0].lon }) < 40000);
+    if (near) return near.title;
+  } catch {}
+  // 3. Sonst der allernächste Artikel, falls direkt am Ort (unter 60 m)
+  return geo[0] && geo[0].dist < 60 ? geo[0].title : null;
+}
+
+async function findVoyage(s){
+  const names = [s.name];
+  try {
+    const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=10&accept-language=de&lat=${s.lat}&lon=${s.lon}`)).json();
+    const a = d.address || {};
+    [a.city, a.town, a.village, a.municipality, a.county, a.state].filter(Boolean).forEach(x => names.push(x));
+  } catch {}
+  for (const n of [...new Set(names)]) {
+    const r = await wikiSummary(WV, n).catch(() => null);
+    if (!r) continue;
+    // Einleitung etwas ausführlicher holen (die Kurzfassung ist bei Wikivoyage oft nur ein Motto)
+    try {
+      const d = await (await fetch(`${WV}/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=700&titles=${encodeURIComponent(r.title)}&format=json&formatversion=2&origin=*`)).json();
+      const ex = d.query?.pages?.[0]?.extract;
+      if (ex && ex.length > r.extract.length) r.extract = ex;
+    } catch {}
+    try {
+      const d = await (await fetch(`${WV}/w/api.php?action=parse&page=${encodeURIComponent(r.title)}&prop=sections&format=json&origin=*&redirects=1`)).json();
+      r.sections = (d.parse?.sections || []).filter(x => x.toclevel === 1).map(x => ({ name: stripTags(x.line), anchor: x.anchor })).slice(0, 16);
+    } catch { r.sections = []; }
+    return r;
+  }
+  return null;
+}
+
+async function loadGuide(s, force){
+  const key = `${s.id}:${s.lat.toFixed(4)},${s.lon.toFixed(4)}:${s.wiki || ''}`;
+  if (!force && guideCache[key]) return guideCache[key];
+  const geo = await geoSearch(s.lat, s.lon).catch(() => []);
+  const title = s.wiki || await findArticle(s, geo);
+  let [wp, wv] = await Promise.all([title ? wikiSummary(WP, title).catch(() => null) : null, findVoyage(s)]);
+  // Selbst eingegebener Titel nicht exakt vorhanden? Dann den besten Suchtreffer nehmen
+  if (!wp && s.wiki) {
+    try {
+      const d = await (await fetch(`${WP}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(s.wiki)}&srlimit=1&format=json&origin=*`)).json();
+      const t = d.query?.search?.[0]?.title;
+      if (t) wp = await wikiSummary(WP, t);
+    } catch {}
+  }
+  // Sehenswertes in der Nähe (ohne den Hauptartikel), mit kleinem Bild
+  const near = geo.filter(g => g.title !== wp?.title).slice(0, 8);
+  if (near.length) {
+    try {
+      const d = await (await fetch(`${WP}/w/api.php?action=query&titles=${encodeURIComponent(near.map(g => g.title).join('|'))}&prop=pageimages|description&piprop=thumbnail&pithumbsize=160&format=json&formatversion=2&origin=*`)).json();
+      const info = Object.fromEntries((d.query?.pages || []).map(p => [p.title, p]));
+      near.forEach(g => { g.thumb = info[g.title]?.thumbnail?.source || ''; g.desc = info[g.title]?.description || ''; });
+    } catch {}
+  }
+  const res = { at: Date.now(), wp, wv, near: near.map(g => ({ title: g.title, lat: g.lat, lon: g.lon, dist: Math.round(g.dist), thumb: g.thumb || '', desc: g.desc || '' })) };
+  guideCache[key] = res; saveGuideCache();
+  return res;
+}
+
+let guideStop = null;
+async function openGuide(s, force){
+  guideStop = s;
+  $('#gHero').innerHTML = ''; $('#gHero').className = 'guide-hero';
+  $('#gBody').innerHTML = `<h2>${esc(s.name)}</h2><div class="guide-load">${ti('loader-2')} Reiseführer wird geladen …</div>`;
+  $('#guideDlg').hidden = false;
+  let g;
+  try { g = await loadGuide(s, force); }
+  catch { $('#gBody').innerHTML = `<h2>${esc(s.name)}</h2><p class="dlg-err">Keine Verbindung – Reiseführer-Infos brauchen beim ersten Öffnen Internet.</p>${guideFoot()}`; bindGuideFoot(); return; }
+  if (guideStop !== s) return;                                     // inzwischen anderer Stopp geöffnet
+  const { wp, wv, near } = g;
+  if (wp?.thumb) { $('#gHero').style.backgroundImage = `url("${wp.thumb.replace(/\/\d+px-/, '/800px-')}"), url("${wp.thumb}")`; $('#gHero').classList.add('has-img'); }
+  let h = `<h2>${esc(wp?.title || s.name)}</h2>`;
+  if (wp?.desc) h += `<div class="guide-desc">${esc(wp.desc)}</div>`;
+  h += wp ? `<p class="guide-text">${esc(wp.extract)}</p><a class="guide-link" href="${esc(wp.url)}" target="_blank" rel="noopener">${ti('brand-wikipedia')}Weiterlesen auf Wikipedia</a>`
+          : `<p class="guide-text muted">Zu diesem Ort wurde kein Wikipedia-Artikel gefunden.</p>`;
+  if (wv) {
+    h += `<div class="guide-sec"><div class="guide-sec-h">${ti('book-2')}Reiseführer: ${esc(wv.title)} <small>Wikivoyage</small></div>
+      <p class="guide-text">${esc(wv.extract.length > 600 ? wv.extract.slice(0, 600).replace(/\s\S*$/, '') + ' …' : wv.extract)}</p>
+      ${wv.sections?.length ? `<div class="guide-chips">${wv.sections.map(x => `<a href="${esc(wv.url)}#${encodeURIComponent(x.anchor)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('')}</div>` : ''}
+      <a class="guide-link" href="${esc(wv.url)}" target="_blank" rel="noopener">${ti('external-link')}Ganzen Reiseführer öffnen</a></div>`;
+  }
+  if (near.length) {
+    h += `<div class="guide-sec"><div class="guide-sec-h">${ti('map-pin-search')}In der Nähe</div><div class="guide-near">` +
+      near.map((x, i) => `<div class="gn">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy">` : `<span class="gn-ph">${ti('photo')}</span>`}
+        <div class="gn-t"><a href="${WP}/wiki/${encodeURIComponent(x.title)}" target="_blank" rel="noopener">${esc(x.title)}</a><small>${x.dist < 1000 ? x.dist + ' m' : (x.dist / 1000).toFixed(1).replace('.', ',') + ' km'}${x.desc ? ' · ' + esc(x.desc) : ''}</small></div>
+        <button type="button" data-i="${i}" title="Auf die Merkliste">${ti('star')}Merken</button></div>`).join('') + `</div></div>`;
+  }
+  h += guideFoot(g);
+  $('#gBody').innerHTML = h;
+  $('#gBody').querySelectorAll('.gn button').forEach(b => b.onclick = () => {
+    const x = near[+b.dataset.i];
+    if (state.stops.some(st => st.name === x.title)) { toast('Steht schon in deinem Reiseplan.'); return; }
+    state.stops.push({ id: uid(), name: x.title, lat: x.lat, lon: x.lon, note: '', day: '', videos: [] });   // auf die Merkliste
+    save(); render();
+    b.disabled = true; b.innerHTML = ti('check', 'Gemerkt');
+    toast(`„${x.title}“ auf die Merkliste gesetzt.`);
+  });
+  bindGuideFoot();
+}
+const guideFoot = g => `<div class="guide-foot">
+    <div class="row"><input id="gWiki" placeholder="Falscher Artikel? Richtigen Titel eingeben, z. B. Dom zu Florenz" value="${esc(guideStop?.wiki || '')}"><button type="button" id="gWikiGo">${ti('check')}</button></div>
+    <div class="guide-src">${g ? `Stand: ${new Date(g.at).toLocaleDateString('de-DE')} · ` : ''}Texte: Wikipedia & Wikivoyage (CC BY-SA) · <button type="button" class="linklike" id="gReload">Neu laden</button></div>
+  </div>`;
+function bindGuideFoot(){
+  const go = () => { const t = $('#gWiki').value.trim(); guideStop.wiki = t || undefined; save(); openGuide(guideStop, true); };
+  $('#gWikiGo').onclick = go;
+  $('#gWiki').onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('#gReload').onclick = () => openGuide(guideStop, true);
+}
+$('#guideClose').onclick = () => { $('#guideDlg').hidden = true; guideStop = null; };
+$('#guideDlg').onclick = e => { if (e.target.id === 'guideDlg') { $('#guideDlg').hidden = true; guideStop = null; } };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#guideDlg').hidden) { $('#guideDlg').hidden = true; guideStop = null; } });
 
 // ---------- Kalender-Export ----------
 // Alle Einträge sind ganztägig (keine Zeitzonen-Probleme). Ende ist jeweils der Tag NACH dem letzten Tag,
@@ -2571,6 +2769,7 @@ function cleanTrip(t){
       id: str(s.id, 40) || uid(), name: str(s.name, 200) || 'Ort', lat, lon, note: str(s.note, 1000),
       day: Number.isInteger(s.day) && s.day > 0 ? s.day : '',
       ...(MODES[s.mode] ? { mode: s.mode } : {}),
+      ...(str(s.wiki, 150).trim() ? { wiki: str(s.wiki, 150).trim() } : {}),
       videos: (Array.isArray(s.videos) ? s.videos : []).filter(v => isTikTok(str(v?.url))).map(v => ({
         url: str(v.url), id: /^\d+$/.test(v.id) ? v.id : null, title: str(v.title), author: str(v.author, 100),
         thumb: /^https:\/\//.test(v.thumb) ? str(v.thumb, 2000) : ''
