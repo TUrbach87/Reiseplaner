@@ -276,6 +276,31 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Titelbild-Vorlagen */
+.tpl{margin:12px 20px 0;padding:12px;border:1px solid var(--line2);border-radius:14px;background:rgba(255,255,255,.02)}
+.tpl-own{width:100%;justify-content:center;padding:10px}
+.tpl-head{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#fff;font-weight:600;margin:14px 0 8px}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.tpl-item{position:relative;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;aspect-ratio:4/3;background:var(--card);display:block}
+.tpl-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.tpl-item:hover img{transform:scale(1.06)}
+.tpl-item span{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 5px;font-size:11px;line-height:1.2;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.8));white-space:normal}
+.tpl-item.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,176,106,.3)}
+.tpl-item.on::after{content:'\2713';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#141007;font-weight:700;font-size:13px;display:grid;place-items:center}
+.tpl-item.busy::before{content:'';position:absolute;inset:0;background:rgba(11,17,32,.55) center/26px no-repeat;z-index:1}
+.tpl-item.busy::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:3px solid var(--gold);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;z-index:2}
+.tpl-item.loading{background:linear-gradient(90deg,var(--card) 0%,#1d2846 50%,var(--card) 100%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.tpl-empty{grid-column:1/-1;font-size:13px;color:var(--muted);padding:8px 0}
+.tpl-search{display:flex;gap:6px;margin-top:10px}
+.tpl-search input{padding:7px 10px;font-size:13px}
+.tpl-search button{padding:6px 12px}
+.tpl-note{font-size:11px;color:var(--faint);margin-top:8px}
+.credit-line{font-size:11px;color:var(--faint);padding:6px 20px 0;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.credit-line:empty{display:none}
+.credit-line a{color:var(--gold2)}
+.hero-credit{padding:4px 0 0;color:#c9cfdb;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+
 /* Erdkugel auf dem Startbildschirm */
 .home-inner{position:relative;z-index:2;padding-bottom:calc(var(--gh,170px) + 70px)!important;pointer-events:none}
 /* Leere Flächen lassen Klicks zur Erdkugel durch – nur Kopf und Kacheln selbst sind anklickbar */
@@ -390,6 +415,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
     </div>
     <h1 id="hCountry">Reise</h1>
     <div class="dates" id="hDates"></div>
+    <div class="credit-line hero-credit" id="heroCredit"></div>
     <div class="stats">
       <div class="stat"><b id="stDays">–</b><span>Tage</span></div>
       <div class="stat"><b id="stStops">0</b><span>Stopps</span></div>
@@ -506,6 +532,18 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
       <button type="button" class="gold-btn" id="dlgPickImg"><i class="ti ti-photo-plus" aria-hidden="true"></i>Titelbild wählen</button>
       <button type="button" class="danger-btn" id="dlgRemoveImg"><i class="ti ti-trash" aria-hidden="true"></i>Bild entfernen</button>
     </div>
+    <!-- Titelbild-Auswahl: eigenes Foto oder Vorlagen typischer Orte -->
+    <div class="tpl" id="tplPanel" hidden>
+      <button type="button" class="tpl-own" id="tplOwn"><i class="ti ti-upload" aria-hidden="true"></i>Eigenes Foto vom Gerät</button>
+      <div class="tpl-head"><span id="tplTitle">Vorlagen</span></div>
+      <div class="tpl-grid" id="tplGrid"></div>
+      <div class="tpl-search">
+        <input id="tplQ" placeholder="Anderes Motiv suchen, z. B. Kyoto oder Strand">
+        <button type="button" id="tplGo" title="Suchen"><i class="ti ti-search" aria-hidden="true"></i></button>
+      </div>
+      <div class="tpl-note">Fotos von Wikimedia Commons (freie Lizenzen) – der Bildnachweis wird mitgespeichert.</div>
+    </div>
+    <div class="credit-line" id="dlgCredit"></div>
     <div class="dlg-body">
       <h2 id="dlgHead">Neue Reise</h2>
       <div><label for="fTitle">Bezeichnung</label><input id="fTitle" maxlength="60"></div>
@@ -1516,6 +1554,7 @@ function rangeShort(t){
 function renderHero(n){
   $('#hCountry').textContent = tripTitle(state);
   $('#hDates').textContent = `${dn.of(state.country)} · ${rangeShort(state)}`;
+  $('#heroCredit').innerHTML = state.imgCredit && state.img ? creditHtml(state.imgCredit) : '';
   tripImage(state.id).then(url => {
     const h = $('.hero');
     h.classList.toggle('has-img', !!url);
@@ -1649,7 +1688,9 @@ async function renderHome(){
 // ---------- Dialog: Reise anlegen / bearbeiten ----------
 let dlgTrip = null, dlgBlob = undefined;   // undefined = Bild unverändert, null = Bild entfernen
 async function openDialog(t){
-  dlgTrip = t; dlgBlob = undefined;
+  dlgTrip = t; dlgBlob = undefined; dlgCredit = undefined;
+  $('#tplPanel').hidden = true; $('#tplQ').value = '';
+  renderDlgCredit();
   $('#dlgHead').textContent = t ? 'Reise bearbeiten' : 'Neue Reise';
   $('#fTitle').value = t?.title || '';
   $('#fCountry').value = t?.country || 'IT';
@@ -1675,13 +1716,181 @@ $('#fImage').onchange = async e => {
   if (!file.type.startsWith('image/')) { $('#dlgErr').textContent = 'Bitte eine Bilddatei wählen (JPG, PNG, WebP …).'; return; }
   try {
     dlgBlob = await shrinkImage(file);
+    dlgCredit = null; renderDlgCredit();                       // eigenes Foto: kein Bildnachweis nötig
+    document.querySelectorAll('.tpl-item.on').forEach(x => x.classList.remove('on'));
     if (showDlgImage._url) URL.revokeObjectURL(showDlgImage._url);
     showDlgImage(showDlgImage._url = URL.createObjectURL(dlgBlob));
     $('#dlgErr').textContent = '';
   } catch { $('#dlgErr').textContent = 'Dieses Bild lässt sich nicht öffnen. Versuche ein anderes.'; }
 };
-$('#dlgRemoveImg').onclick = () => { dlgBlob = null; showDlgImage(null); };
-$('#dlgPickImg').onclick = () => $('#fImage').click();
+$('#dlgRemoveImg').onclick = () => { dlgBlob = null; dlgCredit = null; showDlgImage(null); renderDlgCredit(); };
+
+// ---------- Titelbild-Vorlagen ----------
+// Typische Orte je Land. „Anzeigename|Suchbegriff“, falls der Name allein mehrdeutig ist.
+const SIGHTS = {
+  IT: 'Kolosseum;Canal Grande|Canal Grande Venedig;Amalfiküste;Manarola Cinque Terre;Schiefer Turm von Pisa;Florentiner Dom|Florenz Dom',
+  ES: 'Sagrada Família;Alhambra;Plaza de España|Plaza de España Sevilla;Park Güell;Teide',
+  FR: 'Eiffelturm|Eiffel Tower;Mont-Saint-Michel;Schloss Versailles|Château de Versailles;Gorges du Verdon;Nizza|Nice Promenade des Anglais',
+  GR: 'Akropolis|Acropolis Athens;Oia|Oia Santorini;Meteora;Navagio|Navagio Zakynthos;Elafonisi',
+  PT: 'Torre de Belém;Porto|Ponte Dom Luís I Porto;Algarve|Praia da Marinha;Palácio da Pena|Pena Palace Sintra;Ponta da Piedade',
+  DE: 'Schloss Neuschwanstein;Brandenburger Tor;Kölner Dom;Königssee;Sächsische Schweiz|Bastei Sächsische Schweiz',
+  AT: 'Hallstatt;Schloss Schönbrunn;Großglockner;Salzburg|Salzburg Festung Hohensalzburg;Innsbruck|Innsbruck Altstadt',
+  CH: 'Matterhorn;Kapellbrücke|Kapellbrücke Luzern;Oeschinensee;Lauterbrunnen;Schloss Chillon',
+  NL: 'Amsterdam|Amsterdam Grachten;Keukenhof;Kinderdijk;Giethoorn;Zaanse Schans',
+  GB: 'Tower Bridge;Stonehenge;Edinburgh Castle;Big Ben|Elizabeth Tower Westminster;Old Man of Storr',
+  IE: 'Cliffs of Moher;Ring of Kerry;Rock of Cashel;Glendalough;Dublin|Dublin Ha\'penny Bridge',
+  HR: 'Dubrovnik;Plitvicer Seen|Plitvice Lakes;Zlatni Rat;Rovinj;Split|Diokletianpalast Split',
+  TR: 'Hagia Sophia;Kappadokien|Cappadocia balloons;Pamukkale;Ephesos|Ephesus library;Ölüdeniz',
+  EG: 'Pyramiden von Gizeh|Giza pyramids;Abu Simbel;Karnak-Tempel|Karnak temple;Luxor-Tempel|Luxor temple;Rotes Meer|Red Sea coral reef Egypt',
+  MA: 'Marrakesch|Jemaa el-Fnaa;Chefchaouen;Aït-Ben-Haddou;Sahara|Erg Chebbi;Essaouira',
+  US: 'Freiheitsstatue|Statue of Liberty;Grand Canyon;Golden Gate Bridge;Horseshoe Bend;Times Square',
+  CA: 'Moraine Lake;Niagarafälle|Niagara Falls;Lake Louise;Québec|Château Frontenac;Peggy\'s Cove',
+  MX: 'Chichén Itzá;Tulum|Tulum ruins beach;Teotihuacán;Cenote|Cenote Yucatan;Isla Mujeres',
+  JP: 'Fuji|Mount Fuji;Fushimi Inari-Taisha;Kinkaku-ji;Burg Himeji|Himeji Castle;Itsukushima-Schrein|Itsukushima torii',
+  TH: 'Wat Arun;Ko Phi Phi;Railay|Railay beach;Wat Phra Kaeo|Grand Palace Bangkok;Wat Rong Khun',
+  VN: 'Ha-Long-Bucht|Ha Long Bay;Hội An;Sa Pa|Sa Pa rice terraces;Tràng An;Goldene Brücke|Golden Bridge Ba Na Hills',
+  ID: 'Tanah Lot;Borobudur;Ulun Danu Bratan|Pura Ulun Danu Bratan;Bromo|Mount Bromo;Tegallalang|Tegallalang rice terrace',
+  IN: 'Taj Mahal;Hawa Mahal;Goldener Tempel|Golden Temple Amritsar;Varanasi|Varanasi ghats;Kerala|Kerala backwaters',
+  CN: 'Chinesische Mauer|Great Wall of China;Verbotene Stadt|Forbidden City;Zhangjiajie;Shanghai|The Bund Shanghai;Guilin|Li River Guilin',
+  AU: 'Sydney Opera House;Uluru;Great Barrier Reef;Zwölf Apostel|Twelve Apostles Victoria;Whitehaven Beach',
+  NZ: 'Milford Sound;Aoraki/Mount Cook|Aoraki Mount Cook;Lake Tekapo;Tongariro|Tongariro Alpine Crossing;Wanaka|Lake Wanaka',
+  ZA: 'Tafelberg|Table Mountain;Kap der Guten Hoffnung|Cape of Good Hope;Boulders Beach;Krüger-Nationalpark|Kruger National Park;Blyde River Canyon',
+  BR: 'Cristo Redentor;Zuckerhut|Sugarloaf Mountain;Iguaçu-Wasserfälle|Iguazu Falls;Copacabana|Copacabana beach;Lençóis Maranhenses',
+  PE: 'Machu Picchu;Titicacasee|Lake Titicaca;Vinicunca|Rainbow Mountain Vinicunca;Cusco;Huacachina',
+  IS: 'Gullfoss;Jökulsárlón;Skógafoss;Seljalandsfoss;Kirkjufell',
+  NO: 'Geirangerfjord;Preikestolen;Lofoten|Reine Lofoten;Trolltunga;Bergen|Bryggen Bergen',
+  SE: 'Stockholm|Gamla stan Stockholm;Visby;Abisko;Schloss Drottningholm|Drottningholm Palace;Höga Kusten',
+  DK: 'Nyhavn;Schloss Frederiksborg|Frederiksborg Castle;Møns Klint;Schloss Kronborg|Kronborg;Skagen',
+  AE: 'Burj Khalifa|Burj Khalifa skyline;Scheich-Zayid-Moschee|Sheikh Zayed Grand Mosque;Palm Jumeirah;Burj al Arab;Dubai Marina',
+  MV: 'Malediven|Maldives resort;Wasserbungalows|Maldives water villas;Sandbank|Maldives sandbank;Atoll|Maldives atoll aerial;Strand|Maldives beach',
+  CU: 'Havanna|Havana Malecon;Trinidad|Trinidad Cuba;Varadero;Viñales|Viñales Valley;Oldtimer|Havana classic cars',
+  CZ: 'Karlsbrücke|Charles Bridge Prague;Prager Burg|Prague Castle;Český Krumlov;Altstädter Ring|Old Town Square Prague;Burg Karlštejn|Karlštejn',
+  HU: 'Parlament|Hungarian Parliament Building;Fischerbastei|Fisherman\'s Bastion;Kettenbrücke|Chain Bridge Budapest;Balaton|Lake Balaton;Széchenyi-Bad|Széchenyi thermal bath',
+  PL: 'Krakau|Kraków Main Square;Wawel|Wawel Castle;Danzig|Gdańsk Long Market;Morskie Oko;Marienburg|Malbork Castle',
+  LK: 'Sigiriya;Nine Arches Bridge|Nine Arch Bridge Ella;Kandy|Temple of the Tooth;Galle|Galle Fort;Adam\'s Peak',
+  CY: 'Petra tou Romiou;Ayia Napa;Kourion;Nissi Beach;Kap Greco|Cape Greco',
+  MT: 'Valletta;Blaue Lagune|Blue Lagoon Comino;Mdina;Marsaxlokk;Gozo|Gozo Ramla Bay',
+  KE: 'Masai Mara;Amboseli|Amboseli Kilimanjaro;Diani Beach;Lamu;Mount Kenya',
+  TZ: 'Kilimandscharo|Kilimanjaro;Serengeti;Ngorongoro|Ngorongoro Crater;Sansibar|Zanzibar beach;Stone Town',
+  AR: 'Perito-Moreno-Gletscher|Perito Moreno Glacier;Iguazú|Iguazu Falls Argentina;Fitz Roy;Buenos Aires|Caminito La Boca;Quebrada de Humahuaca',
+  CL: 'Torres del Paine;Osterinsel|Moai Easter Island;Atacama|Atacama Desert;Valparaíso;Marble Caves|Marble Caves Chile',
+  KR: 'Gyeongbokgung;Bulguksa;Jeju|Jeju Island Seongsan;Busan|Gamcheon Culture Village;Seoul|Bukchon Hanok Village',
+  SG: 'Marina Bay Sands;Gardens by the Bay;Merlion;Chinatown|Chinatown Singapore;Sentosa',
+  MY: 'Petronas Towers;Batu Caves;Cameron Highlands|Cameron Highlands tea;Langkawi;Penang|George Town Penang',
+  PH: 'Chocolate Hills;El Nido;Banaue|Banaue Rice Terraces;Boracay;Kawasan Falls',
+  BE: 'Grand-Place|Grand Place Brussels;Atomium;Brügge|Bruges canal;Gent|Ghent Graslei;Antwerpen|Antwerp Grote Markt',
+  SI: 'Bleder See|Lake Bled;Burg Predjama|Predjama Castle;Postojna|Postojna Cave;Piran;Triglav',
+  ME: 'Kotor;Sveti Stefan;Bucht von Kotor|Bay of Kotor;Perast;Durmitor',
+  FI: 'Helsinki|Helsinki Cathedral;Suomenlinna;Lappland|Lapland aurora;Rovaniemi;Saimaa',
+  JO: 'Petra|Petra Treasury;Wadi Rum;Totes Meer|Dead Sea Jordan;Jerash;Amman|Amman Citadel',
+  CR: 'Vulkan Arenal|Arenal Volcano;Manuel Antonio|Manuel Antonio beach;Monteverde|Monteverde cloud forest;Tortuguero;Río Celeste',
+  KH: 'Angkor Wat;Bayon;Ta Prohm;Phnom Penh|Royal Palace Phnom Penh;Koh Rong',
+  NP: 'Mount Everest;Annapurna;Bhaktapur;Pokhara|Phewa Lake Pokhara;Swayambhunath',
+  SC: 'Anse Source d\'Argent;La Digue;Praslin|Anse Lazio;Vallée de Mai;Mahé|Beau Vallon',
+  MU: 'Le Morne Brabant;Chamarel|Chamarel Seven Coloured Earth;Île aux Cerfs;Grand Baie;Port Louis'
+};
+const COMMONS = 'https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&generator=search&gsrnamespace=6'
+  + '&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&iiurlwidth=480&gsrsearch=';
+const stripTags = s => { const d = document.createElement('div'); d.innerHTML = s || ''; return (d.textContent || '').trim(); };
+// „This Photo was taken by Wolfgang Moroder. Feel free …“ → „Wolfgang Moroder“
+function shortAuthor(a){
+  a = a.replace(/\s+/g, ' ').trim();
+  if (a.length <= 45) return a;
+  const by = a.match(/\bby ((?:[A-Z][a-z]{0,3}\. ?)*[^.,;(]{3,40})/);
+  if (by) return by[1].split(/ (?:on|at|in|from|using) /)[0].trim();
+  const first = a.split(/[;(]|\. [A-Z]/)[0];
+  return (first.length >= 8 ? first : a).slice(0, 45).trim() + '…';
+}
+// Erstes brauchbares Foto zu einem Suchbegriff: JPEG, Querformat, groß genug für ein Titelbild
+async function commonsSearch(q, limit = 12){
+  const d = await (await fetch(COMMONS + encodeURIComponent('filetype:bitmap ' + q) + '&gsrlimit=' + limit)).json();
+  return (d.query?.pages || []).sort((a, b) => a.index - b.index).map(p => {
+    const i = p.imageinfo?.[0];
+    if (!i || i.mime !== 'image/jpeg' || i.width < 1600 || i.width < i.height * 1.2 || !i.thumburl) return null;
+    const m = i.extmetadata || {};
+    return { thumb: i.thumburl, big: i.thumburl.replace(/\/\d+px-/, '/1600px-'), page: i.descriptionurl,
+      author: shortAuthor(stripTags(m.Artist?.value)), license: stripTags(m.LicenseShortName?.value).slice(0, 40) };
+  }).filter(Boolean);
+}
+// Erst unter den von Wikimedia ausgezeichneten „Qualitätsbildern“ suchen, sonst allgemein
+async function bestPhotos(q, limit){
+  const good = await commonsSearch(q + ' incategory:Quality_images', limit).catch(() => []);
+  return good.length ? good : commonsSearch(q, limit).catch(() => []);
+}
+// Fotoserien erkennen (z. B. „Laguna Blanca … DD 30“ und „… DD 20“), damit nicht fünfmal dasselbe Motiv kommt
+const seriesKey = x => decodeURIComponent(x.page.split('File:')[1] || '').replace(/[\d_.,()\-]+/g, ' ').trim().slice(0, 18).toLowerCase();
+
+const tplCache = {};
+async function loadTemplates(cc){
+  if (tplCache[cc]) return tplCache[cc];
+  const list = (SIGHTS[cc] || '').split(';').filter(Boolean).map(e => { const [name, q] = e.split('|'); return { name, q: q || name }; });
+  const out = [], seen = new Set();
+  const add = (x, name) => { const k = seriesKey(x); if (seen.has(x.page) || seen.has(k) || out.length >= 5) return; seen.add(x.page); seen.add(k); out.push({ ...x, name }); };
+  const results = await Promise.all(list.map(s => bestPhotos(s.q, 8)));
+  results.forEach((r, i) => { const hit = r.find(x => !seen.has(x.page) && !seen.has(seriesKey(x))); if (hit) add(hit, list[i].name); });
+  // Zu wenige (oder Land ohne Liste)? Mit einer allgemeinen Fotosuche zum Land auffüllen
+  if (out.length < 5) {
+    const en = new Intl.DisplayNames(['en'], { type: 'region' }).of(cc);
+    for (const q of [`${en} landscape`, en]) {
+      if (out.length >= 5) break;
+      (await bestPhotos(q, 40)).forEach(x => add(x, dn.of(cc)));
+    }
+  }
+  return tplCache[cc] = out;
+}
+
+let dlgCredit;            // Bildnachweis zur gewählten Vorlage (undefined = unverändert)
+async function showTemplates(query){
+  const cc = $('#fCountry').value, grid = $('#tplGrid');
+  $('#tplTitle').textContent = query ? `Fotos zu „${query}“` : `Typisch ${dn.of(cc)}`;
+  grid.innerHTML = Array(5).fill('<div class="tpl-item loading"></div>').join('');
+  let items;
+  try {
+    items = query ? (await bestPhotos(query, 30)).slice(0, 8).map(x => ({ ...x, name: query })) : await loadTemplates(cc);
+  } catch { items = []; }
+  if (query ? false : $('#fCountry').value !== cc) return;          // Land inzwischen gewechselt
+  grid.innerHTML = '';
+  if (!items.length) { grid.innerHTML = '<div class="tpl-empty">Keine passenden Fotos gefunden – versuch einen anderen Begriff.</div>'; return; }
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tpl-item';
+    b.innerHTML = `<img alt="" loading="lazy" src="${esc(it.thumb)}"><span>${esc(it.name)}</span>`;
+    b.title = [it.name, it.author && 'Foto: ' + it.author, it.license].filter(Boolean).join(' · ');
+    b.onclick = () => pickTemplate(it, b);
+    grid.appendChild(b);
+  });
+}
+async function pickTemplate(it, btn){
+  btn.classList.add('busy');
+  try {
+    let r = await fetch(it.big);
+    if (!r.ok) r = await fetch(it.thumb);                          // falls die große Fassung fehlt
+    dlgBlob = await shrinkImage(await r.blob());
+    dlgCredit = { name: it.name, author: it.author, license: it.license, url: it.page };
+    if (showDlgImage._url) URL.revokeObjectURL(showDlgImage._url);
+    showDlgImage(showDlgImage._url = URL.createObjectURL(dlgBlob));
+    document.querySelectorAll('.tpl-item.on').forEach(x => x.classList.remove('on'));
+    btn.classList.add('on');
+    renderDlgCredit();
+    $('#dlgErr').textContent = '';
+  } catch { $('#dlgErr').textContent = 'Das Foto konnte nicht geladen werden – Internetverbindung?'; }
+  btn.classList.remove('busy');
+}
+function renderDlgCredit(){
+  const c = dlgCredit !== undefined ? dlgCredit : dlgTrip?.imgCredit;
+  $('#dlgCredit').innerHTML = c ? creditHtml(c) : '';
+}
+const creditHtml = c => `${ti('camera')} ${esc(c.name)}${c.author ? ' · Foto: ' + esc(c.author) : ''}${c.license ? ' · ' + esc(c.license) : ''} · <a href="${esc(c.url)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+
+$('#dlgPickImg').onclick = () => {
+  const p = $('#tplPanel');
+  p.hidden = !p.hidden;
+  if (!p.hidden) showTemplates();
+};
+$('#tplOwn').onclick = () => $('#fImage').click();
+$('#tplGo').onclick = () => { const q = $('#tplQ').value.trim(); if (q) showTemplates(q); };
+$('#tplQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#tplGo').click(); } };   // nicht das Formular absenden
+$('#fCountry').addEventListener('change', () => { if (!$('#tplPanel').hidden) { $('#tplQ').value = ''; showTemplates(); } });
 $('#dlgCancel').onclick = closeDialog;
 $('#tripDlg').onclick = e => { if (e.target.id === 'tripDlg') closeDialog(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tripDlg').hidden) closeDialog(); });
@@ -1700,6 +1909,7 @@ $('#tripForm').onsubmit = async e => {
     try { await setTripImage(t.id, dlgBlob); }
     catch { $('#dlgErr').textContent = 'Das Bild konnte nicht gespeichert werden (Speicher voll?).'; return; }
     t.img = dlgBlob ? Date.now() : 0;          // Bild-Version für den Abgleich
+    t.imgCredit = dlgBlob && dlgCredit ? dlgCredit : null;
     setImgHave(t.id, t.img);
   }
   if (isNew) trips.push(t);
@@ -1821,6 +2031,8 @@ function cleanTrip(t){
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
+    imgCredit: t.imgCredit && /^https:\/\/commons\.wikimedia\.org\//.test(t.imgCredit.url)
+      ? { name: str(t.imgCredit.name, 120), author: str(t.imgCredit.author, 80), license: str(t.imgCredit.license, 40), url: str(t.imgCredit.url, 500) } : null,
     updated: Number.isFinite(t.updated) ? t.updated : 0,
     img: Number.isFinite(t.img) ? t.img : 0
   };
