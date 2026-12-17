@@ -223,7 +223,7 @@ body{font-variant-numeric:lining-nums}
 .tmeta h3{font-family:var(--serif);font-weight:500;font-size:23px;margin:0 0 7px;color:#f6efdc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tdates{color:var(--gold2);font-size:14px;display:flex;gap:7px;align-items:center}
 .tsub{color:var(--faint);font-size:12px;margin-top:5px}
-.tile.add{border:1px dashed var(--line2);background:rgba(255,255,255,.015);align-items:center;justify-content:center;min-height:300px;gap:10px;text-align:center;white-space:normal}
+.tile.add{border:1px dashed var(--line2);background:#0f1729;align-items:center;justify-content:center;min-height:300px;gap:10px;text-align:center;white-space:normal}
 .tile.add .plus{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);transition:background .2s}
 .tile.add:hover .plus{background:var(--goldbg)}
 .tile.add .plus .ti{font-size:26px}
@@ -275,6 +275,29 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin{width:30px;height:30px;border-radius:9px;background:#141d33;border:2px solid var(--gold);color:var(--gold2);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
+
+/* Erdkugel auf dem Startbildschirm */
+.home-inner{position:relative;z-index:2;padding-bottom:calc(var(--gh,170px) + 70px)!important;pointer-events:none}
+/* Leere Flächen lassen Klicks zur Erdkugel durch – nur Kopf und Kacheln selbst sind anklickbar */
+.home-inner>header,.tiles>*{pointer-events:auto}
+.tiles{pointer-events:none}
+.globe-wrap{position:fixed;left:0;right:0;bottom:0;height:var(--gh,170px);z-index:1;pointer-events:none}
+.globe-wrap::before{content:'';position:absolute;left:50%;top:0;width:var(--gd,600px);height:var(--gd,600px);transform:translateX(-50%);border-radius:50%;
+  box-shadow:0 0 90px 26px rgba(80,120,230,.20),0 0 26px 3px rgba(212,176,106,.16);pointer-events:none}
+#globe{position:absolute;left:50%;top:0;transform:translateX(-50%);border-radius:50%;cursor:pointer;pointer-events:auto;outline:none}
+#globe:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+.globe-hint{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);pointer-events:auto;border-radius:999px;background:rgba(14,22,40,.85);backdrop-filter:blur(6px);
+  border-color:var(--line2);font-size:12.5px;color:var(--muted);padding:7px 14px;white-space:nowrap}
+.globe-hint b{color:var(--gold2);font-weight:500}
+.globe-hint .ti{color:var(--gold)}
+/* Flugzeug-Animation */
+.flight{position:fixed;inset:0;z-index:2700;pointer-events:none}
+.flight svg{position:absolute;inset:0;width:100%;height:100%}
+.flight .plane{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;color:var(--gold2);
+  filter:drop-shadow(0 0 8px rgba(236,210,154,.8)) drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.flight .plane .ti{font-size:30px}
+.tile.landing{animation:landing .45s ease-out}
+@keyframes landing{0%{transform:scale(1)}40%{transform:scale(1.035);border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,176,106,.45),0 20px 44px rgba(0,0,0,.5)}100%{transform:scale(1)}}
 
 /* Verkehrsmittel */
 .leg{flex-wrap:wrap;row-gap:4px}
@@ -447,6 +470,29 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
     </header>
     <div class="tiles" id="tiles"></div>
   </div>
+  <!-- Erdkugel unten am Rand: antippen = Wohnort festlegen -->
+  <div class="globe-wrap" id="globeWrap" hidden>
+    <button type="button" class="globe-hint" id="globeHint"></button>
+    <canvas id="globe" role="button" tabindex="0" aria-label="Erdkugel – antippen, um deinen Wohnort festzulegen"></canvas>
+  </div>
+</div>
+
+<!-- Dialog: Wohnort -->
+<div class="modal" id="homeDlg" hidden>
+  <form class="dlg" id="homeForm" autocomplete="off">
+    <div class="dlg-body">
+      <h2><i class="ti ti-home" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Dein Wohnort</h2>
+      <p class="dlg-text">Von hier starten deine Reisen. Die Erde dreht sich zu deinem Land, und deine Reiseziele werden mit Flugbögen verbunden.</p>
+      <div class="row"><input id="hpQ" placeholder="z. B. Berlin, Köln oder München"><button type="submit" class="primary" style="flex:0 0 auto">Suchen</button></div>
+      <ul class="results" id="hpRes"></ul>
+      <div class="dlg-err" id="hpErr"></div>
+      <div class="dlg-bar">
+        <button type="button" class="danger-btn" id="hpRemove"><i class="ti ti-trash" aria-hidden="true"></i>Wohnort entfernen</button>
+        <span class="sp"></span>
+        <button type="button" id="hpClose">Schließen</button>
+      </div>
+    </div>
+  </form>
 </div>
 
 <!-- Dialog: Reise anlegen / bearbeiten -->
@@ -1563,6 +1609,7 @@ async function renderHome(){
   const list = trips.slice().sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
   $('#homeCount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'Reise' : 'Reisen'}` : 'Noch keine Reise geplant';
   renderBackupNote();
+  if (globe.ready) drawGlobe();                          // Flugbögen zu den Reisezielen aktualisieren
   const box = $('#tiles');
   box.innerHTML = '';
   for (const t of list) {
@@ -1583,8 +1630,8 @@ async function renderHome(){
         <div class="tdates">${ti('calendar')} ${esc(rangeShort(t))}</div>
         <div class="tsub">${n ? `${n} Tage · ` : ''}${(t.stops || []).length} Stopps</div>
       </div>`;
-    el.onclick = e => { if (e.target.closest('.edit')) { openDialog(t); return; } openTrip(t.id); };
-    el.onkeydown = e => { if (e.key === 'Enter') openTrip(t.id); };
+    el.onclick = e => { if (e.target.closest('.edit')) { openDialog(t); return; } flyToTile(el, () => openTrip(t.id)); };
+    el.onkeydown = e => { if (e.key === 'Enter') flyToTile(el, () => openTrip(t.id)); };
     box.appendChild(el);
     tripImage(t.id).then(url => {
       if (!url) return;
@@ -2018,6 +2065,239 @@ async function initImageVersions(){
   if (changed) persist();
 }
 
+// ---------- Erdkugel auf dem Startbildschirm ----------
+// Gezeichnet mit d3 (orthografische Projektion = Blick auf eine Kugel) und den Ländergrenzen aus „world-atlas“.
+// Die Bibliotheken werden erst nachgeladen, damit der Start der App nicht wartet.
+const HOME_KEY = 'reiseplaner.home';
+let homePlace = readJson(HOME_KEY, null);               // { name, lat, lon }
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const globe = { ready: false, rot: [-10, -18, 0], D: 600, spinning: false, homeFeature: null };
+
+const loadScript = src => new Promise((res, rej) => {
+  const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+});
+// So drehen, dass der Wohnort im sichtbaren oberen Teil der Kugel liegt
+// (Mittelpunkt 42° südlich vom Wohnort → der Wohnort sitzt gut sichtbar im oberen Kugelausschnitt)
+const targetRot = p => [-p.lon, -(p.lat - 42), 0];
+const tripPoint = t => {
+  const s = (t.stops || []).find(x => Number.isFinite(x.lat)) || (t.stays || []).find(y => y.lat != null);
+  return s ? { lat: s.lat, lon: s.lon } : null;
+};
+
+async function initGlobe(){
+  try {
+    await loadScript('https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js');
+    await loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js');
+    const topo = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')).json();
+    globe.countries = topojson.feature(topo, topo.objects.countries).features;
+    globe.borders = topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b);
+  } catch { return; }                                   // offline beim allerersten Start: dann eben ohne Kugel
+  globe.ready = true;
+  $('#globeWrap').hidden = false;
+  if (homePlace) { globe.rot = targetRot(homePlace); findHomeCountry(); }
+  sizeGlobe();
+  renderGlobeHint();
+  drawGlobe();
+  if (!homePlace) startSpin();
+  addEventListener('resize', () => { sizeGlobe(); drawGlobe(); });
+}
+
+function sizeGlobe(){
+  const D = Math.round(Math.min(1150, Math.max(520, innerWidth * 1.15)));
+  const H = Math.round(D * (innerWidth < 800 ? 0.27 : 0.3));
+  globe.D = D;
+  const dpr = Math.min(2, devicePixelRatio || 1), c = $('#globe');
+  c.width = D * dpr; c.height = D * dpr;
+  c.style.width = c.style.height = D + 'px';
+  document.documentElement.style.setProperty('--gh', H + 'px');
+  document.documentElement.style.setProperty('--gd', D + 'px');
+}
+
+function findHomeCountry(){
+  globe.homeFeature = homePlace && globe.countries ? globe.countries.find(f => d3.geoContains(f, [homePlace.lon, homePlace.lat])) : null;
+}
+
+function drawGlobe(){
+  if (!globe.ready) return;
+  const c = $('#globe'), ctx = c.getContext('2d'), D = globe.D, dpr = c.width / D;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, D, D);
+  const proj = d3.geoOrthographic().scale(D / 2 - 2).translate([D / 2, D / 2]).rotate(globe.rot).clipAngle(90);
+  globe.proj = proj;
+  const path = d3.geoPath(proj, ctx);
+
+  // Meer mit Lichtschein oben links
+  const sea = ctx.createRadialGradient(D * .38, D * .22, D * .04, D / 2, D / 2, D / 2);
+  sea.addColorStop(0, '#22396d'); sea.addColorStop(.6, '#142450'); sea.addColorStop(1, '#0a1430');
+  ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = sea; ctx.fill();
+  // Gradnetz
+  ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(212,176,106,.09)'; ctx.lineWidth = .6; ctx.stroke();
+  // Länder
+  ctx.beginPath(); globe.countries.forEach(f => path(f)); ctx.fillStyle = '#34466f'; ctx.fill();
+  if (globe.homeFeature) { ctx.beginPath(); path(globe.homeFeature); ctx.fillStyle = 'rgba(212,176,106,.7)'; ctx.fill(); }
+  ctx.beginPath(); path(globe.borders); ctx.strokeStyle = 'rgba(10,18,40,.85)'; ctx.lineWidth = .7; ctx.stroke();
+
+  const center = [-globe.rot[0], -globe.rot[1]];
+  const visible = p => d3.geoDistance(center, [p.lon, p.lat]) < Math.PI / 2 - 0.02;
+  const dot = (p, r, fill) => { const [x, y] = proj([p.lon, p.lat]); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = fill; ctx.fill(); return [x, y]; };
+
+  // Flugbögen vom Wohnort zu den Reisezielen (Großkreise – darum schön gebogen)
+  if (homePlace) {
+    ctx.setLineDash([5, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(236,210,154,.8)';
+    trips.forEach(t => {
+      const p = tripPoint(t); if (!p) return;
+      ctx.beginPath(); path({ type: 'LineString', coordinates: [[homePlace.lon, homePlace.lat], [p.lon, p.lat]] }); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    trips.forEach(t => { const p = tripPoint(t); if (p && visible(p)) dot(p, 3.2, '#ecd29a'); });
+  }
+  // Wohnort: leuchtender Punkt mit Namen
+  if (homePlace && visible(homePlace)) {
+    const [x, y] = proj([homePlace.lon, homePlace.lat]);
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, 22);
+    glow.addColorStop(0, 'rgba(236,210,154,.75)'); glow.addColorStop(1, 'rgba(236,210,154,0)');
+    ctx.beginPath(); ctx.arc(x, y, 22, 0, 7); ctx.fillStyle = glow; ctx.fill();
+    dot(homePlace, 5, '#fff3d6');
+    ctx.font = '600 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,18,40,.85)'; ctx.strokeText(homePlace.name, x, y - 14);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(homePlace.name, x, y - 14);
+  }
+  // goldener Rand
+  ctx.beginPath(); path({ type: 'Sphere' }); ctx.strokeStyle = 'rgba(212,176,106,.5)'; ctx.lineWidth = 1.3; ctx.stroke();
+}
+
+// Ohne Wohnort dreht sich die Erde langsam
+function startSpin(){
+  if (reducedMotion || globe.spinning) return;
+  globe.spinning = true;
+  let last = performance.now();
+  const step = now => {
+    if (!globe.spinning) return;
+    const dt = now - last; last = now;
+    if (!$('#home').hidden && document.visibilityState === 'visible') { globe.rot[0] += dt * 0.006; drawGlobe(); }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const stopSpin = () => { globe.spinning = false; };
+
+function rotateTo(p){
+  stopSpin();
+  const from = globe.rot.slice(), to = targetRot(p);
+  to[0] = from[0] + ((((to[0] - from[0]) % 360) + 540) % 360 - 180);   // kürzester Weg um die Erde
+  if (reducedMotion) { globe.rot = to; drawGlobe(); return; }
+  const ip = d3.interpolate(from, to), t0 = performance.now(), dur = 1900;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    globe.rot = ip(d3.easeCubicInOut(k)); drawGlobe();
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function renderGlobeHint(){
+  $('#globeHint').innerHTML = homePlace
+    ? `${ti('home')} Zuhause: <b>${esc(homePlace.name)}</b>`
+    : `${ti('hand-finger')} Tippe auf die Erde und leg deinen <b>Wohnort</b> fest`;
+}
+
+// Klick auf die Kugel (nur innerhalb des Kreises) oder auf den Hinweis → Wohnort-Dialog
+$('#globe').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  if (Math.hypot(dx, dy) <= r.width / 2) openHomeDlg();
+});
+$('#globe').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHomeDlg(); } });
+$('#globeHint').onclick = openHomeDlg;
+
+function openHomeDlg(){
+  $('#hpQ').value = homePlace?.name || '';
+  $('#hpRes').innerHTML = ''; $('#hpErr').textContent = '';
+  $('#hpRemove').hidden = !homePlace;
+  $('#homeDlg').hidden = false;
+  setTimeout(() => $('#hpQ').select(), 50);
+}
+const closeHomeDlg = () => { $('#homeDlg').hidden = true; };
+$('#hpClose').onclick = closeHomeDlg;
+$('#homeDlg').onclick = e => { if (e.target.id === 'homeDlg') closeHomeDlg(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#homeDlg').hidden) closeHomeDlg(); });
+$('#hpRemove').onclick = () => {
+  homePlace = null; localStorage.removeItem(HOME_KEY);
+  globe.homeFeature = null; renderGlobeHint(); drawGlobe(); startSpin(); closeHomeDlg();
+};
+$('#homeForm').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#hpQ').value.trim(); if (!q) return;
+  const ul = $('#hpRes');
+  ul.innerHTML = '<li>Suche …</li>'; $('#hpErr').textContent = '';
+  try {
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=5&accept-language=de&q=${encodeURIComponent(q)}`);
+    const d = await r.json();
+    ul.innerHTML = '';
+    if (!d.length) { $('#hpErr').textContent = 'Nichts gefunden – versuch es mit dem Ortsnamen.'; return; }
+    d.forEach(p => {
+      const li = document.createElement('li');
+      const name = p.name || p.display_name.split(',')[0];
+      li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b><small>${esc(p.display_name)}</small></span><button type="button">${ti('check', 'Wählen')}</button>`;
+      li.querySelector('button').onclick = () => {
+        homePlace = { name, lat: +p.lat, lon: +p.lon };
+        localStorage.setItem(HOME_KEY, JSON.stringify(homePlace));
+        findHomeCountry(); renderGlobeHint(); closeHomeDlg();
+        if (globe.ready) rotateTo(homePlace);
+      };
+      ul.appendChild(li);
+    });
+  } catch { ul.innerHTML = ''; $('#hpErr').textContent = 'Suche fehlgeschlagen – Internetverbindung?'; }
+};
+
+// ---------- Flugzeug: vom Wohnort zur Reisekachel ----------
+let flying = false;
+function flyToTile(tileEl, done){
+  if (reducedMotion || flying) { if (!flying) done(); return; }
+  flying = true;
+  const tr = tileEl.getBoundingClientRect();
+  const end = { x: tr.left + tr.width / 2, y: tr.top + Math.min(tr.height * .38, 120) };
+  // Start: der Wohnort auf der Kugel (falls sichtbar), sonst die Kugel-Oberkante
+  let start = { x: innerWidth / 2, y: innerHeight - 40 };
+  if (globe.ready && !$('#globeWrap').hidden) {
+    const cr = $('#globe').getBoundingClientRect();
+    start = { x: cr.left + cr.width / 2, y: cr.top + 26 };
+    if (homePlace) {
+      const center = [-globe.rot[0], -globe.rot[1]];
+      if (d3.geoDistance(center, [homePlace.lon, homePlace.lat]) < Math.PI / 2) {
+        const [x, y] = globe.proj([homePlace.lon, homePlace.lat]);
+        const k = cr.width / globe.D;
+        start = { x: cr.left + x * k, y: Math.min(innerHeight - 12, cr.top + y * k) };
+      }
+    }
+  }
+  const lift = Math.max(120, Math.abs(start.x - end.x) * .35);
+  const cp = { x: (start.x + end.x) / 2 + (start.x < end.x ? -60 : 60), y: Math.min(start.y, end.y) - lift };
+  const at = t => ({ x: (1 - t) ** 2 * start.x + 2 * (1 - t) * t * cp.x + t * t * end.x, y: (1 - t) ** 2 * start.y + 2 * (1 - t) * t * cp.y + t * t * end.y });
+
+  const layer = document.createElement('div');
+  layer.className = 'flight';
+  layer.innerHTML = `<svg><path fill="none" stroke="rgba(236,210,154,.85)" stroke-width="2.2" stroke-dasharray="7 7" stroke-linecap="round"/></svg><div class="plane">${ti('plane')}</div>`;
+  document.body.appendChild(layer);
+  const trail = layer.querySelector('path'), plane = layer.querySelector('.plane');
+  const dur = 1250, t0 = performance.now(), pts = [];
+  const ease = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), t = ease(k);
+    const p = at(t), q = at(Math.min(1, t + .01));
+    pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+    trail.setAttribute('d', 'M' + pts.join(' L'));
+    const ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
+    // Das Flugzeug-Symbol zeigt von sich aus nach rechts oben (-45°)
+    plane.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${ang + 45}deg) scale(${1 + .35 * Math.sin(Math.PI * t)})`;
+    if (k < 1) { requestAnimationFrame(step); return; }
+    tileEl.classList.add('landing');
+    layer.style.transition = 'opacity .3s'; layer.style.opacity = '0';
+    setTimeout(() => { tileEl.classList.remove('landing'); layer.remove(); flying = false; done(); }, 330);
+  };
+  requestAnimationFrame(step);
+}
+
 // ---------- Von TikTok geteilt ----------
 // Auf dem Handy erscheint der installierte Reiseplaner im „Teilen“-Menü von TikTok.
 // Android übergibt dann Titel/Text/Link in der Adresse (siehe share_target im Manifest).
@@ -2036,6 +2316,7 @@ const sharedParams = new URLSearchParams(location.search);
 history.replaceState({}, '', location.pathname);         // geteilte Parameter aus der Adresse nehmen
 renderHome();
 renderSyncState();
+initGlobe();
 initImageVersions().then(() => scheduleSync(500));
 handleShare(sharedParams);
 
