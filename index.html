@@ -276,6 +276,19 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Kalender-Export */
+.hero-acts{display:flex;gap:6px}
+.cal-opts{display:flex;flex-direction:column;gap:2px}
+.cal-opts .check{margin:4px 0}
+.cal-prev{font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.55;max-height:190px;overflow-y:auto}
+.cal-prev b{color:var(--ink);font-weight:500;display:block;margin-bottom:4px}
+.cal-prev div{display:flex;gap:10px}
+.cal-prev span{flex:0 0 96px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.cal-actions{display:flex;flex-direction:column;gap:8px}
+.cal-actions button{justify-content:center;padding:11px}
+.cal-actions button[hidden]{display:none}
+#calLast:empty{display:none}
+
 /* Budget */
 .bud-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:2px 0 14px}
 .bud-bar div{height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#6fd3a0,#d4b06a);transition:width .35s}
@@ -481,7 +494,10 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
   <div class="hero">
     <div class="hero-top">
       <button class="back" id="back"><i class="ti ti-arrow-left" aria-hidden="true"></i>Meine Reisen</button>
-      <button class="back" id="editTrip"><i class="ti ti-pencil" aria-hidden="true"></i>Bearbeiten</button>
+      <span class="hero-acts">
+        <button class="back" id="calBtn" title="Reise in den Kalender übertragen"><i class="ti ti-calendar-plus" aria-hidden="true"></i>Kalender</button>
+        <button class="back" id="editTrip"><i class="ti ti-pencil" aria-hidden="true"></i>Bearbeiten</button>
+      </span>
     </div>
     <h1 id="hCountry">Reise</h1>
     <div class="dates" id="hDates"></div>
@@ -717,6 +733,34 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
       <div class="swap-list" id="swapList"></div>
       <p class="dlg-text" style="font-size:12px">Alle Stopps wechseln samt Reihenfolge den Tag. Unterkünfte bleiben an ihren Daten, weil sie gebucht sind.</p>
       <div class="dlg-bar"><span class="sp"></span><button type="button" id="swapClose">Abbrechen</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: Kalender-Export -->
+<div class="modal" id="calDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-calendar-plus" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> In den Kalender</h2>
+      <p class="dlg-text" id="calInfo"></p>
+      <div class="cal-opts">
+        <label class="check"><input type="checkbox" id="calTrip" checked> Ganze Reise als ein Eintrag</label>
+        <label class="check"><input type="checkbox" id="calDays" checked> Tagespläne mit Stopps und Routen-Link</label>
+        <label class="check"><input type="checkbox" id="calStays" checked> Unterkünfte (Anreise bis Abreise)</label>
+      </div>
+      <div class="cal-prev" id="calPrev"></div>
+      <div class="dlg-err" id="calErr"></div>
+      <div class="cal-actions">
+        <button type="button" class="primary" id="calGoogle"><i class="ti ti-brand-google" aria-hidden="true"></i>Direkt in Google Kalender</button>
+        <button type="button" id="calIcs"><i class="ti ti-download" aria-hidden="true"></i>Als Kalender-Datei (.ics)</button>
+      </div>
+      <p class="dlg-text" id="calHint" style="font-size:12px"></p>
+      <p class="dlg-text" id="calLast" style="font-size:12px"></p>
+      <div class="dlg-bar">
+        <button type="button" class="danger-btn" id="calRemove"><i class="ti ti-calendar-minus" aria-hidden="true"></i>Aus Google Kalender entfernen</button>
+        <span class="sp"></span>
+        <button type="button" id="calClose">Schließen</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1743,6 +1787,146 @@ $('#budAdd').onclick = async () => {
 };
 ['budText', 'budAmt'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#budAdd').click(); }));
 
+// ---------- Kalender-Export ----------
+// Alle Einträge sind ganztägig (keine Zeitzonen-Probleme). Ende ist jeweils der Tag NACH dem letzten Tag,
+// wie es Kalender bei ganztägigen Einträgen erwarten.
+function calEvents(opt){
+  const t = state, title = tripTitle(t), n = days().length, ev = [];
+  const mapsLink = s => `https://www.google.com/maps/search/?api=1&query=${s.lat.toFixed(6)},${s.lon.toFixed(6)}`;
+  if (opt.trip && t.start && t.end) {
+    const lines = [`${dn.of(t.country)} · ${rangeShort(t)} · ${n} Tage`];
+    const route = routed();
+    if (route.length) lines.push('', 'Stopps:', ...route.map((s, i) => `${i + 1}. ${s.name}`));
+    if (t.stays?.length) lines.push('', 'Unterkünfte:', ...t.stays.slice().sort((a, b) => a.from.localeCompare(b.from)).map(y => `• ${y.name} (${dm(y.from)}–${dm(y.to)})`));
+    if (t.budget?.total) lines.push('', `Budget: ${fmtEur(t.budget.total)} (geplant: ${fmtEur(budgetSpent(t))})`);
+    ev.push({ key: 'trip', title: `✈️ ${title}`, start: t.start, end: addDaysIso(t.end, 1), desc: lines.join('\n'), location: dn.of(t.country) });
+  }
+  if (opt.days && n) {
+    days().forEach(d => {
+      const stops = t.stops.filter(s => effDay(s, n) === d.i);
+      const date = addDaysIso(t.start, d.i - 1), sleep = d.i < n ? staysOn(date) : [];
+      if (!stops.length && !sleep.length) return;
+      const names = stops.map(s => s.name);
+      const head = names.length ? names.slice(0, 3).join(', ') + (names.length > 3 ? ' …' : '') : 'freier Tag';
+      const route = routed(), first = route.indexOf(stops[0]);
+      const lines = stops.map((s, i) => {
+        const via = route.indexOf(s) > 0 ? `   (${MODES[legMode(s)].label})` : '';    // Verkehrsmittel des Wegs dorthin
+        return `${i + 1}. ${s.name}${s.note ? ' – ' + s.note : ''}${via}\n   ${mapsLink(s)}`;
+      });
+      if (sleep.length) lines.push('', 'Übernachtung: ' + sleep.map(y => y.name).join(', '));
+      const nav = stops.length ? gmapsUrl(first > 0 ? [route[first - 1], ...stops] : stops) : null;
+      if (nav) lines.push('', 'Route in Google Maps:', nav);
+      ev.push({ key: 'day' + d.i, title: `${title} · Tag ${d.i}: ${head}`, start: date, end: addDaysIso(date, 1), desc: lines.join('\n'), location: stops[0]?.name || '' });
+    });
+  }
+  if (opt.stays) {
+    (t.stays || []).forEach(y => {
+      const k = nightsBetween(y.from, y.to);
+      const lines = [`Anreise ${wd(y.from)} ${dm(y.from)} · Abreise ${wd(y.to)} ${dm(y.to)} · ${k} ${k === 1 ? 'Nacht' : 'Nächte'}`, y.booked ? 'Gebucht' : 'Noch nicht gebucht'];
+      if (y.price != null) lines.push(`Preis: ${fmtEur(y.price)}`);
+      if (y.note) lines.push(y.note);
+      if (y.link) lines.push('Buchung: ' + y.link);
+      if (y.lat != null) lines.push(mapsLink(y));
+      ev.push({ key: 'stay-' + y.id, title: `🛏️ ${y.name}`, start: y.from, end: y.to, desc: lines.join('\n'), location: y.addr || (y.lat != null ? `${y.lat},${y.lon}` : '') });
+    });
+  }
+  return ev;
+}
+
+// iCalendar-Datei (RFC 5545): CRLF-Zeilenenden, lange Zeilen umbrechen, Sonderzeichen maskieren
+function buildIcs(events){
+  const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const enc = new TextEncoder();
+  const fold = line => {
+    const out = []; let cur = '';
+    for (const ch of line) { if (enc.encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch; }
+    out.push(cur); return out.join('\r\n');
+  };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Reiseplaner//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEsc(tripTitle(state))];
+  events.forEach(e => {
+    L.push('BEGIN:VEVENT', `UID:${state.id}-${e.key}@reiseplaner`, 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + e.start.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + e.end.replace(/-/g, ''),
+      'SUMMARY:' + icsEsc(e.title));
+    if (e.desc) L.push('DESCRIPTION:' + icsEsc(e.desc));
+    if (e.location) L.push('LOCATION:' + icsEsc(e.location));
+    L.push('TRANSP:TRANSPARENT', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+
+const calOpts = () => ({ trip: $('#calTrip').checked, days: $('#calDays').checked, stays: $('#calStays').checked });
+function renderCalPreview(){
+  const ev = calEvents(calOpts());
+  const fmt = e => { const last = addDaysIso(e.end, -1); return last === e.start ? dm(e.start) : `${dm(e.start)} – ${dm(last)}`; };
+  $('#calPrev').innerHTML = ev.length
+    ? `<b>${ev.length} ${ev.length === 1 ? 'Eintrag' : 'Einträge'}:</b>` + ev.slice(0, 8).map(e => `<div><span>${fmt(e)}</span>${esc(e.title)}</div>`).join('') + (ev.length > 8 ? `<div><span></span>… und ${ev.length - 8} weitere</div>` : '')
+    : 'Nichts zu übertragen – lege einen Zeitraum, Stopps oder Unterkünfte an.';
+  $('#calIcs').disabled = $('#calGoogle').disabled = !ev.length;
+  return ev;
+}
+function openCalDlg(){
+  $('#calErr').textContent = '';
+  $('#calInfo').innerHTML = state.start && state.end
+    ? `„${esc(tripTitle(state))}“ · ${esc(rangeShort(state))}`
+    : `„${esc(tripTitle(state))}“ hat noch keinen Zeitraum – übertragen werden nur die Unterkünfte.`;
+  const on = !!sync.url;
+  $('#calHint').innerHTML = on
+    ? `Landet im eigenen Kalender <b>„Reiseplaner“</b> deines Google-Kontos. Erneutes Übertragen ersetzt die alten Einträge dieser Reise.`
+    : `Für „Direkt in Google Kalender“ muss die App mit Google Drive verbunden sein (Startseite → Google Drive verbinden). Die Datei (.ics) funktioniert immer – in Google Kalender am PC über Einstellungen → Importieren.`;
+  $('#calGoogle').hidden = !on;
+  $('#calRemove').hidden = !(on && state.calSent);
+  $('#calLast').textContent = state.calSent ? `Zuletzt übertragen: ${new Date(state.calSent.at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })} (${state.calSent.count} Einträge)` : '';
+  renderCalPreview();
+  $('#calDlg').hidden = false;
+}
+['calTrip', 'calDays', 'calStays'].forEach(id => $('#' + id).onchange = renderCalPreview);
+$('#calBtn').onclick = openCalDlg;
+$('#calClose').onclick = () => { $('#calDlg').hidden = true; };
+$('#calDlg').onclick = e => { if (e.target.id === 'calDlg') $('#calDlg').hidden = true; };
+
+$('#calIcs').onclick = async () => {
+  const ev = calEvents(calOpts()); if (!ev.length) return;
+  const blob = new Blob([buildIcs(ev)], { type: 'text/calendar;charset=utf-8' });
+  const name = fileName(tripTitle(state)) + '.ics';
+  try {
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await showSaveFilePicker({ suggestedName: name, id: 'reiseplaner-kalender', types: [{ description: 'Kalender-Datei', accept: { 'text/calendar': ['.ics'] } }] });
+        const w = await h.createWritable(); await w.write(blob); await w.close();
+        toast(`${ev.length} Termine als „${h.name}“ gespeichert.`); return;
+      } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast(`${ev.length} Termine gespeichert – die Datei liegt in deinen Downloads.`);
+  } catch { toast('Die Datei konnte nicht gespeichert werden.', true); }
+};
+
+async function sendToGoogleCalendar(events){
+  const btn = events.length ? $('#calGoogle') : $('#calRemove');
+  const label = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = ti('loader-2', events.length ? 'Übertrage …' : 'Entferne …');
+  $('#calErr').textContent = '';
+  try {
+    const r = await callScript({ action: 'calendar', tripId: state.id, events });
+    state.calSent = events.length ? { at: Date.now(), count: r.count } : null;
+    save(); $('#calDlg').hidden = true;
+    toast(events.length ? `${r.count} Einträge im Google Kalender „${r.calendar}“.` : 'Einträge aus dem Google Kalender entfernt.');
+  } catch (e) {
+    const msg = String(e.message || e);
+    $('#calErr').textContent = /Unbekannte Aktion/.test(msg)
+      ? 'Dein Google-Skript ist noch die alte Version. Bitte die neue Code.gs übernehmen (siehe ANLEITUNG-Google-Drive.md, Abschnitt „Kalender“).'
+      : /Berechtigung|permission|authoriz/i.test(msg)
+        ? 'Das Skript darf noch nicht auf deinen Kalender zugreifen. Im Skript-Editor einmal „einrichten“ ausführen und den Zugriff erlauben.'
+        : 'Übertragung fehlgeschlagen: ' + msg;
+  } finally { btn.disabled = false; btn.innerHTML = label; }
+}
+$('#calGoogle').onclick = () => { const ev = calEvents(calOpts()); if (ev.length) sendToGoogleCalendar(ev); };
+$('#calRemove').onclick = () => { if (confirm('Alle Einträge dieser Reise aus dem Google Kalender „Reiseplaner“ entfernen?')) sendToGoogleCalendar([]); };
+
 // ---------- Packliste ----------
 const PACK_CATS = {
   docs:   { label: 'Dokumente & Geld', icon: 'id' },
@@ -2416,6 +2600,7 @@ function cleanTrip(t){
       return { id: str(p.id, 40) || uid(), text, cat: PACK_CATS[p.cat] ? p.cat : 'misc', done: !!p.done, qty };
     }).filter(Boolean),
     packHide: !!t.packHide,
+    calSent: t.calSent && Number.isFinite(t.calSent.at) ? { at: t.calSent.at, count: Number.isInteger(t.calSent.count) ? t.calSent.count : 0 } : null,
     budget: (() => {
       const b = t.budget || {};
       const num = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.round(+v * 100) / 100 : null;
