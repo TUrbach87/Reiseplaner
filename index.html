@@ -276,6 +276,76 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Budget */
+.bud-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:2px 0 14px}
+.bud-bar div{height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#6fd3a0,#d4b06a);transition:width .35s}
+.bud-bar.warn div{background:linear-gradient(90deg,#d4b06a,#f2b35e)}
+.bud-bar.over div{background:linear-gradient(90deg,#f08a6c,#ff8a8a)}
+.bud-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 6px}
+.bud-stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.bud-stats b{display:block;font-family:var(--serif);font-weight:500;font-size:16px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bud-stats b.neg{color:var(--danger)}
+.bud-stats span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.bud-cats{margin-top:10px}
+.bud-cat{display:grid;grid-template-columns:22px 1fr auto;gap:4px 8px;align-items:center;font-size:13px;padding:4px 0}
+.bud-cat .ti{color:var(--gold);font-size:16px}
+.bud-cat b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.bud-cat i.bar{grid-column:2/4;height:4px;border-radius:2px;background:var(--line);overflow:hidden;font-style:normal}
+.bud-cat i.bar u{display:block;height:100%;background:var(--gold);border-radius:2px}
+.bud-list{margin-top:12px;display:flex;flex-direction:column;gap:4px}
+.bud-item{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.bud-item .ti{color:var(--gold);font-size:17px;flex:none}
+.bud-item .bt{flex:1;min-width:0;font-size:14px}
+.bud-item .bt small{display:block;font-size:11px;color:var(--faint)}
+.bud-item .ba{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;text-align:right}
+.bud-item .ba small{display:block;font-weight:400;font-size:11px;color:var(--faint)}
+.bud-item .pd{border:0;padding:4px 6px;color:var(--faint);opacity:.6}
+.bud-item .pd:hover{color:var(--danger);opacity:1}
+.bud-item.auto{border-style:dashed}
+.bud-add{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.bud-add input,.bud-add select{padding:8px 10px;font-size:13px}
+.bud-add-row{display:flex;gap:6px}
+.bud-add-row #budAmt{flex:1;min-width:0}
+.bud-add-row #budCur{flex:0 0 78px}
+.bud-add-row #budCat{flex:0 0 132px}
+.bud-add-row button{padding:7px 12px}
+.bud-rate{font-size:11px;color:var(--faint)}
+.bud-rate:empty{display:none}
+.bud-empty{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;line-height:1.5}
+
+/* Packliste */
+.pack-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:2px 0 12px}
+.pack-bar div{height:100%;width:0;background:linear-gradient(90deg,var(--gd,#967438),var(--gold));border-radius:3px;transition:width .35s}
+.pack-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pack-tools .check{margin:0}
+.pack-tools button{font-size:13px;padding:7px 12px}
+.pack-cat{margin-top:10px}
+.pack-cat-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600;padding:6px 2px}
+.pack-cat-h .ti{color:var(--gold);font-size:16px}
+.pack-cat-h small{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);font-size:12px}
+.pack-item{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;transition:background .15s}
+.pack-item:hover{background:rgba(255,255,255,.03)}
+.pack-box{width:22px;height:22px;flex:none;border-radius:7px;border:1.5px solid var(--line2);background:transparent;padding:0;display:grid;place-items:center;color:#141007}
+.pack-box .ti{font-size:15px;opacity:0}
+.pack-item.done .pack-box{background:var(--gold);border-color:var(--gold)}
+.pack-item.done .pack-box .ti{opacity:1}
+.pack-item .pt{flex:1;min-width:0;padding:4px 6px;font-size:14px;line-height:1.35;border-radius:7px;outline:none;word-break:break-word;cursor:text}
+.pack-item .pt:focus{background:var(--field);box-shadow:0 0 0 1px var(--gold)}
+.pack-item.done .pt{color:var(--faint);text-decoration:line-through}
+.pack-item input.pq{width:42px;flex:none;padding:3px 4px;font-size:12px;text-align:center;border-color:transparent;background:var(--card);-moz-appearance:textfield}
+.pack-item input.pq::-webkit-inner-spin-button,.pack-item input.pq::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pack-item input.pq.empty{background:transparent;opacity:.45}
+.pack-item input.pq:focus{border-color:var(--gold);opacity:1;background:var(--card)}
+.pack-item .pd{border:0;padding:4px 6px;color:var(--faint);opacity:.6}
+.pack-item .pd:hover{color:var(--danger);opacity:1}
+.pack-add{display:flex;gap:6px;margin-top:12px}
+.pack-add input{flex:1;min-width:0;padding:8px 10px;font-size:13px}
+.pack-add select{flex:0 0 128px;padding:8px;font-size:13px}
+.pack-add button{padding:7px 12px}
+.pack-reset{border:0;background:none;color:var(--muted);font-size:12px;padding:8px 2px 0}
+.pack-empty{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;line-height:1.5}
+.tsub .pk{color:var(--gold2)}
+
 /* Titelbild-Vorlagen */
 .tpl{margin:12px 20px 0;padding:12px;border:1px solid var(--line2);border-radius:14px;background:rgba(255,255,255,.02)}
 .tpl-own{width:100%;justify-content:center;padding:10px}
@@ -457,6 +527,44 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
     <div class="sec-title"><span>Reiseplan</span><span id="summary"></span></div>
     <div id="total"></div>
     <div id="plan"></div>
+  </section>
+
+  <section id="budgetSec">
+    <div class="sec-title"><span>Budget</span><span id="budSum"></span></div>
+    <div class="bud-bar"><div id="budProg"></div></div>
+    <div class="grid2" style="margin-top:0">
+      <div><label for="budTotal">Budget gesamt (€)</label><input id="budTotal" inputmode="decimal" placeholder="z. B. 2500"></div>
+      <div><label for="budPeople">Reisende</label><input id="budPeople" type="number" min="1" max="20" placeholder="1"></div>
+    </div>
+    <div class="bud-stats" id="budStats"></div>
+    <div class="bud-cats" id="budCats"></div>
+    <div class="bud-list" id="budList"></div>
+    <div class="bud-add">
+      <input id="budText" placeholder="Ausgabe, z. B. Mietwagen" maxlength="80">
+      <div class="bud-add-row">
+        <input id="budAmt" inputmode="decimal" placeholder="Betrag">
+        <select id="budCur" aria-label="Währung"></select>
+        <select id="budCat" aria-label="Kategorie"></select>
+        <button type="button" class="primary" id="budAdd" aria-label="Ausgabe hinzufügen"><i class="ti ti-plus" aria-hidden="true"></i></button>
+      </div>
+      <div class="bud-rate" id="budRate"></div>
+    </div>
+  </section>
+
+  <section id="packSec">
+    <div class="sec-title"><span>Packliste</span><span id="packSum"></span></div>
+    <div class="pack-bar"><div id="packProg"></div></div>
+    <div class="pack-tools">
+      <button type="button" class="gold-btn" id="packSuggest"><i class="ti ti-sparkles" aria-hidden="true"></i>Vorschläge für diese Reise</button>
+      <label class="check"><input type="checkbox" id="packHide"> Gepacktes ausblenden</label>
+    </div>
+    <div id="packList"></div>
+    <div class="pack-add">
+      <input id="packText" placeholder="Neuer Eintrag, z. B. Ladekabel" maxlength="80">
+      <select id="packCat" aria-label="Kategorie"></select>
+      <button type="button" class="primary" id="packAdd" aria-label="Hinzufügen"><i class="ti ti-plus" aria-hidden="true"></i></button>
+    </div>
+    <button type="button" class="pack-reset" id="packReset"><i class="ti ti-refresh" aria-hidden="true"></i>Alle Häkchen entfernen</button>
   </section>
 
   <section>
@@ -1023,6 +1131,8 @@ function render(){
       .on('click', () => openStay(y));
   });
   renderStays();
+  renderBudget();
+  renderPack();
 
   // Gruppen
   const groups = n
@@ -1504,6 +1614,274 @@ $('#yDelete').onclick = () => {
   save(); closeStay(); render();
 };
 
+// ---------- Budget ----------
+// Ausgaben werden in Euro gespeichert. Beträge in Landeswährung rechnet die App mit dem Tageskurs der
+// Europäischen Zentralbank um (frankfurter.dev, kostenlos). Unterkunftspreise kommen automatisch dazu.
+const BUD_CATS = {
+  stay:   { label: 'Unterkunft',          icon: 'bed' },
+  travel: { label: 'Anreise & Flüge',     icon: 'plane' },
+  local:  { label: 'Transport vor Ort',   icon: 'bus' },
+  food:   { label: 'Essen & Trinken',     icon: 'tools-kitchen-2' },
+  fun:    { label: 'Aktivitäten & Eintritt', icon: 'ticket' },
+  shop:   { label: 'Einkaufen',           icon: 'shopping-bag' },
+  misc:   { label: 'Sonstiges',           icon: 'dots' }
+};
+const COUNTRY_CUR = {
+  CH: 'CHF', GB: 'GBP', TR: 'TRY', US: 'USD', CA: 'CAD', MX: 'MXN', JP: 'JPY', TH: 'THB', ID: 'IDR', IN: 'INR', CN: 'CNY',
+  AU: 'AUD', NZ: 'NZD', ZA: 'ZAR', BR: 'BRL', IS: 'ISK', NO: 'NOK', SE: 'SEK', DK: 'DKK', CZ: 'CZK', HU: 'HUF', PL: 'PLN',
+  KR: 'KRW', SG: 'SGD', MY: 'MYR', PH: 'PHP', IL: 'ILS', RO: 'RON', HK: 'HKD'
+};
+$('#budCat').innerHTML = Object.entries(BUD_CATS).filter(([k]) => k !== 'stay').map(([k, c]) => `<option value="${k}">${c.label}</option>`).join('');
+$('#budCat').value = 'food';
+
+// Wechselkurse: einmal am Tag holen, offline den letzten Stand verwenden
+let rates = readJson('reiseplaner.rates', null);          // { date, rates: { USD: 1.08, … } } (1 € = x)
+async function loadRates(){
+  const today = new Date().toISOString().slice(0, 10);
+  if (rates?.fetched === today) return rates;
+  try {
+    const d = await (await fetch('https://api.frankfurter.dev/v1/latest?base=EUR')).json();
+    if (d.rates) { rates = { date: d.date, fetched: today, rates: d.rates }; localStorage.setItem('reiseplaner.rates', JSON.stringify(rates)); }
+  } catch {}
+  return rates;
+}
+const fmtCur = (v, cur) => v.toLocaleString('de-DE', { style: 'currency', currency: cur, maximumFractionDigits: Math.abs(v) >= 1000 || cur === 'JPY' || cur === 'KRW' || cur === 'IDR' || cur === 'HUF' || cur === 'ISK' ? 0 : 2 });
+const fmtEur = v => fmtCur(v, 'EUR');
+
+function budgetCurrencies(){
+  const local = COUNTRY_CUR[state.country];
+  const list = ['EUR'];
+  if (local && (rates?.rates?.[local])) list.push(local);
+  if (rates?.rates?.USD && !list.includes('USD')) list.push('USD');
+  return list;
+}
+let budCurFor = '';                                        // für welche Reise/welches Land die Auswahl gilt
+function renderBudgetCurrencies(){
+  const sel = $('#budCur'), cur = sel.value;
+  const list = budgetCurrencies(), local = COUNTRY_CUR[state.country];
+  const key = state.id + state.country + list.join();
+  sel.innerHTML = list.map(c => `<option value="${c}">${c === 'EUR' ? '€' : c}</option>`).join('');
+  // Neue Reise oder neues Land: Landeswährung vorauswählen, sonst die letzte Wahl behalten
+  sel.value = key !== budCurFor ? (list.includes(local) ? local : 'EUR') : (list.includes(cur) ? cur : 'EUR');
+  budCurFor = key;
+  updateRateHint();
+}
+function updateRateHint(){
+  const c = $('#budCur').value, el = $('#budRate');
+  const local = COUNTRY_CUR[state.country];
+  if (c !== 'EUR' && rates?.rates?.[c]) {
+    el.textContent = `Kurs ${new Date(rates.date).toLocaleDateString('de-DE')}: 1 € = ${rates.rates[c].toLocaleString('de-DE')} ${c} (EZB) – wird beim Eintragen in € umgerechnet.`;
+  } else if (local && !rates?.rates?.[local]) {
+    el.textContent = navigator.onLine ? '' : 'Offline – Beträge bitte in € eintragen.';
+  } else el.textContent = '';
+}
+$('#budCur').onchange = updateRateHint;
+
+const budgetOf = t => (t.budget ||= { total: null, people: 1, items: [] });
+// Alle Posten inkl. der Unterkünfte (automatisch aus dem Abschnitt „Unterkünfte“)
+function budgetItems(t = state){
+  const b = budgetOf(t);
+  const auto = (t.stays || []).filter(y => y.price != null).map(y => ({ auto: true, stay: y, id: 'stay-' + y.id, text: y.name, cat: 'stay', eur: y.price, note: `${dm(y.from)} – ${dm(y.to)} · aus Unterkünfte` }));
+  return auto.concat(b.items);
+}
+const budgetSpent = (t = state) => budgetItems(t).reduce((s, i) => s + (i.eur || 0), 0);
+
+function renderBudget(){
+  const b = budgetOf(state), items = budgetItems(), spent = budgetSpent();
+  const total = b.total, people = Math.max(1, b.people || 1), n = days().length;
+  if (document.activeElement !== $('#budTotal')) $('#budTotal').value = total != null ? String(total).replace('.', ',') : '';
+  if (document.activeElement !== $('#budPeople')) $('#budPeople').value = b.people > 1 ? b.people : '';
+  $('#budSum').textContent = total ? `${fmtEur(spent)} von ${fmtEur(total)}` : (spent ? fmtEur(spent) : '');
+  const ratio = total ? spent / total : 0;
+  const bar = $('.bud-bar');
+  bar.classList.toggle('warn', ratio > .85 && ratio <= 1); bar.classList.toggle('over', ratio > 1);
+  $('#budProg').style.width = total ? Math.min(100, ratio * 100) + '%' : '0';
+  const rest = total != null ? total - spent : null;
+  $('#budStats').innerHTML = `
+    <div><b>${fmtEur(spent)}</b><span>Geplant</span></div>
+    <div><b class="${rest != null && rest < 0 ? 'neg' : ''}">${rest != null ? fmtEur(rest) : '–'}</b><span>${rest != null && rest < 0 ? 'Drüber' : 'Übrig'}</span></div>
+    <div><b>${n ? fmtEur(spent / n) : '–'}</b><span>pro Tag</span></div>
+    <div><b>${people > 1 ? fmtEur(spent / people) : '–'}</b><span>pro Person</span></div>`;
+  // Aufteilung nach Kategorien
+  const sums = {};
+  items.forEach(i => { sums[i.cat] = (sums[i.cat] || 0) + i.eur; });
+  const max = Math.max(1, ...Object.values(sums));
+  $('#budCats').innerHTML = Object.entries(BUD_CATS).filter(([k]) => sums[k]).map(([k, c]) =>
+    `<div class="bud-cat">${ti(c.icon)}<span>${c.label}</span><b>${fmtEur(sums[k])}</b><i class="bar"><u style="width:${sums[k] / max * 100}%"></u></i></div>`).join('');
+  // Einzelposten
+  const list = $('#budList');
+  list.innerHTML = items.length ? '' : `<div class="bud-empty">${ti('pig-money')} Trag oben dein Gesamtbudget ein und unten deine Ausgaben – geplante wie bezahlte. Preise von Unterkünften werden automatisch übernommen.</div>`;
+  items.forEach(i => {
+    const row = document.createElement('div');
+    row.className = 'bud-item' + (i.auto ? ' auto' : '');
+    const orig = i.cur && i.cur !== 'EUR' ? `<small>${fmtCur(i.amt, i.cur)}</small>` : '';
+    row.innerHTML = `${ti(BUD_CATS[i.cat]?.icon || 'dots')}<div class="bt">${esc(i.text)}<small>${esc(i.note || BUD_CATS[i.cat]?.label || '')}</small></div>
+      <div class="ba">${fmtEur(i.eur)}${orig}</div>${i.auto ? '' : `<button type="button" class="pd" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`}`;
+    if (i.auto) { row.title = 'Preis kommt aus „Unterkünfte“ – dort ändern'; row.style.cursor = 'pointer'; row.onclick = () => openStay(i.stay); }
+    else row.querySelector('.pd').onclick = () => { b.items = b.items.filter(x => x !== i); save(); renderBudget(); };
+    list.appendChild(row);
+  });
+  renderBudgetCurrencies();
+}
+
+$('#budTotal').onchange = e => { const v = parsePrice(e.target.value); budgetOf(state).total = v != null && v > 0 ? v : null; save(); renderBudget(); };
+$('#budPeople').onchange = e => { const v = parseInt(e.target.value, 10); budgetOf(state).people = v > 0 ? Math.min(v, 20) : 1; save(); renderBudget(); };
+$('#budAdd').onclick = async () => {
+  const text = $('#budText').value.trim(), amt = parsePrice($('#budAmt').value), cur = $('#budCur').value;
+  if (!text) { toast('Bitte eine Bezeichnung eintragen, z. B. „Mietwagen“.', true); $('#budText').focus(); return; }
+  if (amt == null || amt <= 0) { toast('Bitte einen Betrag eintragen, z. B. 89,50.', true); $('#budAmt').focus(); return; }
+  let eur = amt;
+  if (cur !== 'EUR') {
+    const r = (await loadRates())?.rates?.[cur];
+    if (!r) { toast('Kein Wechselkurs verfügbar – bitte in € eintragen.', true); return; }
+    eur = Math.round(amt / r * 100) / 100;
+  }
+  budgetOf(state).items.push({ id: uid(), text, cat: $('#budCat').value, eur, amt, cur, date: new Date().toISOString().slice(0, 10) });
+  $('#budText').value = ''; $('#budAmt').value = '';
+  save(); renderBudget(); renderHomeIfVisible();
+  $('#budText').focus();
+};
+['budText', 'budAmt'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#budAdd').click(); }));
+
+// ---------- Packliste ----------
+const PACK_CATS = {
+  docs:   { label: 'Dokumente & Geld', icon: 'id' },
+  clothes:{ label: 'Kleidung',         icon: 'shirt' },
+  care:   { label: 'Hygiene',          icon: 'droplet' },
+  health: { label: 'Gesundheit',       icon: 'first-aid-kit' },
+  tech:   { label: 'Technik',          icon: 'device-mobile' },
+  travel: { label: 'Unterwegs',        icon: 'backpack' },
+  misc:   { label: 'Sonstiges',        icon: 'dots' }
+};
+$('#packCat').innerHTML = Object.entries(PACK_CATS).map(([k, c]) => `<option value="${k}">${c.label}</option>`).join('');
+$('#packCat').value = 'misc';
+const packNorm = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
+
+function renderPack(){
+  state.packing ||= [];
+  const list = state.packing, done = list.filter(p => p.done).length;
+  $('#packSum').textContent = list.length ? `${done} von ${list.length} gepackt` : '';
+  $('#packProg').style.width = list.length ? (done / list.length * 100) + '%' : '0';
+  $('#packHide').checked = !!state.packHide;
+  const box = $('#packList');
+  box.innerHTML = '';
+  if (!list.length) {
+    box.innerHTML = `<div class="pack-empty">${ti('luggage')} Noch leer. Tipp auf <b>Vorschläge für diese Reise</b> – die App stellt eine Liste passend zu Reiseland, Dauer, Jahreszeit und Verkehrsmitteln zusammen.</div>`;
+    return;
+  }
+  for (const [key, cat] of Object.entries(PACK_CATS)) {
+    const items = list.filter(p => (PACK_CATS[p.cat] ? p.cat : 'misc') === key);
+    if (!items.length) continue;
+    const shown = state.packHide ? items.filter(p => !p.done) : items;
+    const grp = document.createElement('div');
+    grp.className = 'pack-cat';
+    grp.innerHTML = `<div class="pack-cat-h">${ti(cat.icon)}${cat.label}<small>${items.filter(p => p.done).length}/${items.length}</small></div>`;
+    shown.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'pack-item' + (p.done ? ' done' : '');
+      row.innerHTML = `<button type="button" class="pack-box" aria-label="${p.done ? 'Nicht gepackt' : 'Gepackt'}">${ti('check')}</button>
+        <span class="pt" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Eintrag">${esc(p.text)}</span>
+        <input class="pq${p.qty ? '' : ' empty'}" type="number" min="1" max="99" value="${p.qty || ''}" placeholder="×" title="Anzahl" aria-label="Anzahl">
+        <button type="button" class="pd" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`;
+      row.querySelector('.pack-box').onclick = () => { p.done = !p.done; save(); renderPack(); renderHomeIfVisible(); };
+      const pt = row.querySelector('.pt');
+      pt.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); pt.blur(); } };
+      pt.onblur = () => { const v = pt.textContent.replace(/\s+/g, ' ').trim().slice(0, 80); if (v && v !== p.text) { p.text = v; save(); } pt.textContent = p.text; };
+      row.querySelector('.pq').onchange = e => { const n = parseInt(e.target.value, 10); p.qty = n > 0 ? Math.min(n, 99) : null; save(); };
+      row.querySelector('.pd').onclick = () => { state.packing = state.packing.filter(x => x !== p); save(); renderPack(); };
+      grp.appendChild(row);
+    });
+    if (shown.length || !state.packHide) box.appendChild(grp);
+  }
+  if (state.packHide && done === list.length) box.innerHTML = `<div class="pack-empty">${ti('circle-check')} Alles gepackt – gute Reise!</div>`;
+}
+const renderHomeIfVisible = () => { if (!$('#home').hidden) renderHome(); };
+
+function addPackItem(text, cat, qty){
+  state.packing ||= [];
+  if (state.packing.some(p => packNorm(p.text) === packNorm(text))) return false;
+  state.packing.push({ id: uid(), text, cat, done: false, qty: qty || null });
+  return true;
+}
+$('#packAdd').onclick = () => {
+  const t = $('#packText').value.trim(); if (!t) return;
+  if (!addPackItem(t, $('#packCat').value)) { toast('Das steht schon auf der Liste.'); return; }
+  $('#packText').value = ''; save(); renderPack(); $('#packText').focus();
+};
+$('#packText').onkeydown = e => { if (e.key === 'Enter') $('#packAdd').click(); };
+$('#packHide').onchange = e => { state.packHide = e.target.checked; save(); renderPack(); };
+$('#packReset').onclick = () => {
+  if (!state.packing?.some(p => p.done)) return;
+  if (!confirm('Bei allen Einträgen das Häkchen entfernen? (z. B. für die Rückreise)')) return;
+  state.packing.forEach(p => p.done = false); save(); renderPack();
+};
+
+// Vorschläge passend zur Reise: Land (Ausweis, Stecker, Klima), Dauer, Jahreszeit, Verkehrsmittel, Unterkünfte
+const ID_CARD = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH AL BA ME MK RS MD GE MC SM VA AD TR'.split(' ');
+const ADAPTER = 'GB IE MT CY US CA MX JP CH AU NZ CN ZA IN AE SG MY KE TZ AR BR IL TH PH VN ID LK MV SC MU CU CR KH NP JO QA SA'.split(' ');
+const TROPICAL = 'TH VN ID MY PH SG LK IN MV SC MU KE TZ BR CR MX CU KH DO JM BS LA MM'.split(' ');
+const SOUTH = 'AU NZ ZA AR CL UY PY BR PE BO MU MG NA BW'.split(' ');
+const COLD = 'IS NO FI SE DK EE LV LT CA'.split(' ');
+const ENTRY = { US: 'ESTA-Genehmigung (USA)', CA: 'eTA-Genehmigung (Kanada)', GB: 'ETA-Genehmigung (Großbritannien)', AU: 'eVisitor/ETA (Australien)', NZ: 'NZeTA (Neuseeland)' };
+
+function packSuggestions(){
+  const cc = state.country, n = days().length || 7, nights = Math.max(1, n - 1);
+  // Verkehrsmittel der tatsächlichen Wegstücke (der erste Stopp hat keinen Weg dorthin)
+  const route = routed();
+  const modes = new Set(route.length > 1 ? route.slice(1).map(s => legMode(s)) : [MODES[state.mode] ? state.mode : 'car']);
+  const month = state.start ? new Date(state.start + 'T12:00').getMonth() + 1 : new Date().getMonth() + 1;
+  const summerMonth = SOUTH.includes(cc) ? (month >= 11 || month <= 3) : (month >= 5 && month <= 9);
+  const warm = TROPICAL.includes(cc) || (summerMonth && !COLD.includes(cc));
+  const cold = !TROPICAL.includes(cc) && (COLD.includes(cc) ? !summerMonth || month < 6 || month > 8 : !summerMonth && !['ES','PT','GR','CY','MT','EG','MA','AE','JO','IL','TR'].includes(cc));
+  const L = [];
+  const add = (cat, text, qty) => L.push([cat, text, qty]);
+  // Dokumente & Geld
+  if (ID_CARD.includes(cc)) add('docs', 'Personalausweis'); else { add('docs', 'Reisepass (noch mind. 6 Monate gültig)'); add('docs', 'Einreisebestimmungen/Visum prüfen'); }
+  if (ENTRY[cc]) add('docs', ENTRY[cc]);
+  add('docs', 'Krankenversicherungskarte'); add('docs', 'Auslandskrankenversicherung');
+  add('docs', 'Kreditkarte & EC-Karte'); add('docs', 'Bargeld');
+  if (state.stays?.length) add('docs', 'Buchungsbestätigungen Unterkünfte');
+  if (modes.has('plane')) add('docs', 'Flugtickets / Bordkarten');
+  if (modes.has('train') || modes.has('bus')) add('docs', 'Bahn-/Bustickets');
+  if (modes.has('car')) { add('docs', 'Führerschein'); add('docs', 'Fahrzeugpapiere / Mietwagenbuchung'); }
+  // Kleidung
+  const q = Math.min(nights + 1, 8);
+  add('clothes', 'Unterwäsche', q); add('clothes', 'Socken', q);
+  add('clothes', 'T-Shirts / Oberteile', Math.min(nights, 6));
+  add('clothes', 'Hosen / Röcke', Math.min(Math.ceil(nights / 3), 3));
+  add('clothes', 'Schlafsachen'); add('clothes', 'Bequeme Schuhe');
+  add('clothes', 'Pullover / Strickjacke');
+  if (warm) { add('clothes', 'Badesachen'); add('clothes', 'Kurze Hosen', Math.min(Math.ceil(nights / 2), 4)); add('clothes', 'Sandalen / Flip-Flops'); add('clothes', 'Sonnenhut / Kappe'); add('clothes', 'Sonnenbrille'); }
+  if (cold) { add('clothes', 'Warme Jacke'); add('clothes', 'Mütze, Schal, Handschuhe'); add('clothes', 'Thermo-Unterwäsche'); }
+  if (!warm || cold) add('clothes', 'Regenjacke');
+  if (modes.has('walk')) add('clothes', 'Wanderschuhe / feste Schuhe');
+  // Hygiene
+  ['Zahnbürste & Zahnpasta', 'Duschgel & Shampoo', 'Deo', 'Haarbürste / Kamm'].forEach(t => add('care', t));
+  if (warm) add('care', 'Sonnencreme (hoher LSF)');
+  if (modes.has('plane')) add('care', 'Beutel für Flüssigkeiten (max. 100 ml)');
+  // Gesundheit
+  add('health', 'Persönliche Medikamente'); add('health', 'Reiseapotheke (Pflaster, Schmerzmittel)');
+  if (TROPICAL.includes(cc)) { add('health', 'Mückenschutz'); add('health', 'Mittel gegen Durchfall'); add('health', 'Impfungen prüfen (Hausarzt/Tropeninstitut)'); }
+  if (modes.has('bus') || modes.has('plane')) add('health', 'Mittel gegen Reiseübelkeit');
+  // Technik
+  add('tech', 'Handy + Ladekabel'); add('tech', 'Powerbank');
+  if (ADAPTER.includes(cc)) add('tech', 'Reisestecker-Adapter');
+  add('tech', 'Kopfhörer');
+  add('tech', 'Offline-Karten & Reiseplaner aufs Handy');
+  // Unterwegs
+  add('travel', 'Tagesrucksack'); add('travel', 'Trinkflasche');
+  if (modes.has('plane')) { add('travel', 'Nackenkissen'); add('travel', 'Snacks für den Flug'); }
+  if (modes.has('car')) { add('travel', 'Warnwesten & Verbandskasten prüfen'); if (['AT','CH','CZ','SI','SK','HU','RO','BG'].includes(cc)) add('travel', 'Vignette / Maut prüfen'); add('travel', 'Handyhalterung & Ladekabel fürs Auto'); }
+  if (warm) add('travel', 'Strandtuch');
+  return L;
+}
+$('#packSuggest').onclick = () => {
+  let added = 0;
+  packSuggestions().forEach(([cat, text, qty]) => { if (addPackItem(text, cat, qty)) added++; });
+  save(); renderPack(); renderHomeIfVisible();
+  toast(added ? `${added} Vorschläge hinzugefügt – nicht Passendes einfach entfernen.` : 'Alle Vorschläge stehen schon auf der Liste.');
+};
+
 // ---------- Ganze Tage tauschen ----------
 // Alle Stopps von Tag a wandern auf Tag b und umgekehrt; die Reihenfolge innerhalb der Tage bleibt.
 // Unterkünfte hängen an Kalenderdaten (Buchungen) und bleiben deshalb, wo sie sind.
@@ -1600,9 +1978,10 @@ sel.addEventListener('change', () => renderHero(days().length));
 function openTrip(id, push = true){
   state = trips.find(t => t.id === id);
   if (!state) return showHome(false);
-  state.stops ||= []; state.stays ||= []; state.roads ??= true;
+  state.stops ||= []; state.stays ||= []; state.packing ||= []; state.roads ??= true;
   upgradeTrip();
   applyTripToUi();
+  loadRates().then(() => { if (state && $('#home').hidden) renderBudgetCurrencies(); });   // Tageskurse im Hintergrund
   renderPending();                       // ein geteiltes Video wartet ggf. weiter auf seinen Ort
   $('#results').innerHTML = ''; searchLayer.clearLayers(); $('#q').value = '';
   $('#home').hidden = true;
@@ -1667,7 +2046,7 @@ async function renderHome(){
       <div class="tmeta">
         <h3>${esc(tripTitle(t))}</h3>
         <div class="tdates">${ti('calendar')} ${esc(rangeShort(t))}</div>
-        <div class="tsub">${n ? `${n} Tage · ` : ''}${(t.stops || []).length} Stopps</div>
+        <div class="tsub">${n ? `${n} Tage · ` : ''}${(t.stops || []).length} Stopps${t.packing?.length ? ` · <span class="pk">${ti('luggage')} ${t.packing.filter(p => p.done).length}/${t.packing.length} gepackt</span>` : ''}${t.budget?.total ? ` · <span class="pk">${ti('wallet')} ${Math.round(budgetSpent(t) / t.budget.total * 100)} % Budget</span>` : ''}</div>
       </div>`;
     el.onclick = e => { if (e.target.closest('.edit')) { openDialog(t); return; } flyToTile(el, () => openTrip(t.id)); };
     el.onkeydown = e => { if (e.key === 'Enter') flyToTile(el, () => openTrip(t.id)); };
@@ -2031,6 +2410,26 @@ function cleanTrip(t){
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
+    packing: (Array.isArray(t.packing) ? t.packing : []).slice(0, 500).map(p => {
+      const text = str(p?.text, 80).trim(); if (!text) return null;
+      const qty = Number.isInteger(p.qty) && p.qty > 0 && p.qty < 100 ? p.qty : null;
+      return { id: str(p.id, 40) || uid(), text, cat: PACK_CATS[p.cat] ? p.cat : 'misc', done: !!p.done, qty };
+    }).filter(Boolean),
+    packHide: !!t.packHide,
+    budget: (() => {
+      const b = t.budget || {};
+      const num = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.round(+v * 100) / 100 : null;
+      return {
+        total: num(b.total) > 0 ? num(b.total) : null,
+        people: Number.isInteger(b.people) && b.people > 0 && b.people <= 20 ? b.people : 1,
+        items: (Array.isArray(b.items) ? b.items : []).slice(0, 1000).map(i => {
+          const eur = num(i?.eur), text = str(i?.text, 80).trim();
+          if (!text || eur == null || eur < 0) return null;
+          const cur = /^[A-Z]{3}$/.test(i.cur) ? i.cur : 'EUR';
+          return { id: str(i.id, 40) || uid(), text, cat: BUD_CATS[i.cat] && i.cat !== 'stay' ? i.cat : 'misc', eur, amt: num(i.amt) ?? eur, cur, date: isDate(i.date) };
+        }).filter(Boolean)
+      };
+    })(),
     imgCredit: t.imgCredit && /^https:\/\/commons\.wikimedia\.org\//.test(t.imgCredit.url)
       ? { name: str(t.imgCredit.name, 120), author: str(t.imgCredit.author, 80), license: str(t.imgCredit.license, 40), url: str(t.imgCredit.url, 500) } : null,
     updated: Number.isFinite(t.updated) ? t.updated : 0,
