@@ -21,7 +21,7 @@
   color-scheme:dark;
   --bg:#0b1120;--panel:#0e1628;--card:#141d33;--card2:#1a2440;--field:#101a2e;
   --line:#25304b;--line2:#33405f;
-  --ink:#ece6d6;--muted:#8a93a8;--faint:#5d6780;
+  --ink:#ffffff;--muted:#d3d8e3;--faint:#aeb6c8;--ph:#7f89a0;
   --gold:#d4b06a;--gold2:#ecd29a;--goldbg:rgba(212,176,106,.12);
   --danger:#ff8a8a;
   --serif:'Playfair Display',Georgia,serif;
@@ -49,11 +49,11 @@ aside{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line)
 
 section{padding:14px 22px}
 section+section{border-top:1px solid var(--line)}
-.sec-title{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
-label{display:block;font-size:10px;color:var(--faint);margin-bottom:5px;letter-spacing:.14em;text-transform:uppercase}
+.sec-title{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#ffffff;font-weight:600;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+label{display:block;font-size:11px;color:#eef1f6;margin-bottom:5px;letter-spacing:.14em;text-transform:uppercase}
 input,select,button{font:inherit;font-size:14px}
 input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
-input::placeholder{color:var(--faint)}
+input::placeholder{color:var(--ph)}
 input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--goldbg)}
 .row{display:flex;gap:10px}
 .row>*{flex:1;min-width:0}
@@ -178,6 +178,14 @@ body{font-variant-numeric:lining-nums}
 .leaflet-popup-close-button{color:var(--muted)!important}
 .leaflet-tooltip{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .leaflet-tooltip-top:before{border-top-color:var(--line2)}
+/* Kartenumschalter */
+.leaflet-control-layers{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important}
+.leaflet-control-layers-toggle{width:40px!important;height:40px!important;background-image:none!important;display:grid!important;place-items:center;color:var(--gold)!important}
+.leaflet-control-layers-toggle .ti{font-size:22px}
+.leaflet-control-layers-expanded{padding:10px 14px 10px 10px!important}
+.leaflet-control-layers-base label{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);margin:4px 0;cursor:pointer}
+.leaflet-control-layers-base input{width:auto;accent-color:var(--gold);margin:0}
+.leaflet-control-layers-selector{top:0!important}
 
 [hidden]{display:none!important}
 
@@ -226,9 +234,47 @@ body{font-variant-numeric:lining-nums}
 .dlg{background:var(--panel);border:1px solid var(--line2);border-radius:20px;width:min(460px,94vw);max-height:92vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .dlg-cover{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1d2a4d,#0d1426);display:grid;place-items:center;border-bottom:1px solid var(--line)}
 .dlg-cover.has-img{background:var(--img) center/cover}
-.dlg-cover .ctrls{display:flex;gap:8px}
-.dlg-cover .btn,.dlg-cover button{background:rgba(11,17,32,.72);backdrop-filter:blur(6px)}
+.dlg-cover .noimg{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.dlg-cover .noimg .ti{font-size:38px;color:var(--gold);opacity:.6}
+.dlg-cover.has-img .noimg{display:none}
+.img-bar{display:flex;gap:10px;padding:14px 20px 0;flex-wrap:wrap}
+.img-bar button{flex:1;justify-content:center;padding:11px 14px;font-weight:500}
+.gold-btn{background:var(--goldbg)!important;border-color:var(--gold)!important;color:var(--gold2)!important}
+.gold-btn:hover{background:rgba(212,176,106,.22)!important}
+.dlg-extra{border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
 label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14px;margin:0}
+
+/* Unterkünfte */
+.nights{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 12px}
+.nights:empty{display:none}
+.night{width:38px;height:42px;border-radius:9px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;line-height:1.15;border:1px solid var(--line2);color:var(--muted);background:transparent}
+.night b{font-size:13px;font-weight:600}
+.night.ok{background:var(--goldbg);border-color:var(--gold);color:var(--gold2)}
+.night.plan{border-style:dashed;border-color:var(--gold);color:var(--gold2)}
+.night.miss{border-color:rgba(255,138,138,.55);color:var(--danger)}
+.night.dbl{border-color:#ff7aa2;color:#ff7aa2;background:rgba(255,122,162,.08)}
+.stay{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.stay:hover{border-color:var(--gold)}
+.stay .ic{width:36px;height:36px;border-radius:10px;background:var(--goldbg);color:var(--gold);display:grid;place-items:center;flex:none}
+.stay .ic .ti{font-size:19px}
+.stay .body{flex:1;min-width:0}
+.stay .nm{font-weight:500;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stay .st{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid var(--gold);color:var(--gold2)}
+.stay .st.plan{border-style:dashed}
+.stay .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.stay .note2{font-size:12px;color:var(--faint);margin-top:3px}
+.stay .actions{margin-top:7px}
+.stay.past-range{opacity:.75}
+.stay-hint{font-size:12px;color:var(--danger);margin:-4px 0 10px;display:flex;gap:6px;align-items:center}
+.add-line{width:100%;justify-content:center;border-style:dashed;color:var(--gold2);padding:10px}
+.day-stay{font-size:12px;color:var(--muted);padding:0 4px 8px 24px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.day-stay:hover{color:var(--gold2)}
+.day-stay.miss{color:var(--danger)}
+.nightinfo{font-size:12px;color:var(--gold2);margin-top:-4px}
+.nightinfo:empty{display:none}
+.bedpin{width:30px;height:30px;border-radius:9px;background:#141d33;border:2px solid var(--gold);color:var(--gold2);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.bedpin .ti{font-size:17px}
+.bedpin.plan{border-style:dashed}
 
 /* Sicherung */
 .hh-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
@@ -320,6 +366,13 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
   </section>
 
   <section>
+    <div class="sec-title"><span>Unterkünfte</span><span id="staySum"></span></div>
+    <div class="nights" id="nights"></div>
+    <div id="stays"></div>
+    <button type="button" class="add-line" id="addStay"><i class="ti ti-bed" aria-hidden="true"></i>Unterkunft hinzufügen</button>
+  </section>
+
+  <section>
     <div class="sec-title"><span>Reiseplan</span><span id="summary"></span></div>
     <div id="total"></div>
     <div id="plan"></div>
@@ -363,10 +416,12 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 <div class="modal" id="tripDlg" hidden>
   <form class="dlg" id="tripForm" autocomplete="off">
     <div class="dlg-cover" id="dlgCover">
-      <div class="ctrls">
-        <label class="btn"><input type="file" id="fImage" accept="image/*" hidden><i class="ti ti-photo" aria-hidden="true"></i>Titelbild wählen</label>
-        <button type="button" id="dlgRemoveImg" title="Bild entfernen"><i class="ti ti-trash" aria-hidden="true"></i></button>
-      </div>
+      <div class="noimg"><i class="ti ti-photo" aria-hidden="true"></i>Noch kein Titelbild</div>
+    </div>
+    <div class="img-bar">
+      <input type="file" id="fImage" accept="image/*" hidden>
+      <button type="button" class="gold-btn" id="dlgPickImg"><i class="ti ti-photo-plus" aria-hidden="true"></i>Titelbild wählen</button>
+      <button type="button" class="danger-btn" id="dlgRemoveImg"><i class="ti ti-trash" aria-hidden="true"></i>Bild entfernen</button>
     </div>
     <div class="dlg-body">
       <h2 id="dlgHead">Neue Reise</h2>
@@ -378,10 +433,46 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
       </div>
       <div class="dlg-err" id="dlgErr"></div>
       <div class="dlg-bar">
-        <button type="button" class="danger-btn" id="dlgDelete" title="Reise löschen"><i class="ti ti-trash" aria-hidden="true"></i></button>
-        <button type="button" id="dlgExport" title="Nur diese Reise als Datei speichern, z. B. zum Weitergeben"><i class="ti ti-share" aria-hidden="true"></i>Exportieren</button>
         <span class="sp"></span>
         <button type="button" id="dlgCancel">Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+      <div class="dlg-bar dlg-extra" id="dlgExtra">
+        <button type="button" id="dlgExport" title="Nur diese Reise als Datei speichern, z. B. zum Weitergeben"><i class="ti ti-share" aria-hidden="true"></i>Exportieren</button>
+        <span class="sp"></span>
+        <button type="button" class="danger-btn" id="dlgDelete"><i class="ti ti-trash" aria-hidden="true"></i>Reise löschen</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Dialog: Unterkunft -->
+<div class="modal" id="stayDlg" hidden>
+  <form class="dlg" id="stayForm" autocomplete="off">
+    <div class="dlg-body">
+      <h2 id="stayHead"><i class="ti ti-bed" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Unterkunft</h2>
+      <div><label for="yName">Name</label><input id="yName" maxlength="100" placeholder="z. B. Hotel Roma Centro"></div>
+      <div class="grid2" style="margin-top:0">
+        <div><label for="yFrom">Von (Anreise)</label><input type="date" id="yFrom"></div>
+        <div><label for="yTo">Bis (Abreise)</label><input type="date" id="yTo"></div>
+      </div>
+      <div class="nightinfo" id="yNights"></div>
+      <div>
+        <label for="yAddr">Adresse</label>
+        <div class="row"><input id="yAddr" placeholder="Straße, Ort"><button type="button" id="yFind" style="flex:0 0 auto"><i class="ti ti-map-pin" aria-hidden="true"></i>Auf Karte finden</button></div>
+        <div class="target" id="yLoc"></div>
+      </div>
+      <div class="grid2" style="margin-top:0">
+        <div><label for="yPrice">Preis gesamt (€)</label><input id="yPrice" inputmode="decimal" placeholder="z. B. 480"></div>
+        <div><label for="yLink">Buchungslink</label><input id="yLink" inputmode="url" placeholder="https://…"></div>
+      </div>
+      <div><label for="yNote">Notiz</label><input id="yNote" maxlength="300" placeholder="Check-in ab 15 Uhr, Frühstück inklusive …"></div>
+      <label class="check"><input type="checkbox" id="yBooked"> Schon gebucht</label>
+      <div class="dlg-err" id="yErr"></div>
+      <div class="dlg-bar">
+        <button type="button" class="danger-btn" id="yDelete"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button>
+        <span class="sp"></span>
+        <button type="button" id="yCancel">Abbrechen</button>
         <button type="submit" class="primary">Speichern</button>
       </div>
     </div>
@@ -556,11 +647,31 @@ sel.onchange = () => { state.country = sel.value; save(); focusCountry(); };
 
 // ---------- Karte ----------
 const map = L.map('map').setView([48, 10], 5);
-// OpenStreetMap-Karte in Originalfarben (kostenlos, ohne Schlüssel)
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'
-}).addTo(map);
+// Kartenansichten – alle kostenlos und ohne Schlüssel, in Originalfarben
+const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende';
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const MAP_STYLES = {
+  // Deutsche Beschriftung, wo vorhanden; fremde Schriften zusätzlich in lateinischen Buchstaben
+  'Standard (deutsch)': L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: OSM_ATTR + ', Kacheln: <a href="https://www.openstreetmap.de">openstreetmap.de</a>' }),
+  'Standard (Landessprache)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: OSM_ATTR }),
+  'Satellit': L.layerGroup([
+    L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19, maxNativeZoom: 18, attribution: 'Luftbilder &copy; Esri, Maxar, Earthstar Geographics' }),
+    L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18 })
+  ]),
+  'Gelände': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17, subdomains: 'abc',
+    attribution: OSM_ATTR + ', <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' })
+};
+const MAP_KEY = 'reiseplaner.mapStyle';
+const startStyle = MAP_STYLES[localStorage.getItem(MAP_KEY)] ? localStorage.getItem(MAP_KEY) : 'Standard (deutsch)';
+MAP_STYLES[startStyle].addTo(map);
+const layerCtl = L.control.layers(MAP_STYLES, null, { position: 'topright', collapsed: true }).addTo(map);
+const tgl = layerCtl.getContainer().querySelector('.leaflet-control-layers-toggle');
+tgl.innerHTML = ti('stack-2'); tgl.title = 'Kartenansicht wählen';
+map.on('baselayerchange', e => localStorage.setItem(MAP_KEY, e.name));   // Auswahl merken
 const markerLayer = L.layerGroup().addTo(map);
 const searchLayer = L.layerGroup().addTo(map);
 const routeLayer = L.layerGroup().addTo(map);
@@ -767,6 +878,15 @@ function render(){
       .addTo(markerLayer).bindTooltip(esc(s.name) + (n ? ` · ${d ? 'Tag ' + d : 'Merkliste'}` : '') + (s.videos?.length ? ` · ${ti('brand-tiktok')} ${s.videos.length}` : ''), { direction: 'top' });
     m.on('dragend', () => { const p = m.getLatLng(); s.lat = p.lat; s.lon = p.lng; save(); render(); });
   });
+  // Unterkünfte als Bett-Symbol
+  (state.stays || []).filter(y => y.lat != null).forEach(y => {
+    L.marker([y.lat, y.lon], { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], tooltipAnchor: [0, -16],
+      html: `<div class="bedpin${y.booked ? '' : ' plan'}">${ti('bed')}</div>` }), zIndexOffset: 500 })
+      .addTo(markerLayer)
+      .bindTooltip(`${esc(y.name)} · ${dm(y.from)} – ${dm(y.to)}`, { direction: 'top' })
+      .on('click', () => openStay(y));
+  });
+  renderStays();
 
   // Gruppen
   const groups = n
@@ -798,6 +918,7 @@ function render(){
         state.activeDay = g.key; save(); render();
         if (g.stops.length) map.fitBounds(L.latLngBounds(g.stops.map(s => [s.lat, s.lon])).pad(0.3), fitOpts(14));
       };
+      if (!g.ideas) { const line = dayStayLine(g.key, n); if (line) box.appendChild(line); }
     }
     const list = document.createElement('div');
     list.className = 'day-list';
@@ -976,8 +1097,9 @@ $('#roads').onchange = e => { state.roads = e.target.checked; save(); render(); 
 
 // ---------- Werkzeuge ----------
 function fitAll(){
-  if (!state.stops.length) return focusCountry();
-  map.fitBounds(L.latLngBounds(state.stops.map(s => [s.lat, s.lon])).pad(0.2), fitOpts(14));
+  const pts = state.stops.map(s => [s.lat, s.lon]).concat((state.stays || []).filter(y => y.lat != null).map(y => [y.lat, y.lon]));
+  if (!pts.length) return focusCountry();
+  map.fitBounds(L.latLngBounds(pts).pad(0.2), fitOpts(14));
 }
 $('#fit').onclick = fitAll;
 
@@ -986,6 +1108,164 @@ $('#gmaps').onclick = () => {
   if (p.length < 2) { alert('Bitte mindestens 2 eingeplante Stopps anlegen.'); return; }
   if (p.length > 11) alert('Google Maps übernimmt per Link maximal 9 Zwischenstopps – es werden die ersten 9 verwendet. Tipp: Nutze den „Navi“-Knopf pro Tag.');
   window.open(gmapsUrl(p), '_blank', 'noopener');
+};
+
+// ---------- Unterkünfte ----------
+// Eine Unterkunft gilt von der Anreise (von) bis zur Abreise (bis): die Nächte dazwischen.
+// Beispiel: von 01.05. bis 04.05. = Nächte vom 1., 2. und 3. Mai.
+const pad2 = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const addDaysIso = (iso, k) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + k); return isoOf(d); };
+const nightsBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const dm = iso => { const d = new Date(iso + 'T12:00'); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.`; };
+const wd = iso => new Date(iso + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
+const euro = v => v.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: v % 1 ? 2 : 0 });
+const staysOn = date => (state.stays || []).filter(y => y.from <= date && date < y.to);
+
+// Alle Nächte der Reise (jeder Tag außer dem Abreisetag) mit den Unterkünften dafür
+function nightList(){
+  const ds = days();
+  if (ds.length < 2) return [];
+  return ds.slice(0, -1).map(d => { const date = addDaysIso(state.start, d.i - 1); return { i: d.i, date, stays: staysOn(date) }; });
+}
+
+function renderStays(){
+  state.stays ||= [];
+  const nl = nightList();
+  const box = $('#nights');
+  box.innerHTML = '';
+  nl.forEach(n => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const cls = !n.stays.length ? 'miss' : n.stays.length > 1 ? 'dbl' : n.stays[0].booked ? 'ok' : 'plan';
+    b.className = 'night ' + cls;
+    b.innerHTML = `<span>${wd(n.date)}</span><b>${new Date(n.date + 'T12:00').getDate()}</b>`;
+    b.title = `Nacht ${dm(n.date)} → ${dm(addDaysIso(n.date, 1))}: ` +
+      (!n.stays.length ? 'noch keine Unterkunft' : n.stays.map(y => y.name + (y.booked ? ' (gebucht)' : ' (geplant)')).join(', ') + (n.stays.length > 1 ? ' – doppelt!' : ''));
+    b.onclick = () => n.stays.length ? openStay(n.stays[0]) : openStay(null, n.date);
+    box.appendChild(b);
+  });
+
+  const missing = nl.filter(n => !n.stays.length).length, dbl = nl.filter(n => n.stays.length > 1).length;
+  $('#staySum').textContent = nl.length ? `${nl.length - missing} von ${nl.length} Nächten` : (state.stays.length ? `${state.stays.length}` : '');
+
+  const list = $('#stays');
+  list.innerHTML = '';
+  if (missing || dbl) list.insertAdjacentHTML('beforeend',
+    `<div class="stay-hint">${ti('alert-triangle')}${[missing && `${missing} ${missing === 1 ? 'Nacht' : 'Nächte'} ohne Unterkunft`, dbl && `${dbl} ${dbl === 1 ? 'Nacht' : 'Nächte'} doppelt belegt`].filter(Boolean).join(' · ')}</div>`);
+  if (!nl.length && !state.stays.length)
+    list.insertAdjacentHTML('beforeend', `<div class="hint">${ti('calendar')} Mit einem Zeitraum siehst du hier, für welche Nächte schon eine Unterkunft feststeht.</div>`);
+
+  state.stays.slice().sort((a, b) => a.from.localeCompare(b.from)).forEach(y => {
+    const k = nightsBetween(y.from, y.to);
+    const outside = state.start && state.end && (y.to <= state.start || y.from >= state.end);
+    const el = document.createElement('div');
+    el.className = 'stay' + (outside ? ' past-range' : '');
+    el.innerHTML = `<div class="ic">${ti('bed')}</div>
+      <div class="body">
+        <div class="nm">${esc(y.name)}<span class="st${y.booked ? '' : ' plan'}">${y.booked ? 'gebucht' : 'geplant'}</span></div>
+        <div class="meta">${dm(y.from)} – ${dm(y.to)} · ${k} ${k === 1 ? 'Nacht' : 'Nächte'}${y.price != null ? ` · ${euro(y.price)}${k > 1 ? ` (${euro(y.price / k)}/Nacht)` : ''}` : ''}${outside ? ' · außerhalb des Reisezeitraums' : ''}</div>
+        ${y.addr ? `<div class="note2">${ti('map-pin')} ${esc(y.addr)}</div>` : ''}
+        ${y.note ? `<div class="note2">${esc(y.note)}</div>` : ''}
+        <div class="actions">
+          ${y.lat != null ? `<button class="show">${ti('focus-2', 'Zeigen')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${y.lat},${y.lon}">${ti('brand-google-maps', 'Maps')}</a>` : ''}
+          ${y.link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(y.link)}">${ti('external-link', 'Buchung')}</a>` : ''}
+        </div>
+      </div>`;
+    el.onclick = e => { if (e.target.closest('a,button')) return; openStay(y); };
+    const sh = el.querySelector('.show');
+    if (sh) sh.onclick = () => map.flyTo([y.lat, y.lon], 15);
+    list.appendChild(el);
+  });
+}
+
+// Zeile unter dem Tageskopf: wo wird in dieser Nacht geschlafen?
+function dayStayLine(i, n){
+  if (i >= n) return null;                               // Abreisetag: keine Nacht mehr
+  const date = addDaysIso(state.start, i - 1);
+  const ys = staysOn(date);
+  const el = document.createElement('div');
+  el.className = 'day-stay' + (ys.length ? '' : ' miss');
+  el.innerHTML = ys.length ? `${ti('bed')} ${ys.map(y => esc(y.name)).join(' + ')}` : `${ti('alert-triangle')} Übernachtung fehlt – antippen zum Eintragen`;
+  el.onclick = () => ys.length ? openStay(ys[0]) : openStay(null, date);
+  return el;
+}
+
+// Dialog
+let stayEdit = null, stayLoc = null;
+function openStay(y, presetFrom){
+  stayEdit = y;
+  const firstFree = nightList().find(n => !n.stays.length)?.date;
+  const from = y?.from || presetFrom || firstFree || state.start || '';
+  $('#yName').value = y?.name || '';
+  $('#yFrom').value = from;
+  $('#yTo').value = y?.to || (from ? addDaysIso(from, 1) : '');
+  $('#yAddr').value = y?.addr || '';
+  $('#yPrice').value = y?.price != null ? String(y.price).replace('.', ',') : '';
+  $('#yLink').value = y?.link || '';
+  $('#yNote').value = y?.note || '';
+  $('#yBooked').checked = !!y?.booked;
+  stayLoc = y?.lat != null ? { lat: y.lat, lon: y.lon } : null;
+  $('#yLoc').innerHTML = stayLoc ? `${ti('circle-check')} Auf der Karte eingetragen` : '';
+  $('#yDelete').hidden = !y;
+  $('#yErr').textContent = '';
+  updateNightInfo();
+  $('#stayDlg').hidden = false;
+  setTimeout(() => $('#yName').focus(), 50);
+}
+const parsePrice = v => { const x = parseFloat(String(v).replace(/\s|€/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')); return Number.isFinite(x) ? x : null; };
+function updateNightInfo(){
+  const a = $('#yFrom').value, b = $('#yTo').value;
+  if (!a || !b || b <= a) { $('#yNights').textContent = ''; return; }
+  const k = nightsBetween(a, b), p = parsePrice($('#yPrice').value);
+  $('#yNights').textContent = `${k} ${k === 1 ? 'Nacht' : 'Nächte'}: ${wd(a)} ${dm(a)} bis ${wd(b)} ${dm(b)}` + (p != null && k ? ` · ${euro(p / k)} pro Nacht` : '');
+}
+['yFrom', 'yTo', 'yPrice'].forEach(id => $('#' + id).addEventListener('input', updateNightInfo));
+// Anreise verschoben → Abreise mitschieben, wenn sie sonst davor läge
+$('#yFrom').addEventListener('change', () => { const a = $('#yFrom').value; if (a && (!$('#yTo').value || $('#yTo').value <= a)) { $('#yTo').value = addDaysIso(a, 1); updateNightInfo(); } });
+
+$('#yFind').onclick = async () => {
+  const q = ($('#yAddr').value.trim() || $('#yName').value.trim());
+  if (!q) { $('#yLoc').textContent = 'Bitte zuerst Name oder Adresse eintragen.'; return; }
+  $('#yLoc').textContent = 'Suche …';
+  try {
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=1&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
+    const d = (await r.json())[0];
+    if (!d) { $('#yLoc').innerHTML = `${ti('alert-triangle')} Nicht gefunden – Adresse genauer angeben (Straße, Ort).`; return; }
+    stayLoc = { lat: +d.lat, lon: +d.lon };
+    $('#yLoc').innerHTML = `${ti('circle-check')} Gefunden: ${esc(d.display_name.split(',').slice(0, 3).join(','))}`;
+    if (!$('#yAddr').value.trim()) $('#yAddr').value = d.display_name.split(',').slice(0, 3).join(',').trim();
+  } catch { $('#yLoc').textContent = 'Suche fehlgeschlagen – Internetverbindung?'; }
+};
+
+const closeStay = () => { $('#stayDlg').hidden = true; };
+$('#yCancel').onclick = closeStay;
+$('#stayDlg').onclick = e => { if (e.target.id === 'stayDlg') closeStay(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#stayDlg').hidden) closeStay(); });
+$('#addStay').onclick = () => openStay(null);
+
+$('#stayForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('#yName').value.trim(), from = $('#yFrom').value, to = $('#yTo').value;
+  const link = $('#yLink').value.trim(), priceRaw = $('#yPrice').value.trim();
+  const err = t => { $('#yErr').textContent = t; };
+  if (!name) return err('Bitte einen Namen eintragen.');
+  if (!from || !to) return err('Bitte Anreise und Abreise wählen.');
+  if (to <= from) return err('Die Abreise muss nach der Anreise liegen.');
+  if (link && !/^https?:\/\//i.test(link)) return err('Der Buchungslink muss mit https:// beginnen.');
+  const price = priceRaw ? parsePrice(priceRaw) : null;
+  if (priceRaw && price == null) return err('Den Preis bitte als Zahl eintragen, z. B. 480 oder 129,50.');
+  const y = stayEdit || { id: uid() };
+  Object.assign(y, { name, from, to, addr: $('#yAddr').value.trim(), lat: stayLoc?.lat ?? null, lon: stayLoc?.lon ?? null,
+    link, price, booked: $('#yBooked').checked, note: $('#yNote').value.trim() });
+  state.stays ||= [];
+  if (!stayEdit) state.stays.push(y);
+  save(); closeStay(); render();
+};
+$('#yDelete').onclick = () => {
+  if (!stayEdit || !confirm(`Unterkunft „${stayEdit.name}“ löschen?`)) return;
+  state.stays = state.stays.filter(y => y !== stayEdit);
+  save(); closeStay(); render();
 };
 
 // ---------- Kopfbereich ----------
@@ -1047,7 +1327,7 @@ sel.addEventListener('change', () => renderHero(days().length));
 function openTrip(id, push = true){
   state = trips.find(t => t.id === id);
   if (!state) return showHome(false);
-  state.stops ||= []; state.roads ??= true;
+  state.stops ||= []; state.stays ||= []; state.roads ??= true;
   upgradeTrip();
   applyTripToUi();
   renderPending();                       // ein geteiltes Video wartet ggf. weiter auf seinen Ort
@@ -1139,8 +1419,7 @@ async function openDialog(t){
   $('#fCountry').value = t?.country || 'IT';
   $('#fStart').value = t?.start || ''; $('#fEnd').value = t?.end || '';
   $('#fTitle').placeholder = `z. B. ${dn.of($('#fCountry').value)}reise`;
-  $('#dlgDelete').hidden = !t;
-  $('#dlgExport').hidden = !t;
+  $('#dlgExtra').hidden = !t;                   // Exportieren / Löschen nur bei bestehenden Reisen
   $('#dlgErr').textContent = '';
   showDlgImage(t ? await tripImage(t.id) : null);
   $('#tripDlg').hidden = false;
@@ -1166,6 +1445,7 @@ $('#fImage').onchange = async e => {
   } catch { $('#dlgErr').textContent = 'Dieses Bild lässt sich nicht öffnen. Versuche ein anderes.'; }
 };
 $('#dlgRemoveImg').onclick = () => { dlgBlob = null; showDlgImage(null); };
+$('#dlgPickImg').onclick = () => $('#fImage').click();
 $('#dlgCancel').onclick = closeDialog;
 $('#tripDlg').onclick = e => { if (e.target.id === 'tripDlg') closeDialog(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tripDlg').hidden) closeDialog(); });
@@ -1216,27 +1496,58 @@ const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(
 const fileName = s => s.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '-').slice(0, 60) || 'Reise';
 const today = () => new Date().toISOString().slice(0, 10);
 
+// Speichert die Sicherung. Am PC (Chrome/Edge) öffnet sich „Speichern unter“ mit freier Ordnerwahl;
+// der Browser merkt sich den zuletzt gewählten Ordner. Wo das nicht geht (z. B. Handy), landet die Datei in „Downloads“.
+// Ergebnis: { where: 'picked', file } · { where: 'downloads' } · null (abgebrochen)
 async function exportTrips(list, name){
+  let handle = null;
+  if (window.showSaveFilePicker) {
+    try {
+      // zuerst fragen, solange der Klick noch „frisch“ ist – erst danach die Daten zusammenstellen
+      handle = await showSaveFilePicker({
+        suggestedName: name, id: 'reiseplaner-sicherung', startIn: 'documents',
+        types: [{ description: 'Reiseplaner-Sicherung', accept: { 'application/json': ['.json'] } }]
+      });
+    } catch (e) {
+      if (e.name === 'AbortError') return null;         // „Abbrechen“ im Dialog
+      handle = null;                                     // sonst: normaler Download
+    }
+  }
   const images = {};
   for (const t of list) {
     try { const b = await idb.get(t.id); if (b) images[t.id] = await blobToDataUrl(b); } catch {}
   }
   const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  if (handle) {
+    const w = await handle.createWritable();
+    await w.write(blob); await w.close();
+    return { where: 'picked', file: handle.name };
+  }
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return { where: 'downloads' };
 }
+const savedText = r => r.where === 'picked' ? `als „${r.file}“ gespeichert.` : 'gespeichert – die Datei liegt in deinen Downloads.';
 
 $('#btnExport').onclick = async () => {
   if (!trips.length) { toast('Es gibt noch keine Reise zum Sichern.'); return; }
-  await exportTrips(trips, `Reiseplaner-Sicherung-${today()}.json`);
+  let r;
+  try { r = await exportTrips(trips, `Reiseplaner-Sicherung-${today()}.json`); }
+  catch { toast('Die Sicherung konnte nicht gespeichert werden.', true); return; }
+  if (!r) return;
   localStorage.setItem('reiseplaner.lastBackup', Date.now());
   renderBackupNote();
-  toast(`${trips.length} ${trips.length === 1 ? 'Reise' : 'Reisen'} gesichert – die Datei liegt in deinen Downloads.`);
+  toast(`${trips.length} ${trips.length === 1 ? 'Reise' : 'Reisen'} ${savedText(r)}`);
 };
 $('#dlgExport').onclick = async () => {
-  if (dlgTrip) await exportTrips([dlgTrip], `${fileName(tripTitle(dlgTrip))}.json`);
+  if (!dlgTrip) return;
+  let r;
+  try { r = await exportTrips([dlgTrip], `${fileName(tripTitle(dlgTrip))}.json`); }
+  catch { toast('Die Datei konnte nicht gespeichert werden.', true); return; }
+  if (r) toast(`„${tripTitle(dlgTrip)}“ ${savedText(r)}`);
 };
 
 // Eingelesene Daten streng prüfen – die Datei kann auch von jemand anderem stammen
@@ -1260,6 +1571,18 @@ function cleanTrip(t){
     id: str(t.id, 40), v: 2, title: str(t.title, 60), country: CODES.includes(t.country) ? t.country : 'IT',
     start: isDate(t.start), end: isDate(t.end), roads: t.roads !== false, stops,
     activeDay: Number.isInteger(t.activeDay) || t.activeDay === '' ? t.activeDay : 1,
+    stays: (Array.isArray(t.stays) ? t.stays : []).map(y => {
+      const from = isDate(y?.from), to = isDate(y?.to);
+      if (!from || !to || to <= from) return null;
+      const lat = Number(y.lat), lon = Number(y.lon), hasLoc = y.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
+      const price = y.price == null || y.price === '' ? null : Number(y.price);
+      return {
+        id: str(y.id, 40) || uid(), name: str(y.name, 100) || 'Unterkunft', from, to, addr: str(y.addr, 200),
+        lat: hasLoc ? lat : null, lon: hasLoc ? lon : null,
+        link: /^https?:\/\//i.test(y.link) ? str(y.link, 1000) : '',
+        price: Number.isFinite(price) ? price : null, booked: !!y.booked, note: str(y.note, 300)
+      };
+    }).filter(Boolean),
     updated: Number.isFinite(t.updated) ? t.updated : 0,
     img: Number.isFinite(t.img) ? t.img : 0
   };
