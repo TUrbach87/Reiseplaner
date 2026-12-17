@@ -276,6 +276,35 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Unterkunftssuche */
+.stay-gap{background:rgba(255,138,138,.05);border:1px dashed rgba(255,138,138,.45);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.sg-h{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.sg-h .ti{color:var(--danger);font-size:19px;margin-top:1px}
+.sg-h b{font-weight:500}
+.sg-h small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.sg-btns{display:flex;gap:6px;flex-wrap:wrap}
+.sg-btns .btn,.sg-btns button{font-size:12.5px;padding:6px 12px;border-radius:999px}
+.btn.booking{background:#003b95;border-color:#003b95;color:#fff}
+.btn.booking:hover{background:#00327f;color:#fff;border-color:#00327f}
+.sg-add{color:var(--gold2)}
+.y-search{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.y-search[hidden]{display:none}
+.y-search b{color:var(--ink);font-weight:500}
+.y-search .ti{color:var(--gold);margin-right:4px}
+
+/* Offline */
+.offline-badge{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1200;background:rgba(14,22,40,.92);backdrop-filter:blur(6px);color:var(--gold2);border:1px solid var(--gold);border-radius:999px;padding:7px 14px;font-size:12.5px;display:flex;gap:7px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:92vw}
+@media (min-width:801px){.offline-badge{left:calc(440px + (100vw - 440px) / 2)}}
+.off-sec{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.off-sec:first-of-type{border-top:0;padding-top:0}
+.off-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600}
+.off-h .ti{color:var(--gold);font-size:17px}
+.off-stat{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gold2);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.off-stat .linklike{font-size:12px}
+.small-note{font-size:12px!important;color:var(--faint)!important}
+.off-apps{margin:0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.55;display:flex;flex-direction:column;gap:6px}
+.off-apps b{color:var(--ink);font-weight:500}
+
 /* Wetter pro Tag */
 .day-wx{display:flex;align-items:baseline;gap:7px;padding:0 4px 6px 24px;font-size:12px;cursor:default;flex-wrap:wrap}
 .day-wx:empty{display:none}
@@ -630,6 +659,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
     <div class="toolbar">
       <button class="primary" id="gmaps"><i class="ti ti-navigation" aria-hidden="true"></i>Ganze Route in Google Maps</button>
       <button id="fit" title="Alle Stopps zeigen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
+      <button id="offBtn" title="Karten für unterwegs, ohne Internet"><i class="ti ti-wifi-off" aria-hidden="true"></i>Offline</button>
     </div>
     <div class="mode-row">
       <label for="defMode">Standard-Verkehrsmittel</label>
@@ -641,6 +671,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 </aside>
 <div id="map"></div>
 </div>
+<div class="offline-badge" id="offlineBadge" hidden><i class="ti ti-wifi-off" aria-hidden="true"></i>Offline – die Karte zeigt nur Bereiche, die du dir schon angesehen hast</div>
 
 <!-- Startbildschirm: alle Reisen als Kacheln -->
 <div class="home" id="home">
@@ -745,6 +776,13 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
         <div><label for="yTo">Bis (Abreise)</label><input type="date" id="yTo"></div>
       </div>
       <div class="nightinfo" id="yNights"></div>
+      <div class="y-search" id="ySearch" hidden>
+        <span><i class="ti ti-search" aria-hidden="true"></i>Unterkunft suchen: <b id="ySearchTxt"></b></span>
+        <div class="sg-btns">
+          <a class="btn booking" id="yBooking" target="_blank" rel="noopener">Booking.com</a>
+          <a class="btn" id="yAirbnb" target="_blank" rel="noopener">Airbnb</a>
+        </div>
+      </div>
       <div>
         <label for="yAddr">Adresse</label>
         <div class="row"><input id="yAddr" placeholder="Straße, Ort"><button type="button" id="yFind" style="flex:0 0 auto"><i class="ti ti-map-pin" aria-hidden="true"></i>Auf Karte finden</button></div>
@@ -786,6 +824,42 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
     <div class="guide-hero" id="gHero"></div>
     <button type="button" class="guide-x" id="guideClose" aria-label="Schließen"><i class="ti ti-x" aria-hidden="true"></i></button>
     <div class="dlg-body" id="gBody"></div>
+  </div>
+</div>
+
+<!-- Dialog: Offline & Navi-Apps -->
+<div class="modal" id="offDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-wifi-off" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Unterwegs ohne Internet</h2>
+
+      <div class="off-sec">
+        <div class="off-h"><i class="ti ti-map" aria-hidden="true"></i>Karte im Reiseplaner</div>
+        <p class="dlg-text">Kartenausschnitte, die du dir ansiehst, merkt sich die App und zeigt sie auch ohne Netz.
+          <b>Tipp:</b> Schau dir vor der Abreise (im WLAN) jeden Tag einmal an – tipp auf den Tag und zoom auf die Orte,
+          die du zu Fuß erkunden willst. Satellitenbilder werden nicht gespeichert.</p>
+        <div class="off-stat"><span id="offTiles"></span><button type="button" class="linklike" id="offClear">Löschen</button></div>
+        <p class="dlg-text small-note">Ganze Gebiete auf Knopfdruck herunterzuladen erlauben die OpenStreetMap-Server nicht – dafür gibt es die Navi-Apps unten.</p>
+      </div>
+
+      <div class="off-sec">
+        <div class="off-h"><i class="ti ti-route" aria-hidden="true"></i>Vollständige Offline-Karten mit Navi-App</div>
+        <p class="dlg-text">Speichere deine Reise als <b>GPX-Datei</b> – mit allen Stopps, Unterkünften und Tagesrouten – und öffne sie in einer App mit Offline-Karten:</p>
+        <button type="button" class="primary" id="offGpx" style="justify-content:center;padding:11px"><i class="ti ti-file-export" aria-hidden="true"></i>Reise als GPX-Datei</button>
+        <ul class="off-apps">
+          <li><b>Organic Maps</b> – kostenlos, ohne Werbung. Länder vorab laden, GPX-Datei öffnen → alle Stopps als Lesezeichen, Tagesrouten als Linien. Navigation zu Fuß, mit Rad und Auto, komplett offline.</li>
+          <li><b>OsmAnd</b> – ähnlich, mit noch mehr Einstellungen.</li>
+          <li><b>Google Maps</b> – Offline-Gebiet laden: Profilbild → <i>Offlinekarten</i> → <i>Eigene Karte auswählen</i>. Die GPX-Datei lässt sich über <i>Google My Maps</i> importieren.</li>
+        </ul>
+      </div>
+
+      <div class="off-sec">
+        <div class="off-h"><i class="ti ti-circle-check" aria-hidden="true"></i>Funktioniert ohne Internet</div>
+        <p class="dlg-text">Reiseplan, Unterkünfte, Budget, Packliste, einmal geöffnete Reiseführer und das zuletzt geladene Wetter. Änderungen werden mit Google Drive abgeglichen, sobald du wieder online bist.</p>
+      </div>
+
+      <div class="dlg-bar"><span class="sp"></span><button type="button" id="offClose">Schließen</button></div>
+    </div>
   </div>
 </div>
 
@@ -991,16 +1065,16 @@ const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
 const MAP_STYLES = {
   // Deutsche Beschriftung, wo vorhanden; fremde Schriften zusätzlich in lateinischen Buchstaben
   'Standard (deutsch)': L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: OSM_ATTR + ', Kacheln: <a href="https://www.openstreetmap.de">openstreetmap.de</a>' }),
+    maxZoom: 19, crossOrigin: true, attribution: OSM_ATTR + ', Kacheln: <a href="https://www.openstreetmap.de">openstreetmap.de</a>' }),
   'Standard (Landessprache)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: OSM_ATTR }),
+    maxZoom: 19, crossOrigin: true, attribution: OSM_ATTR }),
   'Satellit': L.layerGroup([
     L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19, maxNativeZoom: 18, attribution: 'Luftbilder &copy; Esri, Maxar, Earthstar Geographics' }),
     L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18 })
   ]),
   'Gelände': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-    maxZoom: 17, subdomains: 'abc',
+    maxZoom: 17, subdomains: 'abc', crossOrigin: true,
     attribution: OSM_ATTR + ', <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' })
 };
 const MAP_KEY = 'reiseplaner.mapStyle';
@@ -1495,6 +1569,7 @@ async function drawRoute(){
   });
   if (token !== routeToken) return;
 
+  lastLegs = legs;                                   // für den GPX-Export (echte Straßen-/Fußwege)
   // 3. Zeichnen und beschriften
   routeLayer.clearLayers();
   const perDay = {};
@@ -1580,6 +1655,51 @@ function nightList(){
   return ds.slice(0, -1).map(d => { const date = addDaysIso(state.start, d.i - 1); return { i: d.i, date, stays: staysOn(date) }; });
 }
 
+// ---------- Unterkunftssuche (Booking.com, Airbnb) ----------
+// Links mit Ort, Anreise, Abreise und Personenzahl – gebucht wird auf der jeweiligen Seite.
+const searchPeople = () => state.budget?.people > 1 ? state.budget.people : 2;
+const bookingUrl = (place, checkin, checkout, adults = searchPeople()) => 'https://www.booking.com/searchresults.de.html?' +
+  new URLSearchParams({ ss: place, checkin, checkout, group_adults: adults, no_rooms: 1, group_children: 0, lang: 'de', selected_currency: 'EUR' });
+const airbnbUrl = (place, checkin, checkout, adults = searchPeople()) =>
+  `https://www.airbnb.de/s/${encodeURIComponent(place)}/homes?` + new URLSearchParams({ checkin, checkout, adults });
+
+// Stadt zu einem Ort (für die Suche ist „Florenz“ besser als „Dom Florenz“) – einmal ermittelt, dann gespeichert
+const cityCache = readJson('reiseplaner.city', {});
+const cityKey = p => `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
+const cityLoading = new Set();
+function cityOf(p){
+  const k = cityKey(p);
+  if (cityCache[k]) return cityCache[k];
+  if (!cityLoading.has(k) && navigator.onLine) {
+    cityLoading.add(k);
+    fetch(`${NOM}/reverse?format=jsonv2&zoom=10&accept-language=de&lat=${p.lat}&lon=${p.lon}`).then(r => r.json()).then(d => {
+      const a = d.address || {};
+      const c = a.city || a.town || a.village || a.municipality || a.county || a.state;
+      if (c) { cityCache[k] = c; try { localStorage.setItem('reiseplaner.city', JSON.stringify(cityCache)); } catch {} if (state && $('#home').hidden) renderStays(); }
+    }).catch(() => {}).finally(() => cityLoading.delete(k));
+  }
+  return null;
+}
+// Wo übernachtet man nach Tag i? Am letzten Stopp des Tages (sonst Ort des Tages)
+function nightPlace(i, n){
+  // der zuletzt besuchte Ort bis einschließlich Tag i (nicht das Hotel, aus dem man an dem Tag auscheckt)
+  const upto = routed().filter(s => effDay(s, n) <= i);
+  return upto.length ? upto[upto.length - 1] : dayPlace(i, n);
+}
+// Zusammenhängende Nächte ohne Unterkunft, getrennt nach Ort
+function stayGaps(){
+  const n = days().length, gaps = [];
+  nightList().forEach(nt => {
+    if (nt.stays.length) return;
+    const p = nightPlace(nt.i, n);
+    const place = p ? (cityOf(p) || p.name) : dn.of(state.country);
+    const last = gaps[gaps.length - 1];
+    if (last && last.place === place && addDaysIso(last.from, last.nights) === nt.date) last.nights++;
+    else gaps.push({ from: nt.date, nights: 1, place, p });
+  });
+  return gaps.map(g => ({ ...g, to: addDaysIso(g.from, g.nights) }));
+}
+
 function renderStays(){
   state.stays ||= [];
   const nl = nightList();
@@ -1606,6 +1726,19 @@ function renderStays(){
     `<div class="stay-hint">${ti('alert-triangle')}${[missing && `${missing} ${missing === 1 ? 'Nacht' : 'Nächte'} ohne Unterkunft`, dbl && `${dbl} ${dbl === 1 ? 'Nacht' : 'Nächte'} doppelt belegt`].filter(Boolean).join(' · ')}</div>`);
   if (!nl.length && !state.stays.length)
     list.insertAdjacentHTML('beforeend', `<div class="hint">${ti('calendar')} Mit einem Zeitraum siehst du hier, für welche Nächte schon eine Unterkunft feststeht.</div>`);
+  // Für jede Lücke: fertige Suche auf Booking.com / Airbnb und „Eintragen“, wenn gebucht
+  stayGaps().forEach(g => {
+    const el = document.createElement('div');
+    el.className = 'stay-gap';
+    el.innerHTML = `<div class="sg-h">${ti('bed')}<span><b>${esc(g.place)}</b> · ${g.nights} ${g.nights === 1 ? 'Nacht' : 'Nächte'}<small>${wd(g.from)} ${dm(g.from)} – ${wd(g.to)} ${dm(g.to)} · ${searchPeople()} Pers.</small></span></div>
+      <div class="sg-btns">
+        <a class="btn booking" target="_blank" rel="noopener" href="${esc(bookingUrl(g.place, g.from, g.to))}">${ti('search')}Booking.com</a>
+        <a class="btn" target="_blank" rel="noopener" href="${esc(airbnbUrl(g.place, g.from, g.to))}">Airbnb</a>
+        <button type="button" class="sg-add" title="Gebucht? Unterkunft eintragen">${ti('plus')}Eintragen</button>
+      </div>`;
+    el.querySelector('.sg-add').onclick = () => openStay(null, g.from, g);
+    list.appendChild(el);
+  });
 
   state.stays.slice().sort((a, b) => a.from.localeCompare(b.from)).forEach(y => {
     const k = nightsBetween(y.from, y.to);
@@ -1644,13 +1777,13 @@ function dayStayLine(i, n){
 
 // Dialog
 let stayEdit = null, stayLoc = null;
-function openStay(y, presetFrom){
+function openStay(y, presetFrom, gap){
   stayEdit = y;
   const firstFree = nightList().find(n => !n.stays.length)?.date;
   const from = y?.from || presetFrom || firstFree || state.start || '';
   $('#yName').value = y?.name || '';
   $('#yFrom').value = from;
-  $('#yTo').value = y?.to || (from ? addDaysIso(from, 1) : '');
+  $('#yTo').value = y?.to || gap?.to || (from ? addDaysIso(from, 1) : '');
   $('#yAddr').value = y?.addr || '';
   $('#yPrice').value = y?.price != null ? String(y.price).replace('.', ',') : '';
   $('#yLink').value = y?.link || '';
@@ -1661,6 +1794,7 @@ function openStay(y, presetFrom){
   $('#yDelete').hidden = !y;
   $('#yErr').textContent = '';
   updateNightInfo();
+  updateStaySearch();
   $('#stayDlg').hidden = false;
   setTimeout(() => $('#yName').focus(), 50);
 }
@@ -1672,6 +1806,29 @@ function updateNightInfo(){
   $('#yNights').textContent = `${k} ${k === 1 ? 'Nacht' : 'Nächte'}: ${wd(a)} ${dm(a)} bis ${wd(b)} ${dm(b)}` + (p != null && k ? ` · ${euro(p / k)} pro Nacht` : '');
 }
 ['yFrom', 'yTo', 'yPrice'].forEach(id => $('#' + id).addEventListener('input', updateNightInfo));
+// Suchlinks im Dialog: Ort = Adresse (falls eingetragen), sonst die Stadt, in der man in dieser Nacht ist
+function staySearchPlace(){
+  const addr = $('#yAddr').value.trim();
+  if (addr) return addr;
+  const from = $('#yFrom').value, n = days().length;
+  if (from && state.start && n) {
+    const i = Math.min(n, Math.max(1, nightsBetween(state.start, from) + 1));
+    const p = nightPlace(i, n);
+    if (p) return cityOf(p) || p.name;
+  }
+  return dn.of(state.country);
+}
+function updateStaySearch(){
+  const a = $('#yFrom').value, b = $('#yTo').value, box = $('#ySearch');
+  if (!a || !b || b <= a) { box.hidden = true; return; }
+  const place = staySearchPlace();
+  box.hidden = false;
+  $('#ySearchTxt').textContent = `${place} · ${nightsBetween(a, b)} ${nightsBetween(a, b) === 1 ? 'Nacht' : 'Nächte'} · ${searchPeople()} Pers.`;
+  $('#yBooking').href = bookingUrl(place, a, b);
+  $('#yAirbnb').href = airbnbUrl(place, a, b);
+}
+['yFrom', 'yTo', 'yAddr'].forEach(id => $('#' + id).addEventListener('input', updateStaySearch));
+$('#yFrom').addEventListener('change', updateStaySearch);
 // Anreise verschoben → Abreise mitschieben, wenn sie sonst davor läge
 $('#yFrom').addEventListener('change', () => { const a = $('#yFrom').value; if (a && (!$('#yTo').value || $('#yTo').value <= a)) { $('#yTo').value = addDaysIso(a, 1); updateNightInfo(); } });
 
@@ -1847,6 +2004,91 @@ $('#budAdd').onclick = async () => {
   $('#budText').focus();
 };
 ['budText', 'budAmt'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#budAdd').click(); }));
+
+// ---------- Offline & Navi-Apps ----------
+// Ganze Gebiete vorab herunterladen ist auf den OpenStreetMap-Servern verboten. Deshalb:
+//  1. Der Service Worker merkt sich Kartenteile, die man sich ansieht (sw.js).
+//  2. Für vollständige Offline-Karten: Reise als GPX-Datei für Organic Maps, OsmAnd, Google My Maps usw.
+let lastLegs = [];
+const xmlEsc = s => String(s ?? '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+function buildGpx(){
+  const n = days().length, route = routed(), t = state;
+  const pt = (tag, lat, lon, inner = '') => `<${tag} lat="${lat.toFixed(6)}" lon="${lon.toFixed(6)}">${inner}</${tag}>`;
+  const ds = days();
+  const out = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<gpx version="1.1" creator="Reiseplaner" xmlns="http://www.topografix.com/GPX/1/1">',
+    `<metadata><name>${xmlEsc(tripTitle(t))}</name><desc>${xmlEsc(dn.of(t.country) + ' · ' + rangeShort(t))}</desc></metadata>`];
+  // Stopps als Wegpunkte (in Organic Maps: Lesezeichen)
+  t.stops.forEach(s => {
+    const d = effDay(s, n), num = route.indexOf(s) + 1;
+    const when = d ? `Tag ${d} · ${ds[d - 1].date}` : 'Merkliste';
+    out.push(pt('wpt', s.lat, s.lon, `<name>${xmlEsc((num ? num + '. ' : '☆ ') + s.name)}</name><desc>${xmlEsc(when + (s.note ? ' · ' + s.note : ''))}</desc><type>${d ? 'Stopp' : 'Merkliste'}</type>`));
+  });
+  (t.stays || []).filter(y => y.lat != null).forEach(y => {
+    out.push(pt('wpt', y.lat, y.lon, `<name>${xmlEsc('Unterkunft: ' + y.name)}</name><desc>${xmlEsc(`${dm(y.from)}–${dm(y.to)}${y.addr ? ' · ' + y.addr : ''}${y.note ? ' · ' + y.note : ''}`)}</desc><type>Unterkunft</type>`));
+  });
+  // Wege als Tracks – je Tag einer, mit den berechneten Straßen-/Fußwegen (sonst Luftlinie)
+  const legOf = (a, b) => lastLegs.find(l => l.a === a && l.b === b);
+  const groups = n ? ds.map(d => ({ name: `Tag ${d.i} · ${d.date}`, stops: route.filter(s => effDay(s, n) === d.i) })) : [{ name: 'Route', stops: route }];
+  groups.forEach(g => {
+    if (!g.stops.length) return;
+    const first = route.indexOf(g.stops[0]);
+    const chain = first > 0 ? [route[first - 1], ...g.stops] : g.stops;
+    if (chain.length < 2) return;
+    const pts = [];
+    for (let i = 1; i < chain.length; i++) {
+      const l = legOf(chain[i - 1], chain[i]);
+      const geom = l?.geom?.length ? l.geom : [[chain[i - 1].lat, chain[i - 1].lon], [chain[i].lat, chain[i].lon]];
+      geom.forEach(([la, lo]) => pts.push(pt('trkpt', la, lo)));
+    }
+    out.push(`<trk><name>${xmlEsc(tripTitle(t) + ' · ' + g.name)}</name><trkseg>${pts.join('')}</trkseg></trk>`);
+  });
+  out.push('</gpx>');
+  return out.join('\n');
+}
+
+let tileCount = null;
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'tile-count') { tileCount = e.data.n; renderOfflineInfo(); } });
+const askTiles = msg => navigator.serviceWorker?.controller?.postMessage(msg);
+async function renderOfflineInfo(){
+  let quota = '';
+  try { const est = await navigator.storage.estimate(); quota = ` · insgesamt belegt: ${(est.usage / 1048576).toFixed(0)} MB`; } catch {}
+  $('#offTiles').textContent = tileCount == null ? 'Kartenspeicher wird geprüft …'
+    : `${tileCount.toLocaleString('de-DE')} Kartenteile gespeichert${quota}`;
+}
+function openOffline(){
+  $('#offDlg').hidden = false;
+  tileCount = null; renderOfflineInfo(); askTiles('tile-count');
+  if (!navigator.serviceWorker?.controller) $('#offTiles').textContent = 'Kartenspeicher steht erst nach einmaligem Neuladen der App bereit.';
+}
+$('#offBtn').onclick = openOffline;
+$('#offClose').onclick = () => { $('#offDlg').hidden = true; };
+$('#offDlg').onclick = e => { if (e.target.id === 'offDlg') $('#offDlg').hidden = true; };
+$('#offClear').onclick = () => { if (confirm('Alle gespeicherten Kartenteile löschen? Ohne Internet ist die Karte dann leer, bis du sie dir wieder ansiehst.')) askTiles('tile-clear'); };
+$('#offGpx').onclick = async () => {
+  if (!state.stops.length && !(state.stays || []).some(y => y.lat != null)) { toast('Noch keine Orte – lege zuerst Stopps an.', true); return; }
+  const blob = new Blob([buildGpx()], { type: 'application/gpx+xml' }), name = fileName(tripTitle(state)) + '.gpx';
+  try {
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await showSaveFilePicker({ suggestedName: name, id: 'reiseplaner-gpx', types: [{ description: 'GPX-Datei', accept: { 'application/gpx+xml': ['.gpx'] } }] });
+        const w = await h.createWritable(); await w.write(blob); await w.close();
+        toast(`Reise als „${h.name}“ gespeichert.`); return;
+      } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    // Handy: wenn möglich direkt an eine App teilen (z. B. Organic Maps), sonst herunterladen
+    const file = new File([blob], name, { type: 'application/gpx+xml' });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: tripTitle(state) }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('GPX-Datei gespeichert – sie liegt in deinen Downloads.');
+  } catch { toast('Die Datei konnte nicht gespeichert werden.', true); }
+};
+// Hinweis auf der Karte, wenn kein Netz da ist
+function renderOnline(){ $('#offlineBadge').hidden = navigator.onLine; }
+addEventListener('online', renderOnline); addEventListener('offline', renderOnline);
+renderOnline();
 
 // ---------- Wetter pro Reisetag ----------
 // Open-Meteo (kostenlos, ohne Schlüssel). Je nach Datum:
