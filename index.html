@@ -276,6 +276,14 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Wetter pro Tag */
+.day-wx{display:flex;align-items:baseline;gap:7px;padding:0 4px 6px 24px;font-size:12px;cursor:default;flex-wrap:wrap}
+.day-wx:empty{display:none}
+.wx-ic{font-size:16px;line-height:1;align-self:center}
+.wx-main{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.wx-sub{color:var(--muted)}
+.wx-sub .ti{font-size:14px;vertical-align:-2px}
+
 /* Reiseführer */
 .dlg.guide{width:min(580px,96vw);position:relative;padding:0}
 .guide-hero{height:70px;background:linear-gradient(135deg,#1d2a4d,#0d1426)}
@@ -1255,7 +1263,10 @@ function render(){
         state.activeDay = g.key; save(); render();
         if (g.stops.length) map.fitBounds(L.latLngBounds(g.stops.map(s => [s.lat, s.lon])).pad(0.3), fitOpts(14));
       };
-      if (!g.ideas) { const line = dayStayLine(g.key, n); if (line) box.appendChild(line); }
+      if (!g.ideas) {
+        box.insertAdjacentHTML('beforeend', `<div class="day-wx" data-day="${g.key}"></div>`);
+        const line = dayStayLine(g.key, n); if (line) box.appendChild(line);
+      }
     }
     const list = document.createElement('div');
     list.className = 'day-list';
@@ -1273,6 +1284,10 @@ function render(){
   sortables = [...document.querySelectorAll('.day-list')].map(l => Sortable.create(l, {
     group: 'stops', handle: '.handle', animation: 150, ghostClass: 'sortable-ghost', onEnd: onDrop
   }));
+
+  // Wetter: sofort aus dem Speicher, dann im Hintergrund auffrischen
+  renderWeather();
+  scheduleWeather();
 
   // Verkehrsmittel-Knopf gleich anzeigen; Strecke und Zeit folgen, sobald die Route berechnet ist
   for (let i = 1; i < route.length; i++) {
@@ -1833,6 +1848,143 @@ $('#budAdd').onclick = async () => {
 };
 ['budText', 'budAmt'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#budAdd').click(); }));
 
+// ---------- Wetter pro Reisetag ----------
+// Open-Meteo (kostenlos, ohne Schlüssel). Je nach Datum:
+//  • bis 16 Tage voraus (und kürzlich vergangen): echte Vorhersage bzw. Werte
+//  • weiter in der Zukunft: „typisch“ = Mittel aus denselben Kalendertagen der letzten 3 Jahre (echte Messwerte)
+//  • länger vergangen: das tatsächliche Wetter
+const WX = { 0: ['☀️', 'Sonnig'], 1: ['🌤️', 'Meist sonnig'], 2: ['⛅', 'Teils bewölkt'], 3: ['☁️', 'Bewölkt'], 45: ['🌫️', 'Nebel'], 48: ['🌫️', 'Nebel'] };
+const wxInfo = c => WX[c] || (c >= 51 && c <= 57 ? ['🌦️', 'Nieselregen'] : c >= 61 && c <= 67 ? ['🌧️', 'Regen'] : c >= 71 && c <= 77 ? ['❄️', 'Schnee']
+  : c >= 80 && c <= 82 ? ['🌦️', 'Schauer'] : c >= 85 && c <= 86 ? ['🌨️', 'Schneeschauer'] : c >= 95 ? ['⛈️', 'Gewitter'] : ['🌡️', '']);
+const wxCache = readJson('reiseplaner.weather', {});      // "lat,lon:datum" → { kind, max, min, rain, code, at, … }
+function saveWxCache(){
+  const keys = Object.keys(wxCache);
+  if (keys.length > 600) keys.sort((a, b) => wxCache[a].at - wxCache[b].at).slice(0, keys.length - 600).forEach(k => delete wxCache[k]);
+  try { localStorage.setItem('reiseplaner.weather', JSON.stringify(wxCache)); } catch {}
+}
+const isoToday = () => isoOf(new Date());
+// Wo ist man an diesem Tag? Erster Stopp des Tages, sonst die Unterkunft der Nacht, sonst der letzte Ort davor
+function dayPlace(i, n){
+  const date = addDaysIso(state.start, i - 1);
+  const s = state.stops.find(x => effDay(x, n) === i);
+  if (s) return s;
+  const y = (state.stays || []).find(y => y.lat != null && y.from <= date && date <= y.to);
+  if (y) return y;
+  const before = routed().filter(x => effDay(x, n) < i).pop();
+  return before || routed()[0] || (state.stays || []).find(y => y.lat != null) || null;
+}
+const wxKey = (p, date) => `${p.lat.toFixed(2)},${p.lon.toFixed(2)}:${date}`;
+function wxFresh(e){
+  if (!e) return false;
+  const age = Date.now() - e.at;
+  return e.kind === 'forecast' ? age < 3 * 3600e3 : age < 30 * 864e5;
+}
+
+let wxTimer = null, wxToken = 0;
+const scheduleWeather = () => { clearTimeout(wxTimer); wxTimer = setTimeout(loadWeather, 600); };
+
+async function loadWeather(){
+  const n = days().length;
+  if (!n) return;
+  const token = ++wxToken, today = isoToday();
+  const fcFrom = addDaysIso(today, -60), fcTo = addDaysIso(today, 15);
+  const need = { forecast: [], archive: [], climate: [] };
+  days().forEach(d => {
+    const p = dayPlace(d.i, n); if (!p) return;
+    const date = addDaysIso(state.start, d.i - 1), key = wxKey(p, date);
+    if (wxFresh(wxCache[key])) return;
+    const kind = date >= fcFrom && date <= fcTo ? 'forecast' : date < fcFrom ? 'archive' : 'climate';
+    need[kind].push({ p, date, key });
+  });
+  const coordsOf = list => { const m = new Map(); list.forEach(x => m.set(`${x.p.lat.toFixed(2)},${x.p.lon.toFixed(2)}`, x.p)); return [...m.entries()]; };
+  const query = async (base, list, from, to, daily) => {
+    const cs = coordsOf(list);
+    const url = `${base}?latitude=${cs.map(c => c[1].lat.toFixed(3)).join(',')}&longitude=${cs.map(c => c[1].lon.toFixed(3)).join(',')}`
+      + `&daily=${daily}&timezone=auto&start_date=${from}&end_date=${to}`;
+    let d = await (await fetch(url)).json();
+    if (!Array.isArray(d)) d = [d];
+    if (d[0]?.error) throw new Error(d[0].reason);
+    const res = {};                                          // "lat,lon" → { datum → Werte }
+    cs.forEach(([k], i) => {
+      const dd = d[i]?.daily; if (!dd) return;
+      res[k] = {};
+      dd.time.forEach((t, j) => res[k][t] = { max: dd.temperature_2m_max[j], min: dd.temperature_2m_min[j], code: dd.weather_code[j],
+        rain: dd.precipitation_sum?.[j], pop: dd.precipitation_probability_max?.[j] });
+    });
+    return res;
+  };
+  const span = list => [list.map(x => x.date).sort()[0], list.map(x => x.date).sort().pop()];
+  try {
+    if (need.forecast.length) {
+      const [a, b] = span(need.forecast);
+      const r = await query('https://api.open-meteo.com/v1/forecast', need.forecast, a, b, 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max');
+      need.forecast.forEach(x => { const v = r[x.key.split(':')[0]]?.[x.date]; if (v && v.max != null) wxCache[x.key] = { kind: x.date < today ? 'actual' : 'forecast', ...v, at: Date.now() }; });
+    }
+    if (need.archive.length) {
+      const [a, b] = span(need.archive);
+      const r = await query('https://archive-api.open-meteo.com/v1/archive', need.archive, a, b, 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum');
+      need.archive.forEach(x => { const v = r[x.key.split(':')[0]]?.[x.date]; if (v && v.max != null) wxCache[x.key] = { kind: 'actual', ...v, at: Date.now() }; });
+    }
+    if (need.climate.length) {
+      // dieselben Kalendertage in den letzten 3 Jahren, deren Messwerte schon vorliegen
+      const [a, b] = span(need.climate), limit = addDaysIso(today, -6);
+      const shift = (iso, y) => `${+iso.slice(0, 4) - y}${iso.slice(4)}`;
+      let off = 1; while (shift(b, off) > limit) off++;
+      const years = [off, off + 1, off + 2];
+      const runs = await Promise.all(years.map(y => query('https://archive-api.open-meteo.com/v1/archive', need.climate, shift(a, y), shift(b, y),
+        'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum').catch(() => null)));
+      need.climate.forEach(x => {
+        const k = x.key.split(':')[0];
+        const vals = runs.map((r, i) => r?.[k]?.[shift(x.date, years[i])]).filter(v => v && v.max != null);
+        if (!vals.length) return;
+        const avg = f => Math.round(vals.reduce((s, v) => s + v[f], 0) / vals.length * 10) / 10;
+        // Symbol aus den tatsächlichen Regentagen (ab 1 mm), sonst das häufigste trockene Wetterbild.
+        // (Leichter Niesel zählt nicht als Regentag – sonst stünde oft ein Regensymbol bei trockenen Tagen.)
+        const rainy = vals.filter(v => v.rain >= 1).length;
+        let code;
+        if (rainy && rainy >= vals.length / 2) code = rainy === vals.length ? 61 : 80;
+        else {
+          const dry = c => c <= 1 ? 0 : c === 2 ? 2 : c <= 3 ? 3 : c <= 48 ? 45 : c >= 71 && c <= 77 ? 71 : 2;   // Niesel/Schauer ohne Menge → „teils bewölkt“
+          const counts = {}; vals.forEach(v => { const g = dry(v.code); counts[g] = (counts[g] || 0) + 1; });
+          code = +Object.entries(counts).sort((p, q) => q[1] - p[1] || p[0] - q[0])[0][0];
+        }
+        wxCache[x.key] = { kind: 'climate', max: avg('max'), min: avg('min'), code, rainy, years: vals.length, at: Date.now() };
+      });
+    }
+    saveWxCache();
+  } catch { /* offline: dann eben nur, was schon gespeichert ist */ }
+  if (token === wxToken) renderWeather();
+}
+
+function wxText(e){
+  const [icon, label] = wxInfo(e.code);
+  const t = `${Math.round(e.max)}° / ${Math.round(e.min)}°`;
+  if (e.kind === 'climate') return { icon, main: `Ø ${t}`, sub: `typisch · Regen an ${e.rainy} von ${e.years} Jahren`, tip: `Typisches Wetter: Mittel aus denselben Tagen der letzten ${e.years} Jahre. Meist: ${label}.` };
+  if (e.kind === 'actual') return { icon, main: t, sub: `${label}${e.rain >= .1 ? ` · ${String(Math.round(e.rain * 10) / 10).replace('.', ',')} mm Regen` : ''} · gemessen`, tip: 'Tatsächliches Wetter an diesem Tag' };
+  return { icon, main: t, sub: `${label}${e.pop != null ? ` · ${e.pop} % Regen` : ''} · Vorhersage`, tip: 'Wettervorhersage (Open-Meteo)' };
+}
+function renderWeather(){
+  const n = days().length;
+  document.querySelectorAll('.day-wx').forEach(el => {
+    const i = +el.dataset.day, p = dayPlace(i, n);
+    const e = p && wxCache[wxKey(p, addDaysIso(state.start, i - 1))];
+    if (!e) { el.innerHTML = p ? `<span class="wx-sub">${ti('cloud')} Wetter wird geladen …</span>` : ''; return; }
+    const w = wxText(e);
+    el.title = w.tip + (p.name ? ` – ${p.name}` : '');
+    el.innerHTML = `<span class="wx-ic">${w.icon}</span><span class="wx-main">${w.main}</span><span class="wx-sub">${w.sub}</span>`;
+  });
+}
+// für die Packliste: Wird es irgendwo nass, heiß oder kalt?
+function tripWeatherSummary(){
+  const n = days().length, list = [];
+  days().forEach(d => { const p = dayPlace(d.i, n); const e = p && wxCache[wxKey(p, addDaysIso(state.start, d.i - 1))]; if (e) list.push(e); });
+  if (!list.length) return null;
+  return {
+    rain: list.some(e => e.kind === 'climate' ? e.rainy >= Math.ceil(e.years / 2) : (e.pop ?? 0) >= 50 || (e.rain ?? 0) >= 2),
+    hot: list.some(e => e.max >= 27), cold: list.some(e => e.min <= 5)
+  };
+}
+
 // ---------- Reiseführer pro Stopp ----------
 // Wikipedia (Beschreibung + Foto), Wikivoyage (Reiseführer der Stadt mit Kapiteln) und Sehenswürdigkeiten
 // im Umkreis. Ergebnisse werden im Browser gespeichert – so sind sie unterwegs auch offline lesbar.
@@ -2255,7 +2407,12 @@ function packSuggestions(){
   if (modes.has('plane')) { add('travel', 'Nackenkissen'); add('travel', 'Snacks für den Flug'); }
   if (modes.has('car')) { add('travel', 'Warnwesten & Verbandskasten prüfen'); if (['AT','CH','CZ','SI','SK','HU','RO','BG'].includes(cc)) add('travel', 'Vignette / Maut prüfen'); add('travel', 'Handyhalterung & Ladekabel fürs Auto'); }
   if (warm) add('travel', 'Strandtuch');
-  return L;
+  // Wetter der Reisetage (Vorhersage bzw. typisches Wetter), sofern schon geladen
+  const wx = tripWeatherSummary();
+  if (wx?.rain) { add('travel', 'Regenschirm'); add('clothes', 'Regenjacke'); }
+  if (wx?.hot) { add('care', 'Sonnencreme (hoher LSF)'); add('clothes', 'Sonnenhut / Kappe'); }
+  if (wx?.cold) { add('clothes', 'Warme Jacke'); add('clothes', 'Mütze, Schal, Handschuhe'); }
+  return L.filter(([, text], i) => L.findIndex(x => x[1] === text) === i);   // doppelte Vorschläge entfernen
 }
 $('#packSuggest').onclick = () => {
   let added = 0;
