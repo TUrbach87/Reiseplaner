@@ -276,6 +276,45 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Kostenaufteilung */
+.split{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.split-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600}
+.split-h .ti{color:var(--gold);font-size:17px}
+.trav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tchip{display:inline-flex;align-items:center;gap:2px;background:var(--goldbg);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:3px 4px 3px 11px;font-size:13px}
+.tchip button{border:0;padding:2px 4px;color:var(--gold2);background:none}
+.tchip button .ti{font-size:13px}
+.trav input{flex:1;min-width:120px;padding:6px 10px;font-size:13px;border-radius:999px}
+.split-note{font-size:12.5px;color:var(--muted);margin:0;line-height:1.5}
+.split-note.warn{color:var(--gold2)}
+.split-note.ok{color:#6fd3a0}
+.bal{display:flex;flex-direction:column;gap:4px}
+.bal div{display:grid;grid-template-columns:1fr auto;gap:0 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.bal b{font-weight:500}
+.bal span{grid-column:1;font-size:11.5px;color:var(--faint)}
+.bal em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bal em.pos{color:#6fd3a0}
+.bal em.neg{color:var(--danger)}
+.settle-h{font-size:12px;color:#fff;font-weight:600;margin-top:2px}
+.settle{display:flex;align-items:center;gap:10px;background:rgba(212,176,106,.06);border:1px solid rgba(212,176,106,.35);border-radius:10px;padding:8px 10px;font-size:13px}
+.settle span{flex:1}
+.settle b{font-weight:500;color:var(--gold2)}
+.settle strong{font-variant-numeric:tabular-nums}
+.settle button{font-size:12px;padding:4px 10px;border-radius:999px}
+.settled{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--faint)}
+.settled .ti{color:#6fd3a0;font-size:13px}
+.settled button{border:0;background:none;padding:0 4px;color:var(--faint)}
+.split-share{align-self:flex-start;font-size:13px;padding:7px 12px}
+.who{border:0;background:none;padding:2px 0 0;font-size:11.5px;color:var(--gold2);display:inline-flex;align-items:center;gap:3px}
+.who.open{color:var(--danger)}
+.who .ti{font-size:12px}
+.who-pick{flex-direction:column;gap:2px;padding:10px 12px;min-width:200px}
+.who-pick .wp-h{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:4px 0 2px}
+.who-pick .check{margin:2px 0;font-size:14px;color:var(--ink)}
+.who-pick #wpOk{margin-top:8px;justify-content:center;flex-direction:row}
+#budPayer[hidden]{display:none}
+#budPayer{padding:8px 10px;font-size:13px}
+
 /* Unterkunftssuche */
 .stay-gap{background:rgba(255,138,138,.05);border:1px dashed rgba(255,138,138,.45);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
 .sg-h{display:flex;gap:10px;align-items:flex-start;font-size:14px}
@@ -635,8 +674,10 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
         <select id="budCat" aria-label="Kategorie"></select>
         <button type="button" class="primary" id="budAdd" aria-label="Ausgabe hinzufügen"><i class="ti ti-plus" aria-hidden="true"></i></button>
       </div>
+      <select id="budPayer" aria-label="Wer hat bezahlt?" hidden></select>
       <div class="bud-rate" id="budRate"></div>
     </div>
+    <div class="split" id="splitBox"></div>
   </section>
 
   <section id="packSec">
@@ -1657,7 +1698,7 @@ function nightList(){
 
 // ---------- Unterkunftssuche (Booking.com, Airbnb) ----------
 // Links mit Ort, Anreise, Abreise und Personenzahl – gebucht wird auf der jeweiligen Seite.
-const searchPeople = () => state.budget?.people > 1 ? state.budget.people : 2;
+const searchPeople = () => state.travelers?.length ? state.travelers.length : (state.budget?.people > 1 ? state.budget.people : 2);
 const bookingUrl = (place, checkin, checkout, adults = searchPeople()) => 'https://www.booking.com/searchresults.de.html?' +
   new URLSearchParams({ ss: place, checkin, checkout, group_adults: adults, no_rooms: 1, group_children: 0, lang: 'de', selected_currency: 'EUR' });
 const airbnbUrl = (place, checkin, checkout, adults = searchPeople()) =>
@@ -1950,9 +1991,12 @@ const budgetSpent = (t = state) => budgetItems(t).reduce((s, i) => s + (i.eur ||
 
 function renderBudget(){
   const b = budgetOf(state), items = budgetItems(), spent = budgetSpent();
-  const total = b.total, people = Math.max(1, b.people || 1), n = days().length;
+  const total = b.total, people = peopleCount(), n = days().length;
   if (document.activeElement !== $('#budTotal')) $('#budTotal').value = total != null ? String(total).replace('.', ',') : '';
-  if (document.activeElement !== $('#budPeople')) $('#budPeople').value = b.people > 1 ? b.people : '';
+  const tv = travelers().length;
+  $('#budPeople').disabled = tv > 0;                         // ergibt sich dann aus den Mitreisenden
+  $('#budPeople').title = tv ? 'Ergibt sich aus den Mitreisenden unten' : '';
+  if (document.activeElement !== $('#budPeople')) $('#budPeople').value = tv ? tv : (b.people > 1 ? b.people : '');
   $('#budSum').textContent = total ? `${fmtEur(spent)} von ${fmtEur(total)}` : (spent ? fmtEur(spent) : '');
   const ratio = total ? spent / total : 0;
   const bar = $('.bud-bar');
@@ -1977,13 +2021,18 @@ function renderBudget(){
     const row = document.createElement('div');
     row.className = 'bud-item' + (i.auto ? ' auto' : '');
     const orig = i.cur && i.cur !== 'EUR' ? `<small>${fmtCur(i.amt, i.cur)}</small>` : '';
-    row.innerHTML = `${ti(BUD_CATS[i.cat]?.icon || 'dots')}<div class="bt">${esc(i.text)}<small>${esc(i.note || BUD_CATS[i.cat]?.label || '')}</small></div>
+    const src = i.auto ? i.stay : i;                         // Zahler steht bei Unterkünften an der Unterkunft
+    const who = travelers().length > 1 ? `<button type="button" class="who${src.paidBy ? '' : ' open'}">${esc(whoText(src))}${ti('chevron-down')}</button>` : '';
+    row.innerHTML = `${ti(BUD_CATS[i.cat]?.icon || 'dots')}<div class="bt">${esc(i.text)}<small>${esc(i.note || BUD_CATS[i.cat]?.label || '')}</small>${who}</div>
       <div class="ba">${fmtEur(i.eur)}${orig}</div>${i.auto ? '' : `<button type="button" class="pd" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`}`;
-    if (i.auto) { row.title = 'Preis kommt aus „Unterkünfte“ – dort ändern'; row.style.cursor = 'pointer'; row.onclick = () => openStay(i.stay); }
+    const wb = row.querySelector('.who');
+    if (wb) wb.onclick = e => { e.stopPropagation(); openWhoPicker(wb, src); };
+    if (i.auto) { row.title = 'Preis kommt aus „Unterkünfte“ – dort ändern'; row.style.cursor = 'pointer'; row.onclick = e => { if (!e.target.closest('.who')) openStay(i.stay); }; }
     else row.querySelector('.pd').onclick = () => { b.items = b.items.filter(x => x !== i); save(); renderBudget(); };
     list.appendChild(row);
   });
   renderBudgetCurrencies();
+  renderSplit();
 }
 
 $('#budTotal').onchange = e => { const v = parsePrice(e.target.value); budgetOf(state).total = v != null && v > 0 ? v : null; save(); renderBudget(); };
@@ -1998,12 +2047,148 @@ $('#budAdd').onclick = async () => {
     if (!r) { toast('Kein Wechselkurs verfügbar – bitte in € eintragen.', true); return; }
     eur = Math.round(amt / r * 100) / 100;
   }
-  budgetOf(state).items.push({ id: uid(), text, cat: $('#budCat').value, eur, amt, cur, date: new Date().toISOString().slice(0, 10) });
+  const payer = travelers().length > 1 ? $('#budPayer').value : (travelers()[0]?.id || undefined);
+  if (payer) state.lastPayer = payer;
+  budgetOf(state).items.push({ id: uid(), text, cat: $('#budCat').value, eur, amt, cur, date: new Date().toISOString().slice(0, 10), ...(payer ? { paidBy: payer } : {}) });
   $('#budText').value = ''; $('#budAmt').value = '';
   save(); renderBudget(); renderHomeIfVisible();
   $('#budText').focus();
 };
 ['budText', 'budAmt'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#budAdd').click(); }));
+
+// ---------- Kostenaufteilung zwischen Mitreisenden ----------
+// Jede Ausgabe (und jede Unterkunft) kann einen Zahler und die Beteiligten haben (Standard: alle).
+// Saldo je Person = bezahlt − eigener Anteil. Daraus werden möglichst wenige Ausgleichszahlungen berechnet.
+const travelers = () => (state.travelers ||= []);
+const tName = id => travelers().find(t => t.id === id)?.name || '?';
+const peopleCount = () => travelers().length || Math.max(1, budgetOf(state).people || 1);
+const amongOf = src => { const ids = travelers().map(t => t.id); const a = (src.among || []).filter(id => ids.includes(id)); return a.length ? a : ids; };
+function whoText(src){
+  if (!src.paidBy || !travelers().some(t => t.id === src.paidBy)) return 'Wer hat bezahlt?';
+  const a = amongOf(src);
+  const forWhom = a.length === travelers().length ? 'für alle' : a.length === 1 ? `nur für ${tName(a[0])}` : `für ${a.map(tName).join(', ')}`;
+  return `${tName(src.paidBy)} zahlte · ${forWhom}`;
+}
+function balances(){
+  const b = Object.fromEntries(travelers().map(t => [t.id, { paid: 0, share: 0 }]));
+  let open = 0;
+  budgetItems().forEach(i => {
+    const src = i.auto ? i.stay : i;
+    if (!src.paidBy || !b[src.paidBy]) { open++; return; }
+    b[src.paidBy].paid += i.eur;
+    const a = amongOf(src); a.forEach(id => b[id].share += i.eur / a.length);
+  });
+  // erledigte Ausgleichszahlungen: „von“ hat gezahlt, „an“ hat Geld bekommen
+  (state.settles || []).forEach(s => { if (b[s.from]) b[s.from].paid += s.amount; if (b[s.to]) b[s.to].paid -= s.amount; });
+  return { b, open };
+}
+function settlePlan(b){
+  const r2 = v => Math.round(v * 100) / 100;
+  const list = Object.entries(b).map(([id, v]) => ({ id, bal: r2(v.paid - v.share) }));
+  const cred = list.filter(x => x.bal > .009).sort((p, q) => q.bal - p.bal), debt = list.filter(x => x.bal < -.009).sort((p, q) => p.bal - q.bal);
+  const out = [];
+  for (let i = 0, j = 0; i < debt.length && j < cred.length;) {
+    const amt = r2(Math.min(-debt[i].bal, cred[j].bal));
+    if (amt > 0) out.push({ from: debt[i].id, to: cred[j].id, amount: amt });
+    debt[i].bal = r2(debt[i].bal + amt); cred[j].bal = r2(cred[j].bal - amt);
+    if (debt[i].bal > -.009) i++;
+    if (cred[j].bal < .009) j++;
+  }
+  return out;
+}
+
+function renderSplit(){
+  const tv = travelers(), box = $('#splitBox');
+  // Zahler-Auswahl im Formular
+  const ps = $('#budPayer');
+  ps.hidden = tv.length < 2;
+  if (tv.length > 1) {
+    const cur = ps.value || state.lastPayer;
+    ps.innerHTML = tv.map(t => `<option value="${t.id}">${esc(t.name)} zahlt</option>`).join('');
+    ps.value = tv.some(t => t.id === cur) ? cur : tv[0].id;
+  }
+  let h = `<div class="split-h">${ti('users')}Mitreisende & Abrechnung</div>
+    <div class="trav">${tv.map(t => `<span class="tchip">${esc(t.name)}<button type="button" data-id="${t.id}" aria-label="${esc(t.name)} entfernen">${ti('x')}</button></span>`).join('')}
+      <input id="travNew" placeholder="${tv.length ? '+ Name' : 'Namen der Mitreisenden, z. B. Anna'}" maxlength="30"></div>`;
+  if (tv.length < 2) {
+    h += `<p class="split-note">Trag mindestens zwei Personen ein (dich selbst auch). Dann kannst du bei jeder Ausgabe festhalten, wer bezahlt hat – die App rechnet aus, wer wem wie viel schuldet.</p>`;
+  } else {
+    const { b, open } = balances(), plan = settlePlan(b);
+    h += `<div class="bal">${tv.map(t => { const v = b[t.id], bal = Math.round((v.paid - v.share) * 100) / 100;
+      return `<div><b>${esc(t.name)}</b><span>bezahlt ${fmtEur(v.paid)} · Anteil ${fmtEur(v.share)}</span><em class="${bal > .009 ? 'pos' : bal < -.009 ? 'neg' : ''}">${bal > .009 ? '+' : ''}${fmtEur(bal)}</em></div>`; }).join('')}</div>`;
+    if (open) h += `<p class="split-note warn">${ti('alert-triangle')} ${open} ${open === 1 ? 'Ausgabe hat' : 'Ausgaben haben'} noch keinen Zahler und ${open === 1 ? 'zählt' : 'zählen'} nicht zur Abrechnung – oben bei der Ausgabe auf „Wer hat bezahlt?“ tippen.</p>`;
+    h += `<div class="settle-h">Ausgleich</div>` + (plan.length
+      ? plan.map((p, k) => `<div class="settle"><span><b>${esc(tName(p.from))}</b> zahlt <b>${esc(tName(p.to))}</b></span><strong>${fmtEur(p.amount)}</strong><button type="button" data-k="${k}" title="Als bezahlt markieren">${ti('check')}Erledigt</button></div>`).join('')
+      : `<p class="split-note ok">${ti('circle-check')} Alles ausgeglichen.</p>`);
+    if (state.settles?.length) h += `<div class="settled">${state.settles.map((s, k) => `<span>${ti('check')} ${esc(tName(s.from))} → ${esc(tName(s.to))} ${fmtEur(s.amount)} <small>(${new Date(s.at).toLocaleDateString('de-DE')})</small><button type="button" data-u="${k}" title="Rückgängig">${ti('arrow-back-up')}</button></span>`).join('')}</div>`;
+    h += `<button type="button" class="split-share" id="splitShare">${ti('share')}Abrechnung teilen</button>`;
+    box.dataset.plan = JSON.stringify(plan);
+  }
+  box.innerHTML = h;
+
+  const add = () => {
+    const name = $('#travNew').value.trim(); if (!name) return;
+    if (tv.some(t => t.name.toLowerCase() === name.toLowerCase())) { toast(`„${name}“ ist schon dabei.`); return; }
+    tv.push({ id: uid(), name: name.slice(0, 30) });
+    save(); renderBudget(); $('#travNew').focus();
+  };
+  $('#travNew').onkeydown = e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } };
+  $('#travNew').onblur = () => { if ($('#travNew').value.trim()) add(); };
+  box.querySelectorAll('.tchip button').forEach(btn => btn.onclick = () => {
+    const t = tv.find(x => x.id === btn.dataset.id);
+    const used = budgetItems().some(i => { const s = i.auto ? i.stay : i; return s.paidBy === t.id || (s.among || []).includes(t.id); }) || (state.settles || []).some(s => s.from === t.id || s.to === t.id);
+    if (used && !confirm(`${t.name} entfernen? Ausgaben, die ${t.name} bezahlt hat, haben dann keinen Zahler mehr.`)) return;
+    state.travelers = tv.filter(x => x !== t); save(); renderBudget();
+  });
+  box.querySelectorAll('.settle button').forEach(btn => btn.onclick = () => {
+    const p = JSON.parse(box.dataset.plan)[+btn.dataset.k];
+    (state.settles ||= []).push({ ...p, at: Date.now() }); save(); renderBudget();
+    toast(`${tName(p.from)} hat ${tName(p.to)} ${fmtEur(p.amount)} gezahlt – eingetragen.`);
+  });
+  box.querySelectorAll('.settled button').forEach(btn => btn.onclick = () => { state.settles.splice(+btn.dataset.u, 1); save(); renderBudget(); });
+  const sh = $('#splitShare');
+  if (sh) sh.onclick = shareSettlement;
+}
+
+// Abrechnung als Text – zum Verschicken per WhatsApp, E-Mail usw.
+async function shareSettlement(){
+  const tv = travelers(), { b, open } = balances(), plan = settlePlan(b);
+  const lines = [`Abrechnung ${tripTitle(state)}`, `Gesamt: ${fmtEur(budgetSpent())} · ${tv.length} Personen`, ''];
+  tv.forEach(t => { const v = b[t.id], bal = v.paid - v.share;
+    lines.push(`${t.name}: bezahlt ${fmtEur(v.paid)}, Anteil ${fmtEur(v.share)} → ${bal > .009 ? 'bekommt ' + fmtEur(bal) : bal < -.009 ? 'zahlt ' + fmtEur(-bal) : 'ausgeglichen'}`); });
+  lines.push('', plan.length ? 'Ausgleich:' : 'Alles ausgeglichen.');
+  plan.forEach(p => lines.push(`• ${tName(p.from)} zahlt ${tName(p.to)} ${fmtEur(p.amount)}`));
+  if (open) lines.push('', `(${open} Ausgabe(n) ohne Zahler nicht berücksichtigt)`);
+  const text = lines.join('\n');
+  if (navigator.share) { try { await navigator.share({ title: 'Abrechnung ' + tripTitle(state), text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast('Abrechnung kopiert – zum Einfügen z. B. in WhatsApp.'); }
+  catch { prompt('Abrechnung zum Kopieren:', text); }
+}
+
+// Kleines Menü an einer Ausgabe: wer hat bezahlt, wer ist beteiligt?
+function openWhoPicker(btn, src){
+  closeModePicker();
+  const tv = travelers(), among = amongOf(src);
+  const menu = document.createElement('div');
+  menu.className = 'mode-pick who-pick'; menu.id = 'modePick';
+  menu.innerHTML = `<div class="wp-h">Bezahlt von</div>${tv.map(t => `<label class="check"><input type="radio" name="wpPay" value="${t.id}" ${src.paidBy === t.id ? 'checked' : ''}> ${esc(t.name)}</label>`).join('')}
+    <div class="wp-h">Geteilt durch</div>${tv.map(t => `<label class="check"><input type="checkbox" value="${t.id}" ${among.includes(t.id) ? 'checked' : ''}> ${esc(t.name)}</label>`).join('')}
+    <button type="button" class="primary" id="wpOk">Übernehmen</button>`;
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+  menu.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  $('#wpOk').onclick = () => {
+    const pay = menu.querySelector('input[name="wpPay"]:checked')?.value;
+    const sel = [...menu.querySelectorAll('input[type="checkbox"]:checked')].map(x => x.value);
+    if (!sel.length) { toast('Mindestens eine Person muss beteiligt sein.', true); return; }
+    if (pay) src.paidBy = pay;
+    if (sel.length === tv.length) delete src.among; else src.among = sel;
+    if (pay) state.lastPayer = pay;
+    closeModePicker(); save(); renderBudget();
+  };
+  setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
+}
 
 // ---------- Offline & Navi-Apps ----------
 // Ganze Gebiete vorab herunterladen ist auf den OpenStreetMap-Servern verboten. Deshalb:
@@ -3156,6 +3341,11 @@ $('#dlgExport').onclick = async () => {
   if (r) toast(`„${tripTitle(dlgTrip)}“ ${savedText(r)}`);
 };
 
+// Zahler und Beteiligte einer Ausgabe/Unterkunft (nur IDs von Mitreisenden)
+const whoClean = x => ({
+  ...(str(x?.paidBy, 40) ? { paidBy: str(x.paidBy, 40) } : {}),
+  ...(Array.isArray(x?.among) && x.among.length ? { among: x.among.slice(0, 20).map(id => str(id, 40)).filter(Boolean) } : {})
+});
 // Eingelesene Daten streng prüfen – die Datei kann auch von jemand anderem stammen
 const str = (v, max = 500) => typeof v === 'string' ? v.slice(0, max) : '';
 const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
@@ -3188,7 +3378,7 @@ function cleanTrip(t){
         id: str(y.id, 40) || uid(), name: str(y.name, 100) || 'Unterkunft', from, to, addr: str(y.addr, 200),
         lat: hasLoc ? lat : null, lon: hasLoc ? lon : null,
         link: /^https?:\/\//i.test(y.link) ? str(y.link, 1000) : '',
-        price: Number.isFinite(price) ? price : null, booked: !!y.booked, note: str(y.note, 300)
+        price: Number.isFinite(price) ? price : null, booked: !!y.booked, note: str(y.note, 300), ...whoClean(y)
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
@@ -3198,6 +3388,10 @@ function cleanTrip(t){
       return { id: str(p.id, 40) || uid(), text, cat: PACK_CATS[p.cat] ? p.cat : 'misc', done: !!p.done, qty };
     }).filter(Boolean),
     packHide: !!t.packHide,
+    travelers: (Array.isArray(t.travelers) ? t.travelers : []).slice(0, 20).map(p => ({ id: str(p?.id, 40), name: str(p?.name, 30).trim() })).filter(p => p.id && p.name),
+    settles: (Array.isArray(t.settles) ? t.settles : []).slice(0, 200).map(s => ({ from: str(s?.from, 40), to: str(s?.to, 40), amount: Math.round(+s?.amount * 100) / 100, at: Number.isFinite(s?.at) ? s.at : Date.now() }))
+      .filter(s => s.from && s.to && s.amount > 0),
+    lastPayer: str(t.lastPayer, 40) || undefined,
     calSent: t.calSent && Number.isFinite(t.calSent.at) ? { at: t.calSent.at, count: Number.isInteger(t.calSent.count) ? t.calSent.count : 0 } : null,
     budget: (() => {
       const b = t.budget || {};
@@ -3209,7 +3403,7 @@ function cleanTrip(t){
           const eur = num(i?.eur), text = str(i?.text, 80).trim();
           if (!text || eur == null || eur < 0) return null;
           const cur = /^[A-Z]{3}$/.test(i.cur) ? i.cur : 'EUR';
-          return { id: str(i.id, 40) || uid(), text, cat: BUD_CATS[i.cat] && i.cat !== 'stay' ? i.cat : 'misc', eur, amt: num(i.amt) ?? eur, cur, date: isDate(i.date) };
+          return { id: str(i.id, 40) || uid(), text, cat: BUD_CATS[i.cat] && i.cat !== 'stay' ? i.cat : 'misc', eur, amt: num(i.amt) ?? eur, cur, date: isDate(i.date), ...whoClean(i) };
         }).filter(Boolean)
       };
     })(),
