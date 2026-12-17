@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<title>Reiseplaner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1120;--panel:#0e1628;--card:#141d33;--card2:#1a2440;--field:#101a2e;
+  --line:#25304b;--line2:#33405f;
+  --ink:#ece6d6;--muted:#8a93a8;--faint:#5d6780;
+  --gold:#d4b06a;--gold2:#ecd29a;--goldbg:rgba(212,176,106,.12);
+  --danger:#ff8a8a;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+::selection{background:var(--gold);color:var(--bg)}
+.app{display:grid;grid-template-columns:440px 1fr;height:100vh}
+aside{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+#map{height:100%;background:#0a0f1c}
+.grab{display:none}
+.ti{font-size:16px;line-height:1;vertical-align:-2px}
+
+/* Kopf */
+.hero{padding:26px 22px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#121b31 0%,var(--panel) 100%)}
+.brand{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:8px}
+.brand::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold) 0%,transparent 100%);opacity:.4}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:34px;margin:10px 0 2px;color:#f6efdc;letter-spacing:.01em}
+.hero .dates{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:18px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+
+section{padding:14px 22px}
+section+section{border-top:1px solid var(--line)}
+.sec-title{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+label{display:block;font-size:10px;color:var(--faint);margin-bottom:5px;letter-spacing:.14em;text-transform:uppercase}
+input,select,button{font:inherit;font-size:14px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:var(--faint)}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--goldbg)}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+button,a.btn,label.btn{border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .1s}
+button:hover,a.btn:hover,label.btn:hover{border-color:var(--gold);color:var(--gold2)}
+button:active,a.btn:active{transform:scale(.98)}
+button.primary{background:linear-gradient(180deg,#e2c07c,#c9a55c);color:#141007;border-color:transparent;font-weight:600}
+button.primary:hover{color:#141007;filter:brightness(1.06)}
+button:disabled{opacity:.6;cursor:default}
+
+/* Suche */
+form.search{position:relative;display:flex;gap:8px}
+form.search .ti-search{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+form.search input{padding-left:38px}
+.results{list-style:none;margin:8px 0 0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.results:empty{display:none}
+.results li{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;font-size:14px}
+.results li:last-child{border-bottom:0}
+.results li span{flex:1;cursor:pointer;min-width:0}
+.results li:hover{background:var(--card2)}
+.results small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;margin-top:2px}
+.results button{padding:6px 10px;font-size:12px}
+.target{font-size:12px;color:var(--muted);margin-top:10px;display:flex;align-items:center;gap:6px}
+.target b{color:var(--tc,var(--gold));font-weight:600}
+.pending{background:rgba(255,64,110,.08);border:1px solid rgba(255,64,110,.45);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;display:flex;gap:10px;align-items:center;line-height:1.45}
+.pending .ti{font-size:20px;color:#ff5c86}
+.pending button{font-size:12px;padding:5px 10px}
+#total{font-size:12px;color:var(--muted)}
+#total:empty{display:none}
+#total{margin:-4px 0 10px}
+
+/* Tage */
+.day{border-radius:16px;margin-bottom:12px;padding:10px;border:1px solid transparent;transition:background .2s,border-color .2s}
+.day.active{background:rgba(255,255,255,.025);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.day-head{display:flex;align-items:center;gap:10px;padding:2px 4px 8px}
+.day-title{border:0;background:none;padding:0;display:flex;align-items:baseline;gap:10px;color:var(--ink);cursor:pointer}
+.day-title:hover{color:var(--ink)}
+.day-title .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);align-self:center}
+.day-title .dn{font-family:var(--serif);font-size:17px;font-weight:500;color:#f3ead3}
+.day-title .dd{font-size:12px;color:var(--muted)}
+.daystats{font-size:11px;color:var(--faint);flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-head a.btn{font-size:11px;padding:4px 9px;border-radius:999px}
+.day-list{min-height:48px;border-radius:12px;display:flex;flex-direction:column}
+.day-list:empty{border:1px dashed var(--line2);align-items:center;justify-content:center}
+.day-list:empty::before{content:'Hierher ziehen oder Ort suchen';font-size:12px;color:var(--faint)}
+.day.ideas{--c:#6b7489}
+.day.ideas .dn{font-size:15px}
+.hint{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;margin-bottom:12px;line-height:1.5}
+
+/* Stopps */
+.stop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;transition:border-color .15s,box-shadow .2s}
+.stop:hover{border-color:var(--line2)}
+.sortable-ghost .stop{opacity:.35;border-style:dashed}
+.sortable-chosen .stop{border-color:var(--gold);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.stop-top{display:flex;align-items:center;gap:8px}
+.handle{cursor:grab;color:var(--faint);padding:2px;user-select:none;touch-action:none;display:grid;place-items:center}
+.handle:hover{color:var(--gold)}
+.num{background:var(--c);color:#0b1120;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.stop input.name{border:0;padding:4px 6px;font-weight:500;font-size:15px;background:transparent;box-shadow:none}
+.stop input.name:focus{background:var(--field)}
+.stop .del{border:0;color:var(--faint);padding:6px;border-radius:8px}
+.stop .del:hover{color:var(--danger);background:rgba(255,138,138,.08)}
+.stop .row{margin-top:8px}
+.stop select,.stop .note{padding:7px 10px;font-size:13px;border-radius:9px}
+.stop .daysel{flex:0 0 132px}
+.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.actions button,.actions a.btn{font-size:11.5px;padding:4px 9px;gap:4px;border-radius:999px;border-color:var(--line);color:var(--muted)}
+.actions .ti{font-size:14px}
+.actions button:hover,.actions a.btn:hover{color:var(--gold2);border-color:var(--gold)}
+.actions .tt{color:#ff7aa2}
+.leg{font-size:11px;color:var(--faint);padding:5px 0 7px 50px;min-height:8px;display:flex;align-items:center;gap:6px}
+.leg:empty{padding:3px 0}
+
+/* TikTok */
+.vids{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.vids:empty{display:none}
+.vid{position:relative;flex:none;width:66px;height:104px;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#1c1530 0%,#2a1430 55%,#3d1124 100%);color:#fff;cursor:pointer;font-size:10px;border:1px solid rgba(255,255,255,.08);transition:transform .15s,border-color .15s}
+.vid:hover{transform:translateY(-2px);border-color:var(--gold)}
+.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .play{position:absolute;inset:0;display:grid;place-items:center}
+.vid .play .ti{font-size:22px;filter:drop-shadow(0 1px 4px #000)}
+.vid .cap{position:absolute;left:0;right:0;bottom:0;padding:4px 5px;background:linear-gradient(transparent,rgba(0,0,0,.85));line-height:1.2;max-height:60%;overflow:hidden;word-break:break-word}
+.vid .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:20px;height:20px;padding:0;display:grid;place-items:center}
+.vid .x .ti{font-size:12px}
+.addvid{display:flex;gap:8px;margin-top:8px}
+.addvid[hidden]{display:none}
+.addvid input{padding:7px 10px;font-size:13px}
+.addvid button{font-size:12px;padding:5px 12px}
+.vid-err{color:var(--danger);font-size:12px;margin-top:6px}
+.vid-err:empty{display:none}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar .primary{flex:1;justify-content:center}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0;margin:12px 0 0;cursor:pointer}
+.check input{width:auto;accent-color:var(--gold)}
+
+/* Player */
+.modal{position:fixed;inset:0;background:rgba(5,8,16,.82);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:3000}
+.modal[hidden]{display:none}
+.modal-box{display:flex;flex-direction:column;gap:12px;align-items:center;max-width:92vw}
+.modal iframe{width:min(340px,92vw);height:min(605px,76vh);border:1px solid var(--line2);border-radius:16px;background:#000}
+.modal .mtitle{color:var(--ink);font-size:13px;max-width:340px;text-align:center}
+.modal .mbar{display:flex;gap:8px}
+
+/* Karte */
+.pin{position:relative;width:32px;height:32px}
+.pin .b{position:absolute;inset:0;background:var(--c);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #0b1120;box-shadow:0 4px 12px rgba(0,0,0,.55)}
+.pin .t{position:absolute;inset:0;display:grid;place-items:center;color:#0b1120;font:700 13px/1 var(--sans);padding-bottom:2px}
+.pin.dim{opacity:.4}
+.leaflet-container{font-family:var(--sans);background:#0a0f1c}
+body{font-variant-numeric:lining-nums}
+.stat b,.num,.pin .t,.daystats{font-variant-numeric:lining-nums tabular-nums}
+.leaflet-bar a{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.leaflet-bar{border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden}
+.leaflet-control-attribution{background:rgba(11,17,32,.75)!important;color:var(--faint)!important}
+.leaflet-control-attribution a{color:var(--muted)!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border:1px solid var(--line2);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-content{margin:12px 14px;font-size:13px}
+.leaflet-popup-close-button{color:var(--muted)!important}
+.leaflet-tooltip{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.leaflet-tooltip-top:before{border-top-color:var(--line2)}
+
+[hidden]{display:none!important}
+
+/* Kopf der geöffneten Reise */
+.hero-top{display:flex;justify-content:space-between;align-items:center;margin:-8px -8px 10px}
+.hero-top .back{border:0;padding:6px 10px;font-size:12px;color:var(--gold);background:rgba(11,17,32,.45);border-radius:999px}
+.hero-top .back:hover{color:var(--gold2);background:rgba(11,17,32,.7)}
+.hero.has-img{background:linear-gradient(180deg,rgba(11,17,32,.15) 0%,rgba(14,22,40,.55) 45%,rgba(14,22,40,.92) 75%,var(--panel) 100%),var(--img) center/cover}
+.hero.has-img h1{margin-top:84px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.hero.has-img .dates{color:#c9cfdb;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.hero.has-img .stat{background:rgba(20,29,51,.82);backdrop-filter:blur(4px)}
+
+/* Startbildschirm */
+.home{position:fixed;inset:0;z-index:2500;overflow-y:auto;background:radial-gradient(1100px 600px at 0% -10%,#1b2748 0%,transparent 60%),radial-gradient(900px 500px at 100% 110%,#1a1730 0%,transparent 60%),var(--bg)}
+.home-inner{max-width:1180px;margin:0 auto;padding:52px 28px 72px}
+.home-head h1{font-family:var(--serif);font-weight:500;font-size:46px;margin:16px 0 6px;color:#f6efdc;letter-spacing:.01em}
+.home-head p{color:var(--muted);margin:0;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px;margin-top:34px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;color:var(--ink);padding:0;text-align:left;outline:none;transition:transform .25s,border-color .25s,box-shadow .25s}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px);border-color:color-mix(in srgb,var(--gold) 70%,transparent);box-shadow:0 20px 44px rgba(0,0,0,.5)}
+.cover{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,#1d2a4d 0%,#111a31 60%,#0d1426 100%);overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.tile:hover .cover img{transform:scale(1.05)}
+.cover::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 30%,transparent 62%,rgba(11,17,32,.6) 100%)}
+.ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:var(--gold);font-family:var(--serif);font-size:22px}
+.ph .ti{font-size:42px;opacity:.55}
+.badge,.cd,.tile .edit{position:absolute;z-index:2}
+.badge{left:12px;top:12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;background:rgba(11,17,32,.6);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;color:var(--gold2)}
+.cd{left:12px;bottom:12px;font-size:11px;font-weight:600;background:var(--gold);color:#141007;padding:4px 10px;border-radius:999px}
+.cd.past{background:rgba(11,17,32,.65);color:var(--muted);font-weight:500}
+.tile .edit{right:10px;top:10px;width:36px;height:36px;border-radius:50%;padding:0;justify-content:center;background:rgba(11,17,32,.6);border-color:rgba(255,255,255,.16);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s}
+.tile:hover .edit,.tile:focus-within .edit{opacity:1}
+@media (hover:none){.tile .edit{opacity:1}}
+.tmeta{padding:15px 18px 18px}
+.tmeta h3{font-family:var(--serif);font-weight:500;font-size:23px;margin:0 0 7px;color:#f6efdc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tdates{color:var(--gold2);font-size:14px;display:flex;gap:7px;align-items:center}
+.tsub{color:var(--faint);font-size:12px;margin-top:5px}
+.tile.add{border:1px dashed var(--line2);background:rgba(255,255,255,.015);align-items:center;justify-content:center;min-height:300px;gap:10px;text-align:center;white-space:normal}
+.tile.add .plus{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);transition:background .2s}
+.tile.add:hover .plus{background:var(--goldbg)}
+.tile.add .plus .ti{font-size:26px}
+.tile.add b{font-family:var(--serif);font-weight:500;font-size:21px;color:#f3ead3}
+.tile.add small{color:var(--muted);font-size:12px}
+
+/* Dialog */
+.dlg{background:var(--panel);border:1px solid var(--line2);border-radius:20px;width:min(460px,94vw);max-height:92vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.dlg-cover{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1d2a4d,#0d1426);display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.dlg-cover.has-img{background:var(--img) center/cover}
+.dlg-cover .ctrls{display:flex;gap:8px}
+.dlg-cover .btn,.dlg-cover button{background:rgba(11,17,32,.72);backdrop-filter:blur(6px)}
+label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14px;margin:0}
+
+/* Sicherung */
+.hh-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.backup{display:flex;gap:8px;margin-bottom:4px}
+.backup button,.backup label.btn{font-size:13px;padding:8px 14px;border-radius:999px}
+.backup-note{font-size:12px;color:var(--muted);margin:12px 0 0;display:flex;align-items:center;gap:6px}
+.backup-note:empty{display:none}
+.backup-note .ti{color:#6fd3a0}
+.backup-note.warn{color:var(--gold2)}
+.backup-note.warn .ti{color:var(--gold)}
+.sync-chip .ti{font-size:16px}
+.sync-chip.run .ti{animation:spin 1s linear infinite;color:var(--gold)}
+.sync-chip.bad{color:var(--danger);border-color:rgba(255,138,138,.4)}
+.sync-chip.warn{color:var(--gold2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dlg-text{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+.dlg-text b{color:var(--ink);font-weight:500}
+.dlg-fields{display:flex;flex-direction:column;gap:12px}
+.dlg h2{display:flex;align-items:center;gap:10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:3500;background:var(--card2);color:var(--ink);border:1px solid var(--gold);border-radius:999px;padding:11px 20px;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.55);max-width:92vw;text-align:center}
+.toast.bad{border-color:var(--danger);color:var(--danger)}
+.dlg-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{font-family:var(--serif);font-weight:500;font-size:25px;margin:0 0 2px;color:#f6efdc}
+.dlg-bar{display:flex;gap:8px;align-items:center;margin-top:6px}
+.dlg-bar .sp{flex:1}
+.danger-btn{color:var(--danger)!important;border-color:rgba(255,138,138,.35)!important}
+.dlg-err{color:var(--danger);font-size:13px}
+.dlg-err:empty{display:none}
+
+/* Handy: Karte vollflächig, Liste als hochziehbares Panel */
+@media (max-width:800px){
+  .app{display:block}
+  #map{position:fixed;inset:0}
+  aside{position:fixed;left:0;right:0;bottom:0;height:var(--sheet,50vh);z-index:1000;border-right:0;border-top:1px solid var(--line2);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.55);transition:height .28s cubic-bezier(.2,.8,.2,1)}
+  aside.dragging{transition:none}
+  .grab{display:block;position:sticky;top:0;z-index:5;height:26px;background:var(--panel);cursor:grab;touch-action:none}
+  .grab::before{content:'';position:absolute;left:50%;top:10px;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--line2)}
+  .hero{padding-top:6px}
+  .hero h1{font-size:28px}
+  .stats{gap:6px}
+  .stat b{font-size:16px}
+  .leaflet-bottom{bottom:var(--sheet,50vh)}
+  .home-inner{padding:30px 16px 48px}
+  .home-head h1{font-size:34px}
+  .tiles{gap:16px;margin-top:24px}
+  .hero.has-img h1{margin-top:56px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="sheet">
+  <div class="grab" id="grab" title="Panel größer oder kleiner ziehen"></div>
+  <div class="hero">
+    <div class="hero-top">
+      <button class="back" id="back"><i class="ti ti-arrow-left" aria-hidden="true"></i>Meine Reisen</button>
+      <button class="back" id="editTrip"><i class="ti ti-pencil" aria-hidden="true"></i>Bearbeiten</button>
+    </div>
+    <h1 id="hCountry">Reise</h1>
+    <div class="dates" id="hDates"></div>
+    <div class="stats">
+      <div class="stat"><b id="stDays">–</b><span>Tage</span></div>
+      <div class="stat"><b id="stStops">0</b><span>Stopps</span></div>
+      <div class="stat"><b id="stKm">–</b><span>km</span></div>
+      <div class="stat"><b id="stTime">–</b><span>Fahrzeit</span></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-title">Reise</div>
+    <label for="country">Reiseland</label>
+    <select id="country"></select>
+    <div class="grid2">
+      <div><label for="start">Von</label><input type="date" id="start"></div>
+      <div><label for="end">Bis</label><input type="date" id="end"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Entdecken</div>
+    <form class="search" id="searchForm">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input id="q" placeholder="Ort suchen oder TikTok-Link einfügen" autocomplete="off">
+      <button class="primary" type="submit">Suchen</button>
+    </form>
+    <ul class="results" id="results"></ul>
+    <div class="target" id="target"></div>
+    <div id="pending"></div>
+  </section>
+
+  <section>
+    <div class="sec-title"><span>Reiseplan</span><span id="summary"></span></div>
+    <div id="total"></div>
+    <div id="plan"></div>
+  </section>
+
+  <section>
+    <div class="toolbar">
+      <button class="primary" id="gmaps"><i class="ti ti-navigation" aria-hidden="true"></i>Ganze Route in Google Maps</button>
+      <button id="fit" title="Alle Stopps zeigen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
+    </div>
+    <label class="check"><input type="checkbox" id="roads"> Straßenroute berechnen (Auto)</label>
+  </section>
+</aside>
+<div id="map"></div>
+</div>
+
+<!-- Startbildschirm: alle Reisen als Kacheln -->
+<div class="home" id="home">
+  <div class="home-inner">
+    <header class="home-head">
+      <div class="brand"><i class="ti ti-compass" aria-hidden="true"></i>Reiseplaner</div>
+      <div class="hh-row">
+        <div>
+          <h1>Meine Reisen</h1>
+          <p id="homeCount"></p>
+        </div>
+        <div class="backup">
+          <button id="btnSync" class="sync-chip" title="Abgleich mit Google Drive"></button>
+          <button id="btnExport" title="Alle Reisen samt Bildern als Datei speichern"><i class="ti ti-download" aria-hidden="true"></i>Sichern</button>
+          <label class="btn" title="Reisen aus einer Sicherungsdatei einlesen"><input type="file" id="fImport" accept=".json,application/json" hidden><i class="ti ti-upload" aria-hidden="true"></i>Wiederherstellen</label>
+        </div>
+      </div>
+      <p class="backup-note" id="backupNote"></p>
+      <div id="homePending"></div>
+    </header>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</div>
+
+<!-- Dialog: Reise anlegen / bearbeiten -->
+<div class="modal" id="tripDlg" hidden>
+  <form class="dlg" id="tripForm" autocomplete="off">
+    <div class="dlg-cover" id="dlgCover">
+      <div class="ctrls">
+        <label class="btn"><input type="file" id="fImage" accept="image/*" hidden><i class="ti ti-photo" aria-hidden="true"></i>Titelbild wählen</label>
+        <button type="button" id="dlgRemoveImg" title="Bild entfernen"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="dlg-body">
+      <h2 id="dlgHead">Neue Reise</h2>
+      <div><label for="fTitle">Bezeichnung</label><input id="fTitle" maxlength="60"></div>
+      <div><label for="fCountry">Reiseland</label><select id="fCountry"></select></div>
+      <div class="grid2" style="margin-top:0">
+        <div><label for="fStart">Von</label><input type="date" id="fStart"></div>
+        <div><label for="fEnd">Bis</label><input type="date" id="fEnd"></div>
+      </div>
+      <div class="dlg-err" id="dlgErr"></div>
+      <div class="dlg-bar">
+        <button type="button" class="danger-btn" id="dlgDelete" title="Reise löschen"><i class="ti ti-trash" aria-hidden="true"></i></button>
+        <button type="button" id="dlgExport" title="Nur diese Reise als Datei speichern, z. B. zum Weitergeben"><i class="ti ti-share" aria-hidden="true"></i>Exportieren</button>
+        <span class="sp"></span>
+        <button type="button" id="dlgCancel">Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Dialog: Google Drive -->
+<div class="modal" id="syncDlg" hidden>
+  <form class="dlg" id="syncForm" autocomplete="off">
+    <div class="dlg-body">
+      <h2><i class="ti ti-brand-google-drive" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Google Drive</h2>
+      <p class="dlg-text" id="syncInfo"></p>
+      <div id="syncConnect" class="dlg-fields">
+        <div><label for="sUrl">Web-App-Adresse</label><input id="sUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div><label for="sKey">Schlüssel</label><input id="sKey" placeholder="aus dem Protokoll von „verbindungscode“"></div>
+      </div>
+      <div class="dlg-err" id="syncErr"></div>
+      <div class="dlg-bar">
+        <button type="button" class="danger-btn" id="syncDisconnect">Trennen</button>
+        <span class="sp"></span>
+        <button type="button" id="syncClose">Schließen</button>
+        <button type="submit" class="primary" id="syncGo">Verbinden</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <iframe id="player" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <div class="mtitle" id="mtitle"></div>
+    <div class="mbar">
+      <a class="btn" id="mopen" target="_blank" rel="noopener"><i class="ti ti-brand-tiktok" aria-hidden="true"></i>In TikTok öffnen</a>
+      <button id="mclose"><i class="ti ti-x" aria-hidden="true"></i>Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const NOM = 'https://nominatim.openstreetmap.org';
+const KEY = 'reiseplaner.v1';
+// Tagesfarben, abgestimmt auf den dunklen Hintergrund (Tag 1 = Gold)
+const COLORS = ['#d4b06a','#7fb2ff','#f08a6c','#b69cff','#ff7aa2','#6fd3a0','#f2b35e','#5fd0e0','#e88bf0','#a8d46f'];
+const IDEA_COLOR = '#6b7489';
+const ti = (name, label = '') => `<i class="ti ti-${name}" aria-hidden="true"></i>${label}`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---------- Reisen ----------
+// Alle Reisen liegen als Liste im Browser-Speicher; "state" ist die gerade geöffnete Reise.
+const TRIPS = 'reiseplaner.trips';
+let trips = [];
+try { trips = JSON.parse(localStorage.getItem(TRIPS)) || []; } catch {}
+let state = null;
+
+// Für den Google-Drive-Abgleich
+const SYNC = 'reiseplaner.sync', TOMB = 'reiseplaner.deleted', IMGHAVE = 'reiseplaner.imgHave';
+const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+let sync = readJson(SYNC, {});          // { url, key, last, err }
+let tomb = readJson(TOMB, {});          // gelöschte Reisen: id → Zeitpunkt
+let imgHave = readJson(IMGHAVE, {});    // welche Bild-Version hier im Browser liegt
+function setImgHave(id, ver){ if (ver) imgHave[id] = ver; else delete imgHave[id]; localStorage.setItem(IMGHAVE, JSON.stringify(imgHave)); }
+
+// changed =die Reise, die gerade geändert wurde (bekommt einen Zeitstempel für den Abgleich)
+function save(changed = state){
+  if (changed) changed.updated = Date.now();
+  persist();
+  localStorage.setItem('reiseplaner.lastChange', Date.now());
+  scheduleSync();
+}
+const persist = () => localStorage.setItem(TRIPS, JSON.stringify(trips));
+
+// Titelbilder sind zu groß für den normalen Speicher – sie liegen in IndexedDB
+const idb = (() => {
+  let dbp;
+  const open = () => dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('reiseplaner', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('images');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  const run = async (mode, fn) => {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('images', mode);
+      const req = fn(t.objectStore('images'));
+      t.oncomplete = () => res(req.result);
+      t.onerror = () => rej(t.error);
+    });
+  };
+  return { get: k => run('readonly', s => s.get(k)), set: (k, v) => run('readwrite', s => s.put(v, k)), del: k => run('readwrite', s => s.delete(k)) };
+})();
+const imgCache = {};
+async function tripImage(id){
+  if (id in imgCache) return imgCache[id];
+  let blob = null;
+  try { blob = await idb.get(id); } catch {}
+  return imgCache[id] = blob ? URL.createObjectURL(blob) : null;
+}
+async function setTripImage(id, blob){
+  if (imgCache[id]) URL.revokeObjectURL(imgCache[id]);
+  delete imgCache[id];
+  if (blob) await idb.set(id, blob); else await idb.del(id);
+}
+// Großes Foto vom Desktop auf handliche Größe bringen (max. 1600 px, JPEG)
+async function shrinkImage(file){
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+}
+
+// ---------- Tage ----------
+function days(){
+  if (!state.start || !state.end) return [];
+  const out = [], e = new Date(state.end + 'T12:00');
+  for (let d = new Date(state.start + 'T12:00'), i = 1; d <= e && i <= 120; d.setDate(d.getDate() + 1), i++)
+    out.push({ i, label: `Tag ${i}`, date: d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) });
+  return out;
+}
+// Tag eines Stopps, wie er aktuell gilt ('' = Merkliste). Zuordnungen bleiben gespeichert,
+// auch wenn der Zeitraum kurzzeitig kürzer wird.
+const effDay = (s, n) => (n && +s.day >= 1 && +s.day <= n) ? +s.day : '';
+const dayColor = d => d ? COLORS[(d - 1) % COLORS.length] : IDEA_COLOR;
+
+// Stopps in Reihenfolge der Route (Tag 1, Tag 2, …). Ohne Zeitraum: alle Stopps.
+function routed(){
+  const ds = days();
+  if (!ds.length) return state.stops.slice();
+  return ds.flatMap(d => state.stops.filter(s => effDay(s, ds.length) === d.i));
+}
+
+// Ältere Reisedaten nachrüsten: Stopps ohne Tag kommen auf Tag 1
+function upgradeTrip(){
+  if (state.v) return;
+  if (days().length) state.stops.forEach(s => { if (!s.day) s.day = 1; });
+  state.activeDay = days().length ? 1 : '';
+  state.v = 2; save();
+}
+
+function activeDay(){
+  const n = days().length;
+  if (!n) return null;
+  const a = state.activeDay;
+  return a === '' || (a >= 1 && a <= n) ? a : 1;
+}
+const targetLabel = () => { const a = activeDay(); return a === null ? 'Route' : a === '' ? 'Merkliste' : `Tag ${a}`; };
+
+// ---------- Länder ----------
+const CODES = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW'.split(' ');
+const dn = new Intl.DisplayNames(['de'], { type: 'region' });
+const countries = CODES.map(c => ({ c, n: dn.of(c) })).sort((a, b) => a.n.localeCompare(b.n, 'de'));
+const sel = $('#country');
+sel.innerHTML = countries.map(x => `<option value="${x.c}">${esc(x.n)}</option>`).join('');
+$('#fCountry').innerHTML = sel.innerHTML;
+
+// Die bisherige Einzelreise (vor dem Startbildschirm) wird zur ersten Kachel
+if (!localStorage.getItem(TRIPS)) {
+  try {
+    const old = JSON.parse(localStorage.getItem(KEY));
+    if (old && old.stops) { old.id = uid(); old.title = `${dn.of(old.country)}reise`; trips.push(old); }
+  } catch {}
+  save();
+}
+
+sel.onchange = () => { state.country = sel.value; save(); focusCountry(); };
+
+// ---------- Karte ----------
+const map = L.map('map').setView([48, 10], 5);
+// OpenStreetMap-Karte in Originalfarben (kostenlos, ohne Schlüssel)
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'
+}).addTo(map);
+const markerLayer = L.layerGroup().addTo(map);
+const searchLayer = L.layerGroup().addTo(map);
+const routeLayer = L.layerGroup().addTo(map);
+let routeToken = 0, routeTimer = null;
+
+// Beim Einpassen den Bereich aussparen, den auf dem Handy das Panel verdeckt
+function fitOpts(maxZoom = 18){
+  const mobile = matchMedia('(max-width:800px)').matches;
+  const h = mobile ? $('#sheet').getBoundingClientRect().height : 0;
+  return { maxZoom, paddingTopLeft: [20, 20], paddingBottomRight: [20, h + 20] };
+}
+
+async function focusCountry(){
+  try {
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=1&accept-language=de&country=${state.country}`);
+    const d = (await r.json())[0];
+    if (!d) return;
+    const b = d.boundingbox.map(Number);              // [südl, nördl, westl, östl]
+    if (b[3] - b[2] > 40) map.setView([+d.lat, +d.lon], 5); // Länder mit Überseegebieten
+    else map.fitBounds([[b[0], b[2]], [b[1], b[3]]], fitOpts());
+  } catch {}
+}
+
+async function reverse(lat, lon){
+  try {
+    const r = await fetch(`${NOM}/reverse?format=jsonv2&zoom=17&accept-language=de&lat=${lat}&lon=${lon}`);
+    const d = await r.json();
+    return d.name || (d.display_name || '').split(',').slice(0, 2).join(',').trim() || null;
+  } catch { return null; }
+}
+
+map.on('click', async e => {
+  const { lat, lng } = e.latlng;
+  let name = `Punkt ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+  const div = document.createElement('div');
+  div.innerHTML = '<div style="margin-bottom:10px;font-weight:500">Ort wird ermittelt …</div>';
+  const b = document.createElement('button');
+  b.className = 'primary'; b.innerHTML = ti('plus', `Zu ${esc(targetLabel())} hinzufügen`);
+  b.onclick = () => { addStop(name, lat, lng); map.closePopup(); };
+  div.appendChild(b);
+  L.popup().setLatLng(e.latlng).setContent(div).openOn(map);
+  const n = await reverse(lat, lng);
+  div.firstChild.textContent = n || name;
+  if (n) name = n;
+});
+
+// ---------- Datum ----------
+['start', 'end'].forEach(k => $('#' + k).onchange = e => {
+  state[k] = e.target.value;
+  if (state.start && state.end && state.end < state.start) state.end = state.start, $('#end').value = state.end;
+  // Erstmals Zeitraum gesetzt: vorhandene Stopps auf Tag 1 legen, damit die Route bleibt
+  const n = days().length;
+  if (n && !state.stops.some(s => effDay(s, n))) state.stops.forEach(s => s.day = 1);
+  save(); render();
+});
+
+// ---------- TikTok ----------
+const isTikTok = u => /^https?:\/\/([\w-]+\.)*tiktok\.com\//i.test(String(u).trim());
+const videoIdFromUrl = u => (u.match(/\/video\/(\d+)/) || [])[1] || null;
+
+// Holt Titel, Autor, Vorschaubild und Video-ID über TikToks offizielle oEmbed-Schnittstelle.
+// Klappt das nicht (z. B. bei manchen Kurzlinks), bleibt der Link trotzdem gespeichert.
+async function tiktokMeta(url){
+  url = url.trim();
+  const v = { url, id: videoIdFromUrl(url), title: '', author: '', thumb: '' };
+  try {
+    const r = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(url));
+    if (r.ok) {
+      const d = await r.json();
+      v.id = d.embed_product_id || v.id || ((d.html || '').match(/player\/v1\/(\d+)/) || [])[1] || null;
+      v.title = d.title || '';
+      v.author = d.author_name || '';
+      v.thumb = d.thumbnail_url || '';
+    }
+  } catch {}
+  return v;
+}
+
+function attachVideo(s, v){
+  s.videos ||= [];
+  if (s.videos.some(x => x.url === v.url || (v.id && x.id === v.id))) return false;
+  s.videos.push(v);
+  save();
+  return true;
+}
+
+// Vorschaubilder von TikTok laufen nach einiger Zeit ab – dann einmal neu holen
+const refreshed = new Set();
+function refreshThumb(v){
+  if (refreshed.has(v.url)) return;
+  refreshed.add(v.url);
+  tiktokMeta(v.url).then(n => { if (n.thumb && n.thumb !== v.thumb) { v.thumb = n.thumb; save(); render(); } });
+}
+
+function openVideo(v){
+  if (!v.id) { window.open(v.url, '_blank', 'noopener'); return; }
+  $('#player').src = `https://www.tiktok.com/player/v1/${v.id}?description=1&music_info=1&autoplay=1`;
+  $('#mtitle').textContent = [v.author && '@' + v.author, v.title].filter(Boolean).join(' · ');
+  $('#mopen').href = v.url;
+  $('#modal').hidden = false;
+}
+function closeVideo(){ $('#modal').hidden = true; $('#player').src = 'about:blank'; }
+$('#mclose').onclick = closeVideo;
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeVideo(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeVideo(); });
+
+// Ein Video, das noch auf seinen Ort wartet (TikTok-Link in die Suche eingefügt)
+let pendingVideo = null;
+function renderPending(){
+  const box = $('#pending'), hb = $('#homePending');
+  if (!pendingVideo) { box.innerHTML = ''; hb.innerHTML = ''; return; }
+  const t = pendingVideo.title || (pendingVideo.author ? '@' + pendingVideo.author : 'TikTok-Video');
+  hb.innerHTML = `<div class="pending">${ti('brand-tiktok')}<span style="flex:1">„${esc(t.length > 70 ? t.slice(0, 70) + '…' : t)}“ ist angekommen.
+    ${trips.length ? 'Öffne die passende Reise und wähle den Ort dazu.' : 'Lege zuerst eine Reise an.'}</span><button>Verwerfen</button></div>`;
+  hb.querySelector('button').onclick = () => { pendingVideo = null; renderPending(); };
+  box.innerHTML = `<div class="pending">${ti('brand-tiktok')}<span style="flex:1">„${esc(t.length > 70 ? t.slice(0, 70) + '…' : t)}“ wartet auf seinen Ort.
+    Suche den Ort oder tippe auf die Karte – oder bei einem Stopp auf „Video“.</span><button>Abbrechen</button></div>`;
+  box.querySelector('button').onclick = () => { pendingVideo = null; renderPending(); };
+}
+// Aus dem Videotitel einen Suchbegriff machen: Hashtags und Emojis weg
+const titleToQuery = t => t.replace(/https?:\/\/\S+/g, '').replace(/#/g, ' ').replace(/[^\p{L}\p{N}\s'’.-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+// ---------- Suche ----------
+$('#searchForm').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#q').value.trim(); if (!q) return;
+  const ul = $('#results');
+  if (isTikTok(q)) {
+    ul.innerHTML = '<li>TikTok-Video wird geladen …</li>';
+    pendingVideo = await tiktokMeta(q);
+    ul.innerHTML = '';
+    $('#q').value = titleToQuery(pendingVideo.title);
+    $('#q').select();
+    renderPending();
+    return;
+  }
+  ul.innerHTML = '<li>Suche …</li>';
+  searchLayer.clearLayers();
+  try {
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
+    const d = await r.json();
+    if (!d.length) { ul.innerHTML = `<li>Nichts gefunden in ${esc(dn.of(state.country))}.</li>`; return; }
+    ul.innerHTML = '';
+    d.forEach(p => {
+      const name = p.name || p.display_name.split(',')[0];
+      const ll = [+p.lat, +p.lon];
+      L.circleMarker(ll, { radius: 7, color: '#ff7aa2', fillColor: '#ff7aa2', fillOpacity: .35, weight: 2 }).addTo(searchLayer).bindTooltip(name);
+      const li = document.createElement('li');
+      li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b><small>${esc(p.display_name)}</small></span><button>${ti('plus', esc(targetLabel()))}</button>`;
+      li.querySelector('span').onclick = () => map.flyTo(ll, 15);
+      li.querySelector('button').onclick = () => {
+        addStop(name, ll[0], ll[1]);
+        ul.innerHTML = ''; searchLayer.clearLayers(); $('#q').value = '';
+      };
+      ul.appendChild(li);
+    });
+    map.fitBounds(L.featureGroup(searchLayer.getLayers()).getBounds().pad(0.3), fitOpts(14));
+  } catch { ul.innerHTML = '<li>Suche fehlgeschlagen – Internetverbindung?</li>'; }
+};
+
+// ---------- Stopps ----------
+function addStop(name, lat, lon){
+  const a = activeDay();
+  const s = { id: uid(), name, lat, lon, note: '', day: a === null ? '' : a, videos: [] };
+  if (pendingVideo) { s.videos.push(pendingVideo); pendingVideo = null; renderPending(); }
+  state.stops.push(s);
+  save(); render();
+}
+
+// Stecknadel mit Spitze unten links (wird um 45° gedreht, Spitze zeigt auf den Ort)
+const icon = (txt, color, dim) => L.divIcon({
+  className: '', iconSize: [32, 32], iconAnchor: [16, 38], tooltipAnchor: [0, -38],
+  html: `<div class="pin${dim ? ' dim' : ''}" style="--c:${color}"><div class="b"></div><div class="t">${txt}</div></div>`
+});
+
+function gmapsUrl(list){
+  if (list.length < 2) return null;
+  const f = s => `${s.lat.toFixed(6)},${s.lon.toFixed(6)}`;
+  const wp = list.slice(1, -1).slice(0, 9);
+  return `https://www.google.com/maps/dir/?api=1&origin=${f(list[0])}&destination=${f(list[list.length - 1])}`
+    + (wp.length ? `&waypoints=${encodeURIComponent(wp.map(f).join('|'))}` : '') + '&travelmode=driving';
+}
+
+let sortables = [];
+
+function render(){
+  const ds = days(), n = ds.length, act = activeDay();
+  const route = routed();
+  const numOf = Object.fromEntries(route.map((s, i) => [s.id, i + 1]));
+  const ideas = n ? state.stops.filter(s => effDay(s, n) === '') : [];
+
+  renderHero(n);
+  $('#summary').textContent = ideas.length ? `${ideas.length} gemerkt` : '';
+  const tc = act === null ? 'var(--gold)' : dayColor(act);
+  $('#target').innerHTML = `${ti('map-pin-plus')}<span>Neue Orte kommen in <b style="--tc:${tc}">${esc(targetLabel())}</b>${n ? ' · Tag antippen zum Wechseln' : ''}</span>`;
+
+  // Marker
+  markerLayer.clearLayers();
+  state.stops.forEach(s => {
+    const d = effDay(s, n);
+    const color = n ? dayColor(d) : COLORS[0];
+    const dim = n && act !== null && d !== act;
+    const m = L.marker([s.lat, s.lon], { draggable: true, icon: icon(numOf[s.id] ?? '☆', color, dim), zIndexOffset: dim ? 0 : 1000 })
+      .addTo(markerLayer).bindTooltip(esc(s.name) + (n ? ` · ${d ? 'Tag ' + d : 'Merkliste'}` : '') + (s.videos?.length ? ` · ${ti('brand-tiktok')} ${s.videos.length}` : ''), { direction: 'top' });
+    m.on('dragend', () => { const p = m.getLatLng(); s.lat = p.lat; s.lon = p.lng; save(); render(); });
+  });
+
+  // Gruppen
+  const groups = n
+    ? [...ds.map(d => ({ key: d.i, title: d.label, sub: d.date, color: dayColor(d.i), stops: state.stops.filter(s => effDay(s, n) === d.i) })),
+       { key: '', title: 'Merkliste', sub: 'noch nicht eingeplant', color: IDEA_COLOR, stops: ideas, ideas: true }]
+    : [{ key: 'all', title: null, color: COLORS[0], stops: state.stops }];
+
+  const plan = $('#plan');
+  plan.innerHTML = n ? '' : `<div class="hint">${ti('calendar')} Wähle oben einen Zeitraum – dann bekommt jeder Reisetag seine eigene Liste und Farbe.</div>`;
+
+  groups.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'day' + (g.ideas ? ' ideas' : '') + (n && g.key === act ? ' active' : '');
+    box.style.setProperty('--c', g.color);
+    if (g.title) {
+      // Tagesnavigation: ab dem letzten Stopp des Vortags
+      let navList = [];
+      if (!g.ideas) {
+        const first = route.indexOf(g.stops[0]);
+        navList = first > 0 ? [route[first - 1], ...g.stops] : g.stops;
+      }
+      const nav = gmapsUrl(navList);
+      box.innerHTML = `<div class="day-head">
+          <button class="day-title" title="Als Ziel für neue Orte wählen"><span class="dot"></span><span class="dn">${esc(g.title)}</span><span class="dd">${esc(g.sub)}</span></button>
+          <span class="daystats" data-day="${g.key}">${g.stops.length ? g.stops.length + (g.stops.length === 1 ? ' Stopp' : ' Stopps') : ''}</span>
+          ${nav ? `<a class="btn" target="_blank" rel="noopener" href="${nav}" title="Diesen Tag in Google Maps navigieren">${ti('navigation', 'Navi')}</a>` : ''}
+        </div>`;
+      box.querySelector('.day-title').onclick = () => {
+        state.activeDay = g.key; save(); render();
+        if (g.stops.length) map.fitBounds(L.latLngBounds(g.stops.map(s => [s.lat, s.lon])).pad(0.3), fitOpts(14));
+      };
+    }
+    const list = document.createElement('div');
+    list.className = 'day-list';
+    list.dataset.day = g.key;
+    g.stops.forEach(s => list.appendChild(stopCard(s, numOf[s.id], ds, n ? dayColor(effDay(s, n)) : COLORS[0])));
+    box.appendChild(list);
+    plan.appendChild(box);
+  });
+
+  if (!state.stops.length && !n)
+    plan.insertAdjacentHTML('beforeend', `<div class="hint">${ti('map-search')} Noch keine Stopps. Suche oben einen Ort oder tippe auf die Karte.</div>`);
+
+  // Drag & Drop zwischen allen Listen
+  sortables.forEach(s => s.destroy());
+  sortables = [...document.querySelectorAll('.day-list')].map(l => Sortable.create(l, {
+    group: 'stops', handle: '.handle', animation: 150, ghostClass: 'sortable-ghost', onEnd: onDrop
+  }));
+
+  scheduleRoute();
+}
+
+function stopCard(s, num, ds, color){
+  const n = ds.length;
+  const wrap = document.createElement('div');
+  wrap.dataset.id = s.id;
+  wrap.style.setProperty('--c', color);
+  wrap.innerHTML = `
+    <div class="stop">
+      <div class="stop-top">
+        <span class="handle" title="Ziehen zum Sortieren oder auf einen anderen Tag">${ti('grip-vertical')}</span>
+        <span class="num">${num ?? '☆'}</span>
+        <input class="name" value="${esc(s.name)}" aria-label="Name">
+        <button class="del" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>
+      </div>
+      <div class="row">
+        ${n ? `<select class="daysel" aria-label="Tag"><option value="">Merkliste</option>${ds.map(d => `<option value="${d.i}" ${effDay(s, n) === d.i ? 'selected' : ''}>${d.label} · ${d.date.replace(/\.$/, '')}</option>`).join('')}</select>` : ''}
+        <input class="note" placeholder="Notiz (Hotel, Uhrzeit …)" value="${esc(s.note)}">
+      </div>
+      <div class="actions">
+        <button class="show" title="Auf der Karte zeigen">${ti('focus-2', 'Zeigen')}</button>
+        <a class="btn" target="_blank" rel="noopener" title="In Google Maps öffnen" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}">${ti('brand-google-maps', 'Maps')}</a>
+        <a class="btn" target="_blank" rel="noopener" title="TikTok-Videos zu diesem Ort suchen" href="https://www.tiktok.com/search?q=${encodeURIComponent(s.name)}">${ti('brand-tiktok', 'Suchen')}</a>
+        <button class="tt-add tt" title="TikTok-Video an diesen Ort heften">${ti('video-plus', 'Video')}</button>
+      </div>
+      <div class="vids"></div>
+      <div class="addvid" hidden>
+        <input placeholder="TikTok-Link hier einfügen …" inputmode="url">
+        <button class="primary">Anheften</button>
+      </div>
+      <div class="vid-err"></div>
+    </div>
+    <div class="leg" data-leg="${s.id}"></div>`;
+  wrap.querySelector('.name').onchange = e => { s.name = e.target.value; save(); render(); };
+  wrap.querySelector('.note').oninput = e => { s.note = e.target.value; save(); };
+  const daySel = wrap.querySelector('.daysel');
+  if (daySel) daySel.onchange = e => {
+    s.day = e.target.value === '' ? '' : +e.target.value;
+    // ans Ende des neuen Tages setzen
+    state.stops = state.stops.filter(x => x !== s).concat(s);
+    save(); render();
+  };
+  wrap.querySelector('.del').onclick = () => { state.stops = state.stops.filter(x => x.id !== s.id); save(); render(); };
+  wrap.querySelector('.show').onclick = () => map.flyTo([s.lat, s.lon], 15);
+
+  // Angeheftete Videos
+  const vids = wrap.querySelector('.vids');
+  (s.videos || []).forEach((v, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'vid';
+    tile.title = [v.author && '@' + v.author, v.title].filter(Boolean).join(' · ') || v.url;
+    tile.innerHTML = `${v.thumb ? `<img alt="" loading="lazy" src="${esc(v.thumb)}">` : ''}<span class="play">${ti('player-play')}</span>
+      <span class="cap">${esc(v.author ? '@' + v.author : (v.title || 'TikTok'))}</span><button class="x" title="Video entfernen" aria-label="Video entfernen">${ti('x')}</button>`;
+    const img = tile.querySelector('img');
+    if (img) img.onerror = () => { img.remove(); refreshThumb(v); };
+    tile.onclick = e => {
+      if (e.target.closest('.x')) { s.videos.splice(i, 1); save(); render(); return; }
+      openVideo(v);
+    };
+    vids.appendChild(tile);
+  });
+
+  // Video anheften
+  const box = wrap.querySelector('.addvid'), inp = box.querySelector('input'), ok = box.querySelector('button'), err = wrap.querySelector('.vid-err');
+  wrap.querySelector('.tt-add').onclick = () => {
+    if (pendingVideo) {                       // wartendes Video aus der Suche direkt hier anheften
+      const v = pendingVideo; pendingVideo = null; renderPending();
+      if (!attachVideo(s, v)) err.textContent = 'Dieses Video hängt hier schon.';
+      render(); return;
+    }
+    box.hidden = !box.hidden; err.textContent = '';
+    if (!box.hidden) inp.focus();
+  };
+  const submit = async () => {
+    const u = inp.value.trim();
+    if (!isTikTok(u)) { err.textContent = 'Das ist kein TikTok-Link (er muss mit https://…tiktok.com/ beginnen).'; return; }
+    ok.disabled = true; ok.textContent = 'Lade …';
+    const v = await tiktokMeta(u);
+    if (!attachVideo(s, v)) { ok.disabled = false; ok.textContent = 'Anheften'; err.textContent = 'Dieses Video hängt hier schon.'; return; }
+    render();
+  };
+  ok.onclick = submit;
+  inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
+  inp.onpaste = () => setTimeout(() => { if (isTikTok(inp.value)) submit(); }, 0);
+  return wrap;
+}
+
+function onDrop(){
+  const byId = Object.fromEntries(state.stops.map(s => [s.id, s]));
+  const order = [];
+  document.querySelectorAll('.day-list').forEach(l => {
+    [...l.children].forEach(el => {
+      const s = byId[el.dataset.id]; if (!s) return;
+      if (l.dataset.day !== 'all') s.day = l.dataset.day === '' ? '' : +l.dataset.day;
+      order.push(s);
+    });
+  });
+  state.stops = order;
+  save();
+  setTimeout(render, 0); // Sortable erst fertig werden lassen
+}
+
+// ---------- Route ----------
+const km = m => `${(m / 1000).toLocaleString('de-DE', { maximumFractionDigits: m < 10000 ? 1 : 0 })} km`;
+const dur = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h} Std ${m} Min` : `${m} Min`; };
+
+const durShort = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}:${String(m).padStart(2, '0')} h` : `${m} min`; };
+
+function scheduleRoute(){ clearTimeout(routeTimer); routeTimer = setTimeout(drawRoute, 400); }
+
+async function drawRoute(){
+  const token = ++routeToken;
+  const n = days().length;
+  const pts = routed();
+  const colorOf = s => n ? dayColor(effDay(s, n)) : COLORS[0];
+  $('#total').textContent = '';
+  setTravelStats(null);
+  const straight = () => {
+    routeLayer.clearLayers();
+    for (let i = 1; i < pts.length; i++)
+      L.polyline([[pts[i - 1].lat, pts[i - 1].lon], [pts[i].lat, pts[i].lon]], { color: colorOf(pts[i]), weight: 4, dashArray: '6 8' }).addTo(routeLayer);
+  };
+  if (pts.length < 2) { routeLayer.clearLayers(); return; }
+  if (!state.roads) { straight(); return; }
+  try {
+    const coords = pts.map(s => `${s.lon.toFixed(6)},${s.lat.toFixed(6)}`).join(';');
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=false&steps=true&geometries=geojson`);
+    const d = await r.json();
+    if (token !== routeToken) return;           // neuere Berechnung läuft schon
+    if (d.code !== 'Ok') throw new Error(d.code);
+    const route = d.routes[0];
+    routeLayer.clearLayers();
+    const perDay = {};
+    route.legs.forEach((lg, i) => {
+      const dest = pts[i + 1];
+      const line = lg.steps.flatMap(st => st.geometry.coordinates).map(([x, y]) => [y, x]);
+      L.polyline(line, { color: colorOf(dest), weight: 5, opacity: .85 }).addTo(routeLayer);
+      const el = document.querySelector(`[data-leg="${pts[i].id}"]`);
+      if (el) el.innerHTML = `${ti('car')} ${km(lg.distance)} · ${dur(lg.duration)}`;
+      const key = n ? effDay(dest, n) : 'all';
+      (perDay[key] ||= { m: 0, s: 0 }); perDay[key].m += lg.distance; perDay[key].s += lg.duration;
+    });
+    // Fahrstrecke pro Tag (inkl. Anfahrt vom Vortag)
+    document.querySelectorAll('.daystats').forEach(el => {
+      const p = perDay[el.dataset.day === '' ? '' : +el.dataset.day];
+      if (p) el.textContent += ` · ${km(p.m)} · ${durShort(p.s)}`;
+    });
+    setTravelStats(route.distance, route.duration);
+  } catch {
+    if (token !== routeToken) return;
+    straight();
+    $('#total').textContent = 'Straßenroute nicht verfügbar – Luftlinie angezeigt.';
+  }
+}
+
+$('#roads').onchange = e => { state.roads = e.target.checked; save(); render(); };
+
+// ---------- Werkzeuge ----------
+function fitAll(){
+  if (!state.stops.length) return focusCountry();
+  map.fitBounds(L.latLngBounds(state.stops.map(s => [s.lat, s.lon])).pad(0.2), fitOpts(14));
+}
+$('#fit').onclick = fitAll;
+
+$('#gmaps').onclick = () => {
+  const p = routed();
+  if (p.length < 2) { alert('Bitte mindestens 2 eingeplante Stopps anlegen.'); return; }
+  if (p.length > 11) alert('Google Maps übernimmt per Link maximal 9 Zwischenstopps – es werden die ersten 9 verwendet. Tipp: Nutze den „Navi“-Knopf pro Tag.');
+  window.open(gmapsUrl(p), '_blank', 'noopener');
+};
+
+// ---------- Kopfbereich ----------
+const tripTitle = t => t.title?.trim() || `${dn.of(t.country)}reise`;
+// "20.07. – 08.08.2027" (Jahr vorne nur, wenn die Reise über Silvester geht)
+function rangeShort(t){
+  if (!t.start && !t.end) return 'Zeitraum noch offen';
+  const d = s => new Date(s + 'T12:00');
+  const f = (s, y) => d(s).toLocaleDateString('de-DE', y ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { day: '2-digit', month: '2-digit' });
+  if (!t.end) return 'ab ' + f(t.start, true);
+  if (!t.start) return 'bis ' + f(t.end, true);
+  return `${f(t.start, d(t.start).getFullYear() !== d(t.end).getFullYear())} – ${f(t.end, true)}`;
+}
+function renderHero(n){
+  $('#hCountry').textContent = tripTitle(state);
+  $('#hDates').textContent = `${dn.of(state.country)} · ${rangeShort(state)}`;
+  tripImage(state.id).then(url => {
+    const h = $('.hero');
+    h.classList.toggle('has-img', !!url);
+    h.style.setProperty('--img', url ? `url("${url}")` : 'none');
+  });
+  $('#stDays').textContent = n || '–';
+  $('#stStops').textContent = routed().length;
+}
+function setTravelStats(m, s){
+  if (m == null) { $('#stKm').textContent = '–'; $('#stTime').textContent = '–'; return; }
+  $('#stKm').textContent = Math.round(m / 1000).toLocaleString('de-DE');
+  const h = Math.floor(s / 3600), min = Math.round((s % 3600) / 60);
+  $('#stTime').textContent = h ? `${h}:${String(min).padStart(2, '0')} h` : `${min} min`;
+}
+sel.addEventListener('change', () => renderHero(days().length));
+
+// ---------- Handy: Panel hochziehen ----------
+(() => {
+  const sheet = $('#sheet'), grab = $('#grab');
+  const stops = [0.18, 0.5, 0.88];               // Anteil der Bildschirmhöhe
+  let cur = 1, startY = 0, startH = 0, moved = false;
+  const setH = px => sheet.style.setProperty('--sheet', px + 'px');
+  const snap = i => { cur = i; sheet.style.setProperty('--sheet', (stops[i] * 100) + 'vh'); };
+  grab.addEventListener('pointerdown', e => {
+    startY = e.clientY; startH = sheet.getBoundingClientRect().height; moved = false;
+    sheet.classList.add('dragging'); grab.setPointerCapture(e.pointerId);
+  });
+  grab.addEventListener('pointermove', e => {
+    if (!sheet.classList.contains('dragging')) return;
+    const dy = startY - e.clientY;
+    if (Math.abs(dy) > 4) moved = true;
+    setH(Math.min(innerHeight * 0.94, Math.max(innerHeight * 0.12, startH + dy)));
+  });
+  grab.addEventListener('pointerup', () => {
+    sheet.classList.remove('dragging');
+    if (!moved) { snap((cur + 1) % stops.length); return; }   // Tippen: nächste Höhe
+    const frac = sheet.getBoundingClientRect().height / innerHeight;
+    snap(stops.reduce((best, v, i) => Math.abs(v - frac) < Math.abs(stops[best] - frac) ? i : best, 0));
+  });
+})();
+
+// ---------- Reise öffnen / Startbildschirm ----------
+function openTrip(id, push = true){
+  state = trips.find(t => t.id === id);
+  if (!state) return showHome(false);
+  state.stops ||= []; state.roads ??= true;
+  upgradeTrip();
+  applyTripToUi();
+  renderPending();                       // ein geteiltes Video wartet ggf. weiter auf seinen Ort
+  $('#results').innerHTML = ''; searchLayer.clearLayers(); $('#q').value = '';
+  $('#home').hidden = true;
+  if (push) history.pushState({ trip: id }, '');
+  map.invalidateSize();
+  render();
+  fitAll();
+}
+
+// Eingabefelder der geöffneten Reise mit ihren Daten füllen
+function applyTripToUi(){
+  sel.value = state.country;
+  $('#start').value = state.start || ''; $('#end').value = state.end || '';
+  $('#roads').checked = state.roads;
+  document.title = tripTitle(state) + ' – Reiseplaner';
+}
+
+function showHome(push = true){
+  closeVideo();
+  $('#home').hidden = false;
+  document.title = 'Meine Reisen – Reiseplaner';
+  if (push) history.pushState({}, '');
+  renderHome();
+}
+// Zurück-Taste des Handys/Browsers: von der Reise zur Übersicht
+addEventListener('popstate', e => { if (e.state?.trip) openTrip(e.state.trip, false); else showHome(false); });
+$('#back').onclick = () => history.state?.trip ? history.back() : showHome();
+$('#editTrip').onclick = () => openDialog(state);
+
+function countdown(t){
+  if (!t.start) return '';
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const s = new Date(t.start + 'T12:00'), e = new Date((t.end || t.start) + 'T12:00');
+  const diff = Math.round((s - today) / 864e5);
+  if (diff > 1) return `in ${diff} Tagen`;
+  if (diff === 1) return 'morgen';
+  if (today <= e) return 'unterwegs';
+  return 'vorbei';
+}
+
+async function renderHome(){
+  const list = trips.slice().sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+  $('#homeCount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'Reise' : 'Reisen'}` : 'Noch keine Reise geplant';
+  renderBackupNote();
+  const box = $('#tiles');
+  box.innerHTML = '';
+  for (const t of list) {
+    const n = (t.start && t.end) ? Math.round((new Date(t.end) - new Date(t.start)) / 864e5) + 1 : 0;
+    const cd = countdown(t);
+    const el = document.createElement('article');
+    el.className = 'tile';
+    el.tabIndex = 0;
+    el.innerHTML = `
+      <div class="cover">
+        <div class="ph">${ti('compass')}<span>${esc(dn.of(t.country))}</span></div>
+        <span class="badge">${esc(dn.of(t.country))}</span>
+        ${cd ? `<span class="cd${cd === 'vorbei' ? ' past' : ''}">${cd}</span>` : ''}
+        <button class="edit" title="Reise bearbeiten" aria-label="Reise bearbeiten">${ti('pencil')}</button>
+      </div>
+      <div class="tmeta">
+        <h3>${esc(tripTitle(t))}</h3>
+        <div class="tdates">${ti('calendar')} ${esc(rangeShort(t))}</div>
+        <div class="tsub">${n ? `${n} Tage · ` : ''}${(t.stops || []).length} Stopps</div>
+      </div>`;
+    el.onclick = e => { if (e.target.closest('.edit')) { openDialog(t); return; } openTrip(t.id); };
+    el.onkeydown = e => { if (e.key === 'Enter') openTrip(t.id); };
+    box.appendChild(el);
+    tripImage(t.id).then(url => {
+      if (!url) return;
+      const img = new Image(); img.alt = ''; img.src = url;
+      el.querySelector('.cover').prepend(img);
+    });
+  }
+  const add = document.createElement('button');
+  add.className = 'tile add';
+  add.innerHTML = `<span class="plus">${ti('plus')}</span><b>Neue Reise</b><small>Land, Zeitraum und Titelbild festlegen</small>`;
+  add.onclick = () => openDialog(null);
+  box.appendChild(add);
+}
+
+// ---------- Dialog: Reise anlegen / bearbeiten ----------
+let dlgTrip = null, dlgBlob = undefined;   // undefined = Bild unverändert, null = Bild entfernen
+async function openDialog(t){
+  dlgTrip = t; dlgBlob = undefined;
+  $('#dlgHead').textContent = t ? 'Reise bearbeiten' : 'Neue Reise';
+  $('#fTitle').value = t?.title || '';
+  $('#fCountry').value = t?.country || 'IT';
+  $('#fStart').value = t?.start || ''; $('#fEnd').value = t?.end || '';
+  $('#fTitle').placeholder = `z. B. ${dn.of($('#fCountry').value)}reise`;
+  $('#dlgDelete').hidden = !t;
+  $('#dlgExport').hidden = !t;
+  $('#dlgErr').textContent = '';
+  showDlgImage(t ? await tripImage(t.id) : null);
+  $('#tripDlg').hidden = false;
+  setTimeout(() => $('#fTitle').focus(), 50);
+}
+function showDlgImage(url){
+  const c = $('#dlgCover');
+  c.classList.toggle('has-img', !!url);
+  c.style.setProperty('--img', url ? `url("${url}")` : 'none');
+  $('#dlgRemoveImg').hidden = !url;
+}
+const closeDialog = () => { $('#tripDlg').hidden = true; };
+$('#fCountry').onchange = () => { $('#fTitle').placeholder = `z. B. ${dn.of($('#fCountry').value)}reise`; };
+$('#fImage').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { $('#dlgErr').textContent = 'Bitte eine Bilddatei wählen (JPG, PNG, WebP …).'; return; }
+  try {
+    dlgBlob = await shrinkImage(file);
+    if (showDlgImage._url) URL.revokeObjectURL(showDlgImage._url);
+    showDlgImage(showDlgImage._url = URL.createObjectURL(dlgBlob));
+    $('#dlgErr').textContent = '';
+  } catch { $('#dlgErr').textContent = 'Dieses Bild lässt sich nicht öffnen. Versuche ein anderes.'; }
+};
+$('#dlgRemoveImg').onclick = () => { dlgBlob = null; showDlgImage(null); };
+$('#dlgCancel').onclick = closeDialog;
+$('#tripDlg').onclick = e => { if (e.target.id === 'tripDlg') closeDialog(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tripDlg').hidden) closeDialog(); });
+
+$('#tripForm').onsubmit = async e => {
+  e.preventDefault();
+  const start = $('#fStart').value, end = $('#fEnd').value;
+  if (start && end && end < start) { $('#dlgErr').textContent = 'Das Enddatum liegt vor dem Startdatum.'; return; }
+  const isNew = !dlgTrip;
+  const t = dlgTrip || { id: uid(), v: 2, roads: true, stops: [], activeDay: 1 };
+  const countryChanged = !isNew && t.country !== $('#fCountry').value;
+  t.title = $('#fTitle').value.trim();
+  t.country = $('#fCountry').value;
+  t.start = start; t.end = end;
+  if (dlgBlob !== undefined) {
+    try { await setTripImage(t.id, dlgBlob); }
+    catch { $('#dlgErr').textContent = 'Das Bild konnte nicht gespeichert werden (Speicher voll?).'; return; }
+    t.img = dlgBlob ? Date.now() : 0;          // Bild-Version für den Abgleich
+    setImgHave(t.id, t.img);
+  }
+  if (isNew) trips.push(t);
+  save(t);
+  closeDialog();
+  if (isNew) { openTrip(t.id); return; }
+  if (state === t && $('#home').hidden) {        // aus der geöffneten Reise heraus bearbeitet
+    sel.value = t.country; $('#start').value = t.start || ''; $('#end').value = t.end || '';
+    render();
+    if (countryChanged) focusCountry();
+  } else renderHome();
+};
+
+$('#dlgDelete').onclick = async () => {
+  const t = dlgTrip;
+  if (!t || !confirm(`„${tripTitle(t)}“ mit allen Stopps endgültig löschen?`)) return;
+  trips = trips.filter(x => x !== t);
+  tomb[t.id] = Date.now();                      // Löschvermerk, damit die Reise auch auf anderen Geräten verschwindet
+  localStorage.setItem(TOMB, JSON.stringify(tomb));
+  save(null);
+  try { await setTripImage(t.id, null); } catch {}
+  setImgHave(t.id, 0);
+  closeDialog();
+  if (state === t) { state = null; showHome(); } else renderHome();
+};
+
+// ---------- Sicherung: Export / Import ----------
+// Eine Datei enthält die Reisen und ihre Titelbilder (als Text eingebettet).
+const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+const fileName = s => s.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '-').slice(0, 60) || 'Reise';
+const today = () => new Date().toISOString().slice(0, 10);
+
+async function exportTrips(list, name){
+  const images = {};
+  for (const t of list) {
+    try { const b = await idb.get(t.id); if (b) images[t.id] = await blobToDataUrl(b); } catch {}
+  }
+  const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+$('#btnExport').onclick = async () => {
+  if (!trips.length) { toast('Es gibt noch keine Reise zum Sichern.'); return; }
+  await exportTrips(trips, `Reiseplaner-Sicherung-${today()}.json`);
+  localStorage.setItem('reiseplaner.lastBackup', Date.now());
+  renderBackupNote();
+  toast(`${trips.length} ${trips.length === 1 ? 'Reise' : 'Reisen'} gesichert – die Datei liegt in deinen Downloads.`);
+};
+$('#dlgExport').onclick = async () => {
+  if (dlgTrip) await exportTrips([dlgTrip], `${fileName(tripTitle(dlgTrip))}.json`);
+};
+
+// Eingelesene Daten streng prüfen – die Datei kann auch von jemand anderem stammen
+const str = (v, max = 500) => typeof v === 'string' ? v.slice(0, max) : '';
+const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+function cleanTrip(t){
+  if (!t || typeof t !== 'object' || !str(t.id, 40)) return null;
+  const stops = (Array.isArray(t.stops) ? t.stops : []).map(s => {
+    const lat = Number(s?.lat), lon = Number(s?.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    return {
+      id: str(s.id, 40) || uid(), name: str(s.name, 200) || 'Ort', lat, lon, note: str(s.note, 1000),
+      day: Number.isInteger(s.day) && s.day > 0 ? s.day : '',
+      videos: (Array.isArray(s.videos) ? s.videos : []).filter(v => isTikTok(str(v?.url))).map(v => ({
+        url: str(v.url), id: /^\d+$/.test(v.id) ? v.id : null, title: str(v.title), author: str(v.author, 100),
+        thumb: /^https:\/\//.test(v.thumb) ? str(v.thumb, 2000) : ''
+      }))
+    };
+  }).filter(Boolean);
+  return {
+    id: str(t.id, 40), v: 2, title: str(t.title, 60), country: CODES.includes(t.country) ? t.country : 'IT',
+    start: isDate(t.start), end: isDate(t.end), roads: t.roads !== false, stops,
+    activeDay: Number.isInteger(t.activeDay) || t.activeDay === '' ? t.activeDay : 1,
+    updated: Number.isFinite(t.updated) ? t.updated : 0,
+    img: Number.isFinite(t.img) ? t.img : 0
+  };
+}
+
+$('#fImport').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { toast('Diese Datei ist keine Reiseplaner-Sicherung.', true); return; }
+  if (data?.app !== 'reiseplaner' || !Array.isArray(data.trips)) { toast('Diese Datei ist keine Reiseplaner-Sicherung.', true); return; }
+  const incoming = data.trips.map(cleanTrip).filter(Boolean);
+  if (!incoming.length) { toast('In der Datei ist keine Reise enthalten.', true); return; }
+  const existing = incoming.filter(t => trips.some(x => x.id === t.id));
+  const names = incoming.map(t => '• ' + tripTitle(t)).join('\n');
+  const msg = `${incoming.length} ${incoming.length === 1 ? 'Reise' : 'Reisen'} in der Datei:\n${names}\n\n`
+    + (existing.length ? `${existing.length} davon gibt es hier schon – sie werden mit dem Stand aus der Datei ersetzt.\n\n` : '')
+    + 'Jetzt einlesen?';
+  if (!confirm(msg)) return;
+  const now = Date.now();
+  for (const t of incoming) {
+    const i = trips.findIndex(x => x.id === t.id);
+    if (i >= 0) trips[i] = t; else trips.push(t);
+    t.updated = now;                       // eingelesener Stand gilt beim Abgleich als neueste Änderung
+    delete tomb[t.id];
+    const img = data.images?.[t.id];
+    t.img = 0;
+    try {
+      if (typeof img === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/.test(img)) {
+        await setTripImage(t.id, await (await fetch(img)).blob());
+        t.img = now;
+      } else if (i >= 0) await setTripImage(t.id, null);
+    } catch {}
+    setImgHave(t.id, t.img);
+  }
+  localStorage.setItem(TOMB, JSON.stringify(tomb));
+  save(null);
+  localStorage.setItem('reiseplaner.lastBackup', Date.now());   // Stand entspricht jetzt einer Sicherung
+  renderHome();
+  toast(`${incoming.length} ${incoming.length === 1 ? 'Reise' : 'Reisen'} eingelesen.`);
+};
+
+function renderBackupNote(){
+  const el = $('#backupNote');
+  const last = +localStorage.getItem('reiseplaner.lastBackup') || 0;
+  const changed = +localStorage.getItem('reiseplaner.lastChange') || 0;
+  el.className = 'backup-note';
+  if (!trips.length) { el.textContent = ''; return; }
+  if (sync.url && sync.last && !sync.err) {
+    el.innerHTML = `${ti('cloud-check')} Automatisch in Google Drive gesichert.`;
+    return;
+  }
+  const when = last ? new Date(last).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+  if (!last) { el.innerHTML = `${ti('alert-triangle')} Noch nie gesichert – Reisen liegen nur in diesem Browser.`; el.classList.add('warn'); }
+  else if (changed > last) { el.innerHTML = `${ti('alert-triangle')} Änderungen seit der letzten Sicherung (${when}).`; el.classList.add('warn'); }
+  else el.innerHTML = `${ti('circle-check')} Gesichert am ${when}.`;
+}
+
+let toastTimer;
+function toast(text, bad = false){
+  const t = $('#toast');
+  t.textContent = text; t.classList.toggle('bad', bad); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+}
+
+// ---------- Google-Drive-Abgleich ----------
+// Die App spricht mit deinem eigenen Google-Skript (Code.gs). Pro Reise gewinnt der neuere Stand,
+// Löschvermerke entfernen Reisen auf allen Geräten, Titelbilder werden nur bei Änderung übertragen.
+let syncTimer = null, syncing = false, syncAgain = false;
+const saveSync = () => localStorage.setItem(SYNC, JSON.stringify(sync));
+const isScriptUrl = u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
+
+function scheduleSync(delay = 2500){
+  if (!sync.url) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(runSync, delay);
+}
+
+async function callScript(body, conn = sync){
+  const r = await fetch(conn.url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // „einfache“ Anfrage, klappt mit Google-Skripten
+    body: JSON.stringify({ ...body, key: conn.key }),
+    redirect: 'follow'
+  });
+  if (!r.ok) throw new Error('Google antwortet nicht (' + r.status + ')');
+  let d;
+  try { d = await r.json(); } catch { throw new Error('Unerwartete Antwort – ist die Web-App auf „Zugriff: Jeder“ gestellt?'); }
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+
+// Tippt gerade jemand in der geöffneten Reise? Dann die Reise nicht unter den Fingern austauschen.
+const editingTrip = () => $('#home').hidden && document.activeElement?.closest?.('#sheet') && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+
+async function runSync(){
+  if (!sync.url) return;
+  if (syncing) { syncAgain = true; return; }
+  if (!navigator.onLine) { renderSyncState('offline'); return; }
+  syncing = true; renderSyncState('running');
+  const started = Date.now();
+  try {
+    const sentTomb = { ...tomb };
+    const d = await callScript({ action: 'sync', trips, deleted: sentTomb });
+
+    // 1. Reisen zusammenführen
+    const local = Object.fromEntries(trips.map(t => [t.id, t]));
+    const merged = [];
+    let openChanged = false;
+    for (const raw of d.trips || []) {
+      const t = cleanTrip(raw); if (!t) continue;
+      const l = local[t.id]; delete local[t.id];
+      const keepLocal = l && ((l.updated || 0) >= (t.updated || 0) || (l === state && editingTrip()));
+      if (keepLocal) { merged.push(l); if ((l.updated || 0) > (t.updated || 0)) syncAgain = true; }
+      else { merged.push(t); if (l && l === state) openChanged = true; }
+    }
+    // Lokale Reisen, die drüben fehlen: behalten, außer sie wurden anderswo gelöscht
+    for (const l of Object.values(local)) {
+      const del = d.deleted?.[l.id];
+      if (del && (l.updated || 0) <= del) { if (l === state) openChanged = true; continue; }
+      merged.push(l);
+      syncAgain = true;                                     // während des Abgleichs angelegt – gleich nachschicken
+    }
+    trips = merged;
+    persist();
+    for (const id in sentTomb) if (tomb[id] === sentTomb[id]) delete tomb[id];   // drüben angekommen
+    localStorage.setItem(TOMB, JSON.stringify(tomb));
+
+    // 2. Titelbilder: hochladen, was nur hier liegt – herunterladen, was nur drüben liegt
+    const srv = d.images || {};
+    for (const t of trips) {
+      const want = t.img || 0, have = imgHave[t.id] || 0, there = srv[t.id] || 0;
+      if (want && have === want && there !== want) {
+        const b = await idb.get(t.id);
+        if (b) await callScript({ action: 'putImage', id: t.id, ver: want, data: await blobToDataUrl(b) });
+      } else if (want && have !== want && there === want) {
+        const r = await callScript({ action: 'getImage', id: t.id });
+        if (typeof r.data === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/.test(r.data)) {
+          await setTripImage(t.id, await (await fetch(r.data)).blob());
+          setImgHave(t.id, want);
+          if (t === state) openChanged = true;
+        }
+      } else if (!want && have) {
+        await setTripImage(t.id, null); setImgHave(t.id, 0);
+      }
+    }
+    for (const id in imgHave) if (!trips.some(t => t.id === id)) { await setTripImage(id, null); setImgHave(id, 0); }
+
+    // 3. Ansicht auffrischen
+    if (state) {
+      const now = trips.find(t => t.id === state.id);
+      if (!now) { state = null; if ($('#home').hidden) { showHome(); toast('Diese Reise wurde auf einem anderen Gerät gelöscht.'); } }
+      else if (now !== state || openChanged) {
+        state = now;
+        if ($('#home').hidden) { applyTripToUi(); render(); }
+      }
+    }
+    if (!$('#home').hidden) renderHome();
+    sync.last = Date.now(); sync.err = '';
+  } catch (e) {
+    sync.err = String(e.message || e);
+  } finally {
+    saveSync();
+    syncing = false;
+    renderSyncState();
+    if (syncAgain) { syncAgain = false; scheduleSync(1500); }
+  }
+}
+
+function renderSyncState(mode){
+  const b = $('#btnSync');
+  const time = sync.last ? new Date(sync.last).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  b.className = 'sync-chip';
+  if (!sync.url) b.innerHTML = ti('brand-google-drive', 'Google Drive verbinden');
+  else if (mode === 'running') { b.innerHTML = ti('refresh', 'Abgleich …'); b.classList.add('run'); }
+  else if (mode === 'offline') { b.innerHTML = ti('cloud-off', 'Offline'); b.classList.add('warn'); }
+  else if (sync.err) { b.innerHTML = ti('cloud-x', 'Abgleich fehlgeschlagen'); b.classList.add('bad'); }
+  else b.innerHTML = ti('cloud-check', time ? `Abgeglichen ${time}` : 'Verbunden');
+  renderBackupNote();
+}
+
+// Dialog: verbinden / Status
+function openSyncDlg(){
+  const on = !!sync.url;
+  $('#syncConnect').hidden = on;
+  $('#syncDisconnect').hidden = !on;
+  $('#syncGo').innerHTML = on ? ti('refresh', 'Jetzt abgleichen') : 'Verbinden';
+  $('#syncErr').textContent = on && sync.err ? 'Letzter Fehler: ' + sync.err : '';
+  $('#syncInfo').innerHTML = on
+    ? `Verbunden mit deinem Google Drive (Ordner „Reiseplaner Sync“).<br>Letzter Abgleich: <b>${sync.last ? new Date(sync.last).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'noch keiner'}</b>.<br>Änderungen werden nach wenigen Sekunden automatisch übertragen.`
+    : 'Gleicht deine Reisen samt Titelbildern zwischen PC und Handy ab und sichert sie in deinem Google Drive. Einmalig brauchst du dafür ein eigenes Google-Skript – die Schritte stehen in <b>ANLEITUNG-Google-Drive.md</b> im Ordner Reiseplaner.';
+  if (!on) { $('#sUrl').value = ''; $('#sKey').value = ''; }
+  $('#syncDlg').hidden = false;
+}
+$('#btnSync').onclick = openSyncDlg;
+$('#syncClose').onclick = () => { $('#syncDlg').hidden = true; };
+$('#syncDlg').onclick = e => { if (e.target.id === 'syncDlg') $('#syncDlg').hidden = true; };
+$('#syncDisconnect').onclick = () => {
+  if (!confirm('Abgleich mit Google Drive trennen? Deine Reisen bleiben hier und im Drive erhalten.')) return;
+  sync = {}; saveSync(); renderSyncState(); $('#syncDlg').hidden = true;
+};
+$('#syncForm').onsubmit = async e => {
+  e.preventDefault();
+  if (sync.url) { $('#syncDlg').hidden = true; await runSync(); toast(sync.err ? 'Abgleich fehlgeschlagen: ' + sync.err : 'Abgeglichen.', !!sync.err); return; }
+  const url = $('#sUrl').value.trim(), key = $('#sKey').value.trim();
+  if (!isScriptUrl(url)) { $('#syncErr').textContent = 'Die Adresse muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden.'; return; }
+  if (key.length < 20) { $('#syncErr').textContent = 'Der Schlüssel ist zu kurz – bitte komplett aus dem Protokoll kopieren.'; return; }
+  $('#syncGo').disabled = true; $('#syncGo').textContent = 'Prüfe …';
+  try {
+    await callScript({ action: 'ping' }, { url, key });
+    sync = { url, key }; saveSync();
+    $('#syncDlg').hidden = true;
+    await runSync();
+    toast(sync.err ? 'Verbunden, aber der Abgleich ist fehlgeschlagen: ' + sync.err : 'Mit Google Drive verbunden und abgeglichen.', !!sync.err);
+  } catch (err) {
+    $('#syncErr').textContent = 'Verbindung fehlgeschlagen: ' + (err.message || err);
+  } finally { $('#syncGo').disabled = false; if (!sync.url) $('#syncGo').textContent = 'Verbinden'; }
+};
+
+// Wann abgeglichen wird: beim Start, beim Zurückkehren in die App, alle 5 Minuten, wenn wieder online
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(300); });
+addEventListener('online', () => scheduleSync(300));
+setInterval(() => { if (document.visibilityState === 'visible') scheduleSync(0); }, 5 * 60 * 1000);
+
+// Ältere Reisen kennen noch keine Bild-Version: einmalig nachtragen
+async function initImageVersions(){
+  let changed = false;
+  for (const t of trips) {
+    if (t.img !== undefined) continue;
+    let b = null; try { b = await idb.get(t.id); } catch {}
+    t.img = b ? 1 : 0; setImgHave(t.id, t.img); changed = true;
+  }
+  if (changed) persist();
+}
+
+// ---------- Von TikTok geteilt ----------
+// Auf dem Handy erscheint der installierte Reiseplaner im „Teilen“-Menü von TikTok.
+// Android übergibt dann Titel/Text/Link in der Adresse (siehe share_target im Manifest).
+async function handleShare(p){
+  const raw = ['url', 'text', 'title'].map(k => p.get(k)).filter(Boolean).join(' ');
+  if (!raw) return;
+  const link = (raw.match(/https?:\/\/[^\s]*tiktok\.com\/[^\s]*/i) || [])[0]?.replace(/[)\]}>.,!?]+$/, '');
+  if (!link) { toast('Im geteilten Inhalt ist kein TikTok-Link.', true); return; }
+  pendingVideo = await tiktokMeta(link);
+  renderPending();
+  if (trips.length === 1) openTrip(trips[0].id);         // nur eine Reise: gleich dorthin
+}
+
+// ---------- Start ----------
+const sharedParams = new URLSearchParams(location.search);
+history.replaceState({}, '', location.pathname);         // geteilte Parameter aus der Adresse nehmen
+renderHome();
+renderSyncState();
+initImageVersions().then(() => scheduleSync(500));
+handleShare(sharedParams);
+
+// Offline-Fähigkeit und Installation
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
