@@ -276,6 +276,38 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Verkehrsmittel */
+.leg{flex-wrap:wrap;row-gap:4px}
+.leg-mode{padding:3px 8px 3px 7px!important;border-radius:999px!important;font-size:11.5px!important;gap:5px!important;color:var(--gold2)!important;border-color:var(--line2)!important}
+.leg-mode .ti{font-size:14px}
+.leg-mode .ti-chevron-down{font-size:12px;opacity:.7}
+.leg-info{color:var(--muted)}
+.leg-link{display:inline-flex;align-items:center;gap:4px;color:var(--gold2);text-decoration:none;font-size:11.5px}
+.leg-link:hover{text-decoration:underline}
+.leg-link .ti{font-size:13px}
+.mode-pick{position:fixed;z-index:3200;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:6px;display:flex;gap:4px;box-shadow:0 14px 36px rgba(0,0,0,.55)}
+.mode-pick button{flex-direction:column;gap:3px;padding:8px 10px;border:1px solid transparent;font-size:11px;min-width:58px;justify-content:center}
+.mode-pick button .ti{font-size:20px}
+.mode-pick button.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold2)}
+.mode-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.mode-row label{margin:0;flex:none}
+.mode-row select{flex:1;padding:7px 10px}
+.hint-small{font-size:12px;color:var(--faint);margin-top:8px;line-height:1.5}
+
+/* Tage tauschen */
+.swap-btn{padding:4px 7px!important;border-radius:999px!important;color:var(--muted)}
+.swap-btn .ti{font-size:15px}
+.swap-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto}
+.swap-opt{display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;padding:10px 12px;border-color:var(--line);background:var(--card)}
+.swap-opt .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.swap-opt .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.swap-opt b{font-weight:500}
+.swap-opt em{font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.swap-opt small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swap-opt>.ti{color:var(--gold);font-size:18px}
+.toast{display:flex;align-items:center;gap:14px}
+.toast-act{padding:4px 12px;border-radius:999px;border-color:var(--gold);color:var(--gold2);font-size:13px}
+
 /* Sicherung */
 .hh-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .backup{display:flex;gap:8px;margin-bottom:4px}
@@ -339,7 +371,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
       <div class="stat"><b id="stDays">–</b><span>Tage</span></div>
       <div class="stat"><b id="stStops">0</b><span>Stopps</span></div>
       <div class="stat"><b id="stKm">–</b><span>km</span></div>
-      <div class="stat"><b id="stTime">–</b><span>Fahrzeit</span></div>
+      <div class="stat"><b id="stTime">–</b><span>Unterwegs</span></div>
     </div>
   </div>
 
@@ -383,7 +415,12 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
       <button class="primary" id="gmaps"><i class="ti ti-navigation" aria-hidden="true"></i>Ganze Route in Google Maps</button>
       <button id="fit" title="Alle Stopps zeigen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
     </div>
-    <label class="check"><input type="checkbox" id="roads"> Straßenroute berechnen (Auto)</label>
+    <div class="mode-row">
+      <label for="defMode">Standard-Verkehrsmittel</label>
+      <select id="defMode"></select>
+    </div>
+    <label class="check"><input type="checkbox" id="roads"> Echte Routen berechnen (Straße und Fußweg)</label>
+    <div class="hint-small">Pro Wegstück unter jedem Stopp änderbar. Bus-, Bahn- und Flugzeiten sind Schätzungen – genaue Verbindungen über „Fahrplan“ bzw. „Flüge“.</div>
   </section>
 </aside>
 <div id="map"></div>
@@ -477,6 +514,19 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
       </div>
     </div>
   </form>
+</div>
+
+<!-- Dialog: ganzen Tag tauschen -->
+<div class="modal" id="swapDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-arrows-exchange" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Tag tauschen</h2>
+      <p class="dlg-text" id="swapInfo"></p>
+      <div class="swap-list" id="swapList"></div>
+      <p class="dlg-text" style="font-size:12px">Alle Stopps wechseln samt Reihenfolge den Tag. Unterkünfte bleiben an ihren Daten, weil sie gebucht sind.</p>
+      <div class="dlg-bar"><span class="sp"></span><button type="button" id="swapClose">Abbrechen</button></div>
+    </div>
+  </div>
 </div>
 
 <!-- Dialog: Google Drive -->
@@ -851,8 +901,10 @@ function gmapsUrl(list){
   if (list.length < 2) return null;
   const f = s => `${s.lat.toFixed(6)},${s.lon.toFixed(6)}`;
   const wp = list.slice(1, -1).slice(0, 9);
+  // Nur Fußwege? Dann Google Maps im Fußgänger-Modus öffnen, sonst Auto
+  const walking = list.slice(1).every(s => legMode(s) === 'walk');
   return `https://www.google.com/maps/dir/?api=1&origin=${f(list[0])}&destination=${f(list[list.length - 1])}`
-    + (wp.length ? `&waypoints=${encodeURIComponent(wp.map(f).join('|'))}` : '') + '&travelmode=driving';
+    + (wp.length ? `&waypoints=${encodeURIComponent(wp.map(f).join('|'))}` : '') + `&travelmode=${walking ? 'walking' : 'driving'}`;
 }
 
 let sortables = [];
@@ -912,8 +964,11 @@ function render(){
       box.innerHTML = `<div class="day-head">
           <button class="day-title" title="Als Ziel für neue Orte wählen"><span class="dot"></span><span class="dn">${esc(g.title)}</span><span class="dd">${esc(g.sub)}</span></button>
           <span class="daystats" data-day="${g.key}">${g.stops.length ? g.stops.length + (g.stops.length === 1 ? ' Stopp' : ' Stopps') : ''}</span>
+          ${!g.ideas && n > 1 ? `<button class="swap-btn" type="button" title="Ganzen Tag mit einem anderen tauschen" aria-label="Tag tauschen">${ti('arrows-exchange')}</button>` : ''}
           ${nav ? `<a class="btn" target="_blank" rel="noopener" href="${nav}" title="Diesen Tag in Google Maps navigieren">${ti('navigation', 'Navi')}</a>` : ''}
         </div>`;
+      const sw = box.querySelector('.swap-btn');
+      if (sw) sw.onclick = () => openSwap(g.key);
       box.querySelector('.day-title').onclick = () => {
         state.activeDay = g.key; save(); render();
         if (g.stops.length) map.fitBounds(L.latLngBounds(g.stops.map(s => [s.lat, s.lon])).pad(0.3), fitOpts(14));
@@ -936,6 +991,14 @@ function render(){
   sortables = [...document.querySelectorAll('.day-list')].map(l => Sortable.create(l, {
     group: 'stops', handle: '.handle', animation: 150, ghostClass: 'sortable-ghost', onEnd: onDrop
   }));
+
+  // Verkehrsmittel-Knopf gleich anzeigen; Strecke und Zeit folgen, sobald die Route berechnet ist
+  for (let i = 1; i < route.length; i++) {
+    const el = document.querySelector(`[data-leg="${route[i - 1].id}"]`);
+    if (!el) continue;
+    el.innerHTML = `${legButton(legMode(route[i]))}<span class="leg-info">…</span>`;
+    el.querySelector('.leg-mode').onclick = e => openModePicker(e.currentTarget, route[i]);
+  }
 
   scheduleRoute();
 }
@@ -1048,6 +1111,42 @@ const durShort = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600
 
 function scheduleRoute(){ clearTimeout(routeTimer); routeTimer = setTimeout(drawRoute, 400); }
 
+// ---------- Verkehrsmittel ----------
+// Das Verkehrsmittel gehört zum Weg *zu* einem Stopp (gespeichert am Ziel-Stopp als s.mode).
+// Auto und Fußweg: echte Routen von routing.openstreetmap.de. Bus: Straßenroute, Zeit geschätzt.
+// Bahn und Flugzeug: kein freier Fahrplandienst – Strecke und Zeit geschätzt, mit Link zu Google.
+const MODES = {
+  car:   { label: 'Auto',     icon: 'car',   router: 'car',  line: null },
+  walk:  { label: 'Zu Fuß',   icon: 'walk',  router: 'foot', line: '1 9', weight: 5, cap: 'round' },
+  bus:   { label: 'Bus',      icon: 'bus',   router: 'car',  line: '12 7', factor: 1.5 },
+  train: { label: 'Bahn',     icon: 'train', router: null,   line: '16 6 3 6', speed: 100, detour: 1.25 },
+  plane: { label: 'Flugzeug', icon: 'plane', router: null,   line: '3 10', weight: 3, speed: 750, extra: 45 * 60 }
+};
+const legMode = s => MODES[s.mode] ? s.mode : (MODES[state.mode] ? state.mode : 'car');
+const airDist = (a, b) => {                       // Luftlinie in Metern
+  const R = 6371e3, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+// Flugbogen: leicht gekrümmte Linie zwischen zwei Orten
+function arc(a, b){
+  const pts = [], dx = b.lon - a.lon, dy = b.lat - a.lat, bend = 0.18;
+  for (let t = 0; t <= 1.0001; t += 0.05) {
+    const k = 4 * t * (1 - t) * bend;
+    pts.push([a.lat + dy * t + dx * k, a.lon + dx * t - dy * k]);
+  }
+  return pts;
+}
+const placeLL = s => `${s.lat.toFixed(6)},${s.lon.toFixed(6)}`;
+function legLink(l){
+  if (l.mode === 'bus' || l.mode === 'train')
+    return `<a class="leg-link" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${placeLL(l.a)}&destination=${placeLL(l.b)}&travelmode=transit">${ti('clock')}Fahrplan</a>`;
+  if (l.mode === 'plane')
+    return `<a class="leg-link" target="_blank" rel="noopener" href="https://www.google.com/travel/flights?q=${encodeURIComponent(`Flüge von ${l.a.name} nach ${l.b.name}`)}">${ti('ticket')}Flüge</a>`;
+  return '';
+}
+const legButton = mode => `<button type="button" class="leg-mode" title="Verkehrsmittel ändern">${ti(MODES[mode].icon)}${MODES[mode].label}${ti('chevron-down')}</button>`;
+
 async function drawRoute(){
   const token = ++routeToken;
   const n = days().length;
@@ -1055,45 +1154,98 @@ async function drawRoute(){
   const colorOf = s => n ? dayColor(effDay(s, n)) : COLORS[0];
   $('#total').textContent = '';
   setTravelStats(null);
-  const straight = () => {
-    routeLayer.clearLayers();
-    for (let i = 1; i < pts.length; i++)
-      L.polyline([[pts[i - 1].lat, pts[i - 1].lon], [pts[i].lat, pts[i].lon]], { color: colorOf(pts[i]), weight: 4, dashArray: '6 8' }).addTo(routeLayer);
-  };
-  if (pts.length < 2) { routeLayer.clearLayers(); return; }
-  if (!state.roads) { straight(); return; }
-  try {
-    const coords = pts.map(s => `${s.lon.toFixed(6)},${s.lat.toFixed(6)}`).join(';');
-    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=false&steps=true&geometries=geojson`);
-    const d = await r.json();
-    if (token !== routeToken) return;           // neuere Berechnung läuft schon
-    if (d.code !== 'Ok') throw new Error(d.code);
-    const route = d.routes[0];
-    routeLayer.clearLayers();
-    const perDay = {};
-    route.legs.forEach((lg, i) => {
-      const dest = pts[i + 1];
-      const line = lg.steps.flatMap(st => st.geometry.coordinates).map(([x, y]) => [y, x]);
-      L.polyline(line, { color: colorOf(dest), weight: 5, opacity: .85 }).addTo(routeLayer);
-      const el = document.querySelector(`[data-leg="${pts[i].id}"]`);
-      if (el) el.innerHTML = `${ti('car')} ${km(lg.distance)} · ${dur(lg.duration)}`;
-      const key = n ? effDay(dest, n) : 'all';
-      (perDay[key] ||= { m: 0, s: 0 }); perDay[key].m += lg.distance; perDay[key].s += lg.duration;
-    });
-    // Fahrstrecke pro Tag (inkl. Anfahrt vom Vortag)
-    document.querySelectorAll('.daystats').forEach(el => {
-      const p = perDay[el.dataset.day === '' ? '' : +el.dataset.day];
-      if (p) el.textContent += ` · ${km(p.m)} · ${durShort(p.s)}`;
-    });
-    setTravelStats(route.distance, route.duration);
-  } catch {
-    if (token !== routeToken) return;
-    straight();
-    $('#total').textContent = 'Straßenroute nicht verfügbar – Luftlinie angezeigt.';
+  routeLayer.clearLayers();
+  if (pts.length < 2) return;
+
+  const legs = [];
+  for (let i = 1; i < pts.length; i++) legs.push({ a: pts[i - 1], b: pts[i], mode: legMode(pts[i]) });
+
+  // 1. Echte Routen für Auto/Bus (Straße) und Fußwege – zusammenhängende Abschnitte gleicher Art in einer Abfrage
+  if (state.roads) {
+    for (let k = 0; k < legs.length;) {
+      const router = MODES[legs[k].mode].router;
+      if (!router) { k++; continue; }
+      let j = k;
+      while (j + 1 < legs.length && MODES[legs[j + 1].mode].router === router) j++;
+      const run = legs.slice(k, j + 1);
+      const coords = [run[0].a, ...run.map(l => l.b)].map(s => `${s.lon.toFixed(6)},${s.lat.toFixed(6)}`).join(';');
+      try {
+        const r = await fetch(`https://routing.openstreetmap.de/routed-${router}/route/v1/driving/${coords}?overview=false&steps=true&geometries=geojson`);
+        const d = await r.json();
+        if (token !== routeToken) return;                       // neuere Berechnung läuft schon
+        if (d.code === 'Ok') d.routes[0].legs.forEach((lg, q) => {
+          const l = run[q], f = MODES[l.mode].factor || 1;
+          l.dist = lg.distance; l.dur = lg.duration * f; l.est = f !== 1;
+          l.geom = lg.steps.flatMap(st => st.geometry.coordinates).map(([x, y]) => [y, x]);
+        });
+      } catch { if (token !== routeToken) return; }
+      k = j + 1;
+    }
   }
+
+  // 2. Bahn, Flug und alles ohne Route: schätzen
+  let fallback = false;
+  legs.forEach(l => {
+    if (l.geom) return;
+    const air = airDist(l.a, l.b), m = MODES[l.mode];
+    l.est = true;
+    if (l.mode === 'plane') { l.dist = air; l.dur = air / 1000 / m.speed * 3600 + m.extra; l.geom = arc(l.a, l.b); return; }
+    if (l.mode === 'train') { l.dist = air * m.detour; l.dur = l.dist / 1000 / m.speed * 3600; }
+    else { l.dist = air * 1.3; l.dur = l.dist / 1000 / ({ car: 70, bus: 45, walk: 4.5 }[l.mode]) * 3600; if (state.roads) fallback = true; l.straight = true; }
+    l.geom = [[l.a.lat, l.a.lon], [l.b.lat, l.b.lon]];
+  });
+  if (token !== routeToken) return;
+
+  // 3. Zeichnen und beschriften
+  routeLayer.clearLayers();
+  const perDay = {};
+  let sumM = 0, sumS = 0;
+  legs.forEach(l => {
+    const m = MODES[l.mode];
+    L.polyline(l.geom, { color: colorOf(l.b), weight: m.weight || 5, opacity: .9, dashArray: l.straight && !m.line ? '6 8' : m.line, lineCap: m.cap || 'round' })
+      .addTo(routeLayer).bindTooltip(`${m.label}: ${l.a.name} → ${l.b.name}`, { sticky: true });
+    const el = document.querySelector(`[data-leg="${l.a.id}"]`);
+    if (el) {
+      el.innerHTML = `${legButton(l.mode)}<span class="leg-info">${km(l.dist)} · ${l.est ? 'ca. ' : ''}${dur(l.dur)}</span>${legLink(l)}`;
+      el.querySelector('.leg-mode').onclick = e => openModePicker(e.currentTarget, l.b);
+    }
+    const key = n ? effDay(l.b, n) : 'all';
+    (perDay[key] ||= { m: 0, s: 0 }); perDay[key].m += l.dist; perDay[key].s += l.dur;
+    sumM += l.dist; sumS += l.dur;
+  });
+  // Strecke pro Tag (inkl. Anreise vom Vortag)
+  document.querySelectorAll('.daystats').forEach(el => {
+    const p = perDay[el.dataset.day === '' ? '' : +el.dataset.day];
+    if (p) el.textContent += ` · ${km(p.m)} · ${durShort(p.s)}`;
+  });
+  setTravelStats(sumM, sumS);
+  if (fallback) $('#total').textContent = 'Für einige Wege war keine Route verfügbar – dort ist die Luftlinie eingezeichnet.';
 }
 
+// Kleines Auswahlmenü direkt am Wegstück
+function openModePicker(btn, stop){
+  closeModePicker();
+  const menu = document.createElement('div');
+  menu.className = 'mode-pick'; menu.id = 'modePick';
+  menu.innerHTML = Object.entries(MODES).map(([k, m]) =>
+    `<button type="button" data-m="${k}" class="${legMode(stop) === k ? 'on' : ''}">${ti(m.icon)}<span>${m.label}</span></button>`).join('');
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+  menu.style.top = (r.bottom + h + 8 > innerHeight ? r.top - h - 6 : r.bottom + 6) + 'px';
+  menu.onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    stop.mode = b.dataset.m === (MODES[state.mode] ? state.mode : 'car') ? undefined : b.dataset.m;   // Standard = nichts extra speichern
+    closeModePicker(); save(); render();
+  };
+  setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
+}
+function outsidePick(e){ if (!e.target.closest('#modePick')) closeModePicker(); }
+function closeModePicker(){ $('#modePick')?.remove(); document.removeEventListener('pointerdown', outsidePick); }
+
 $('#roads').onchange = e => { state.roads = e.target.checked; save(); render(); };
+$('#defMode').innerHTML = Object.entries(MODES).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join('');
+$('#defMode').onchange = e => { state.mode = e.target.value; save(); render(); };
 
 // ---------- Werkzeuge ----------
 function fitAll(){
@@ -1268,6 +1420,42 @@ $('#yDelete').onclick = () => {
   save(); closeStay(); render();
 };
 
+// ---------- Ganze Tage tauschen ----------
+// Alle Stopps von Tag a wandern auf Tag b und umgekehrt; die Reihenfolge innerhalb der Tage bleibt.
+// Unterkünfte hängen an Kalenderdaten (Buchungen) und bleiben deshalb, wo sie sind.
+function swapDays(a, b){
+  const n = days().length;
+  state.stops.forEach(s => { const d = effDay(s, n); if (d === a) s.day = b; else if (d === b) s.day = a; });
+  if (state.activeDay === a) state.activeDay = b; else if (state.activeDay === b) state.activeDay = a;
+  save(); render();
+}
+
+function openSwap(a){
+  const ds = days(), n = ds.length;
+  const stopsOf = i => state.stops.filter(s => effDay(s, n) === i);
+  const desc = i => { const st = stopsOf(i); return st.length ? `${st.length} ${st.length === 1 ? 'Stopp' : 'Stopps'}: ${st.slice(0, 3).map(s => s.name).join(', ')}${st.length > 3 ? ' …' : ''}` : 'noch leer'; };
+  const da = ds.find(d => d.i === a);
+  $('#swapInfo').innerHTML = `<b>${da.label} · ${esc(da.date)}</b> (${esc(desc(a))}) tauschen mit:`;
+  const list = $('#swapList');
+  list.innerHTML = '';
+  ds.filter(d => d.i !== a).forEach(d => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'swap-opt';
+    b.style.setProperty('--c', dayColor(d.i));
+    b.innerHTML = `<span class="dot"></span><span class="tx"><b>${d.label} · ${esc(d.date)}</b>${Math.abs(d.i - a) === 1 ? `<em>${d.i < a ? 'Vortag' : 'Folgetag'}</em>` : ''}<small>${esc(desc(d.i))}</small></span>${ti('arrows-exchange')}`;
+    b.onclick = () => {
+      $('#swapDlg').hidden = true;
+      swapDays(a, d.i);
+      toast(`Tag ${a} und Tag ${d.i} getauscht.`, false, { label: 'Rückgängig', fn: () => swapDays(a, d.i) });
+    };
+    list.appendChild(b);
+  });
+  $('#swapDlg').hidden = false;
+}
+$('#swapClose').onclick = () => { $('#swapDlg').hidden = true; };
+$('#swapDlg').onclick = e => { if (e.target.id === 'swapDlg') $('#swapDlg').hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#swapDlg').hidden) $('#swapDlg').hidden = true; });
+
 // ---------- Kopfbereich ----------
 const tripTitle = t => t.title?.trim() || `${dn.of(t.country)}reise`;
 // "20.07. – 08.08.2027" (Jahr vorne nur, wenn die Reise über Silvester geht)
@@ -1344,6 +1532,7 @@ function applyTripToUi(){
   sel.value = state.country;
   $('#start').value = state.start || ''; $('#end').value = state.end || '';
   $('#roads').checked = state.roads;
+  $('#defMode').value = MODES[state.mode] ? state.mode : 'car';
   document.title = tripTitle(state) + ' – Reiseplaner';
 }
 
@@ -1561,6 +1750,7 @@ function cleanTrip(t){
     return {
       id: str(s.id, 40) || uid(), name: str(s.name, 200) || 'Ort', lat, lon, note: str(s.note, 1000),
       day: Number.isInteger(s.day) && s.day > 0 ? s.day : '',
+      ...(MODES[s.mode] ? { mode: s.mode } : {}),
       videos: (Array.isArray(s.videos) ? s.videos : []).filter(v => isTikTok(str(v?.url))).map(v => ({
         url: str(v.url), id: /^\d+$/.test(v.id) ? v.id : null, title: str(v.title), author: str(v.author, 100),
         thumb: /^https:\/\//.test(v.thumb) ? str(v.thumb, 2000) : ''
@@ -1583,6 +1773,7 @@ function cleanTrip(t){
         price: Number.isFinite(price) ? price : null, booked: !!y.booked, note: str(y.note, 300)
       };
     }).filter(Boolean),
+    mode: MODES[t.mode] ? t.mode : 'car',
     updated: Number.isFinite(t.updated) ? t.updated : 0,
     img: Number.isFinite(t.img) ? t.img : 0
   };
@@ -1642,10 +1833,19 @@ function renderBackupNote(){
 }
 
 let toastTimer;
-function toast(text, bad = false){
+// action = { label, fn } zeigt zusätzlich einen Knopf, z. B. „Rückgängig“
+function toast(text, bad = false, action = null){
   const t = $('#toast');
-  t.textContent = text; t.classList.toggle('bad', bad); t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+  t.innerHTML = '';
+  const span = document.createElement('span'); span.textContent = text; t.appendChild(span);
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'toast-act'; b.textContent = action.label;
+    b.onclick = () => { t.hidden = true; action.fn(); };
+    t.appendChild(b);
+  }
+  t.classList.toggle('bad', bad); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, action ? 7000 : 4500);
 }
 
 // ---------- Google-Drive-Abgleich ----------
