@@ -695,6 +695,26 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 .pack-add select{flex:0 0 128px;padding:8px;font-size:13px}
 .pack-add button{padding:7px 12px}
 .pack-reset{border:0;background:none;color:var(--muted);font-size:12px;padding:8px 2px 0}
+/* Packlisten-Vorlagen */
+.pack-tpl{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
+.pack-tpl button{font-size:12.5px;padding:6px 12px;border-radius:999px;color:var(--muted)}
+.pack-tpl .ti{color:var(--gold)}
+.pack-cat-h .cat-tpl{margin-left:6px;border:0;padding:2px 4px;color:var(--faint);background:none}
+.pack-cat-h .cat-tpl:hover{color:var(--gold2)}
+.pkt-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.pkt{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.pkt:hover{border-color:var(--gold)}
+.pkt.on{border-color:var(--gold);background:var(--goldbg)}
+.pkt>.ti{font-size:20px;color:var(--gold);flex:none}
+.pkt .tx{flex:1;min-width:0}
+.pkt .tx b{display:block;font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkt .tx small{display:block;color:var(--faint);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkt .tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line2);border-radius:999px;padding:2px 7px;flex:none}
+.pkt button{border:0;padding:5px;color:var(--faint);background:none}
+.pkt button:hover{color:var(--gold2)}
+.pkt button.del:hover{color:var(--danger)}
+.pkt-hint{font-size:12px;color:var(--gold2);margin-top:6px;min-height:0}
+.pkt-hint:empty{display:none}
 .pack-empty{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;line-height:1.5}
 .tsub .pk{color:var(--gold2)}
 
@@ -1031,6 +1051,10 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <button type="button" class="gold-btn" id="packSuggest"><i class="ti ti-sparkles" aria-hidden="true"></i>Vorschläge für diese Reise</button>
       <label class="check"><input type="checkbox" id="packHide"> Gepacktes ausblenden</label>
     </div>
+    <div class="pack-tpl">
+      <button type="button" id="pkLoad"><i class="ti ti-template" aria-hidden="true"></i>Vorlage laden</button>
+      <button type="button" id="pkSave"><i class="ti ti-device-floppy" aria-hidden="true"></i>Als Vorlage speichern</button>
+    </div>
     <div id="packList"></div>
     <div class="pack-add">
       <input id="packText" placeholder="Neuer Eintrag, z. B. Ladekabel" maxlength="80">
@@ -1123,6 +1147,33 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <div class="set-h">Drucken</div>
       <button type="button" class="gold-btn set-print" id="setPrint"><i class="ti ti-printer" aria-hidden="true"></i>Drucken …</button>
       <div class="dlg-bar" style="margin-top:16px"><span class="sp"></span><button type="button" id="setClose">Schließen</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: Packlisten-Vorlagen (speichern / laden) -->
+<div class="modal" id="pkDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2 id="pkTitle"><i class="ti ti-template" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Vorlage</h2>
+      <!-- Speichern -->
+      <div id="pkSaveBox">
+        <p class="dlg-text">Speichert die gewählten Kategorien dieser Packliste als Vorlage – ohne Häkchen, mit Anzahl. In jeder Reise wieder ladbar.</p>
+        <label for="pkName" class="set-lbl">Name der Vorlage</label>
+        <input id="pkName" maxlength="40" placeholder="z. B. Strandurlaub mit Kindern" list="pkNames" autocomplete="off">
+        <datalist id="pkNames"></datalist>
+        <div class="pkt-hint" id="pkNameHint"></div>
+      </div>
+      <!-- Laden -->
+      <div id="pkLoadBox">
+        <div class="set-lbl" style="margin-top:4px">Vorlage wählen</div>
+        <div class="pkt-list" id="pkList"></div>
+      </div>
+      <div class="set-lbl" style="margin-top:14px" id="pkCatsLbl">Kategorien</div>
+      <div class="pr-grid" id="pkCats"></div>
+      <div class="pr-quick" id="pkQuick"><button type="button" id="pkAll">Alle</button><button type="button" id="pkNone">Keine</button></div>
+      <div class="dlg-err" id="pkErr"></div>
+      <div class="dlg-bar" style="margin-top:14px"><button type="button" id="pkClose">Abbrechen</button><span class="sp"></span><button type="button" class="primary" id="pkGo">Speichern</button></div>
     </div>
   </div>
 </div>
@@ -3916,7 +3967,7 @@ function renderPack(){
   const box = $('#packList');
   box.innerHTML = '';
   if (!list.length) {
-    box.innerHTML = `<div class="pack-empty">${ti('luggage')} Noch leer. Tipp auf <b>Vorschläge für diese Reise</b> – die App stellt eine Liste passend zu Reiseland, Dauer, Jahreszeit und Verkehrsmitteln zusammen.</div>`;
+    box.innerHTML = `<div class="pack-empty">${ti('luggage')} Noch leer. Tipp auf <b>Vorschläge für diese Reise</b> – die App stellt eine Liste passend zu Reiseland, Dauer, Jahreszeit und Verkehrsmitteln zusammen. Oder lade eine <b>Vorlage</b>, z. B. „Strand & Sonne“ oder deine eigene vom letzten Urlaub.</div>`;
     return;
   }
   for (const [key, cat] of Object.entries(PACK_CATS)) {
@@ -3925,7 +3976,8 @@ function renderPack(){
     const shown = state.packHide ? items.filter(p => !p.done) : items;
     const grp = document.createElement('div');
     grp.className = 'pack-cat';
-    grp.innerHTML = `<div class="pack-cat-h">${ti(cat.icon)}${cat.label}<small>${items.filter(p => p.done).length}/${items.length}</small></div>`;
+    grp.innerHTML = `<div class="pack-cat-h">${ti(cat.icon)}${cat.label}<small>${items.filter(p => p.done).length}/${items.length}</small><button type="button" class="cat-tpl" title="Diese Kategorie als Vorlage speichern" aria-label="${cat.label} als Vorlage speichern">${ti('device-floppy')}</button></div>`;
+    grp.querySelector('.cat-tpl').onclick = () => openTplSave(key);
     shown.forEach(p => {
       const row = document.createElement('div');
       row.className = 'pack-item' + (p.done ? ' done' : '');
@@ -4035,6 +4087,150 @@ $('#packSuggest').onclick = () => {
   packSuggestions().forEach(([cat, text, qty]) => { if (addPackItem(text, cat, qty)) added++; });
   save(); renderPack(); renderHomeIfVisible();
   toast(added ? `${added} Vorschläge hinzugefügt – nicht Passendes einfach entfernen.` : 'Alle Vorschläge stehen schon auf der Liste.');
+};
+
+// ---------- Packlisten-Vorlagen ----------
+// Eigene Vorlagen liegen geräteweit in localStorage (nicht an einer Reise) und kommen mit in die Sicherungsdatei.
+// Dazu vier fertige Vorlagen der App als Startpunkt (nicht änderbar).
+const TPL_KEY = 'reiseplaner.packTpl';
+const bt = (id, name, icon, groups) => ({ id, name, icon, builtin: true, items: Object.entries(groups).flatMap(([cat, l]) => l.map(x => Array.isArray(x) ? { cat, text: x[0], qty: x[1] } : { cat, text: x, qty: null })) });
+const BUILTIN_TPL = [
+  bt('b-beach', 'Strand & Sonne', 'beach', {
+    clothes: [['Badesachen', 2], ['Kurze Hosen', 3], 'Sandalen / Flip-Flops', 'Sonnenhut / Kappe', 'Sonnenbrille', 'Leichte Kleider / Hemden'],
+    care: ['Sonnencreme (hoher LSF)', 'After-Sun-Lotion', 'Lippenpflege mit LSF'],
+    health: ['Mückenschutz'],
+    travel: ['Strandtuch', 'Strandtasche', 'Schnorchelset', 'Wasserdichte Handyhülle'] }),
+  bt('b-city', 'Städtetrip', 'building-skyscraper', {
+    docs: ['Personalausweis', 'Kreditkarte & EC-Karte', 'Eintrittskarten / Reservierungen'],
+    clothes: ['Bequeme Schuhe', 'Regenjacke', 'Schickes Outfit fürs Abendessen'],
+    tech: ['Handy + Ladekabel', 'Powerbank', 'Kopfhörer'],
+    travel: ['Tagesrucksack', 'Trinkflasche', 'Regenschirm', 'Offline-Stadtplan aufs Handy'] }),
+  bt('b-hike', 'Wandern', 'trekking', {
+    clothes: ['Wanderschuhe', ['Wandersocken', 3], ['Funktionsshirts', 3], 'Wanderhose', 'Fleecejacke', 'Regenjacke'],
+    care: ['Sonnencreme (hoher LSF)'],
+    health: ['Blasenpflaster', 'Erste-Hilfe-Set'],
+    travel: ['Wanderrucksack', 'Trinkflasche / Trinkblase', 'Wanderkarte / GPX aufs Handy', 'Stirnlampe', 'Taschenmesser', 'Snacks & Müsliriegel'] }),
+  bt('b-winter', 'Winter & Ski', 'snowflake', {
+    docs: ['Skipass / Reservierung'],
+    clothes: ['Skijacke', 'Skihose', ['Thermo-Unterwäsche', 2], ['Skisocken', 3], 'Mütze, Schal, Handschuhe', 'Skibrille', 'Warme Hausschuhe'],
+    care: ['Lippenpflege', 'Fettcreme fürs Gesicht', 'Sonnencreme (hoher LSF)'],
+    travel: ['Skihelm', 'Rückenprotektor', 'Thermoskanne'] })
+];
+const cleanTpl = x => {
+  const name = str(x?.name, 40).trim(); if (!name) return null;
+  const items = (Array.isArray(x.items) ? x.items : []).slice(0, 500).map(i => {
+    const text = str(i?.text, 80).trim(); if (!text) return null;
+    const qty = Number.isInteger(i.qty) && i.qty > 0 && i.qty < 100 ? i.qty : null;
+    return { text, cat: PACK_CATS[i.cat] ? i.cat : 'misc', qty };
+  }).filter(Boolean);
+  return items.length ? { id: str(x.id, 40) || uid(), name, items, updated: Number.isFinite(+x.updated) ? +x.updated : Date.now() } : null;
+};
+const ownTpls = () => { try { return (JSON.parse(localStorage.getItem(TPL_KEY)) || []).map(cleanTpl).filter(Boolean); } catch { return []; } };
+const setOwnTpls = l => localStorage.setItem(TPL_KEY, JSON.stringify(l));
+const allTpls = () => ownTpls().sort((a, b) => b.updated - a.updated).concat(BUILTIN_TPL);
+const catCount = items => Object.keys(PACK_CATS).map(k => [k, items.filter(i => (PACK_CATS[i.cat] ? i.cat : 'misc') === k).length]).filter(([, c]) => c);
+
+let tplMode = 'save', tplSel = null;
+function renderTplCats(items, checked){
+  $('#pkCats').innerHTML = catCount(items).map(([k, c]) => `<label class="pr-item"><input type="checkbox" value="${k}" ${!checked || checked.includes(k) ? 'checked' : ''}>${ti(PACK_CATS[k].icon)}${PACK_CATS[k].label}<small>${c}</small></label>`).join('');
+  const has = !!$('#pkCats').children.length;
+  $('#pkCatsLbl').hidden = $('#pkQuick').hidden = !has;
+}
+const tplCatsChecked = () => [...$('#pkCats').querySelectorAll('input:checked')].map(i => i.value);
+
+function openTplSave(onlyCat){
+  const list = state.packing || [];
+  if (!list.length) { toast('Die Packliste ist noch leer – erst Einträge anlegen, dann als Vorlage speichern.', true); return; }
+  tplMode = 'save';
+  $('#pkTitle').innerHTML = `${ti('device-floppy')} Als Vorlage speichern`;
+  $('#pkSaveBox').hidden = false; $('#pkLoadBox').hidden = true;
+  $('#pkCatsLbl').textContent = 'Welche Kategorien?';
+  $('#pkNames').innerHTML = ownTpls().map(t => `<option value="${esc(t.name)}">`).join('');
+  $('#pkName').value = onlyCat ? `${PACK_CATS[onlyCat].label} – ${tripTitle(state)}` : tripTitle(state);
+  renderTplCats(list, onlyCat ? [onlyCat] : null);
+  $('#pkGo').innerHTML = `${ti('device-floppy')} Speichern`;
+  $('#pkErr').textContent = ''; updateTplHint();
+  $('#pkDlg').hidden = false;
+  setTimeout(() => { $('#pkName').focus(); $('#pkName').select(); }, 50);
+}
+function updateTplHint(){
+  const n = $('#pkName').value.trim().toLowerCase();
+  const own = ownTpls().find(t => t.name.toLowerCase() === n);
+  $('#pkNameHint').textContent = own ? `Es gibt schon eine Vorlage „${own.name}“ – sie wird ersetzt.` : '';
+}
+$('#pkName').addEventListener('input', () => { updateTplHint(); $('#pkErr').textContent = ''; });
+
+function openTplLoad(){
+  tplMode = 'load'; tplSel = null;
+  $('#pkTitle').innerHTML = `${ti('template')} Vorlage laden`;
+  $('#pkSaveBox').hidden = true; $('#pkLoadBox').hidden = false;
+  $('#pkCatsLbl').textContent = 'Was davon übernehmen?';
+  $('#pkGo').innerHTML = `${ti('download')} In die Packliste`;
+  $('#pkErr').textContent = '';
+  renderTplList();
+  $('#pkDlg').hidden = false;
+}
+function renderTplList(){
+  const l = allTpls();
+  if (tplSel && !l.some(t => t.id === tplSel)) tplSel = null;
+  tplSel ||= l[0]?.id;
+  $('#pkList').innerHTML = l.map(t => {
+    const cats = catCount(t.items).map(([k]) => PACK_CATS[k].label).join(' · ');
+    return `<div class="pkt${t.id === tplSel ? ' on' : ''}" data-id="${t.id}" role="button" tabindex="0">${ti(t.icon || 'luggage')}
+      <span class="tx"><b>${esc(t.name)}</b><small>${t.items.length} Einträge · ${esc(cats)}</small></span>
+      ${t.builtin ? '<span class="tag">App</span>' : `<button type="button" class="ren" title="Umbenennen" aria-label="Umbenennen">${ti('pencil')}</button><button type="button" class="del" title="Löschen" aria-label="Löschen">${ti('trash')}</button>`}</div>`;
+  }).join('');
+  $('#pkList').querySelectorAll('.pkt').forEach(el => {
+    const id = el.dataset.id;
+    el.onclick = e => {
+      if (e.target.closest('.del')) {
+        const t = ownTpls().find(x => x.id === id);
+        if (t && confirm(`Vorlage „${t.name}“ löschen?`)) { setOwnTpls(ownTpls().filter(x => x.id !== id)); renderTplList(); toast('Vorlage gelöscht.'); }
+        return;
+      }
+      if (e.target.closest('.ren')) {
+        const l = ownTpls(), t = l.find(x => x.id === id); if (!t) return;
+        const nn = prompt('Neuer Name der Vorlage:', t.name)?.trim().slice(0, 40);
+        if (nn) { t.name = nn; t.updated = Date.now(); setOwnTpls(l); renderTplList(); }
+        return;
+      }
+      tplSel = id; renderTplList();
+    };
+    el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
+  });
+  const t = l.find(x => x.id === tplSel);
+  renderTplCats(t ? t.items : [], null);
+  if (!t) $('#pkList').innerHTML = '<div class="pack-empty">Noch keine Vorlage.</div>';
+}
+$('#pkSave').onclick = () => openTplSave();
+$('#pkLoad').onclick = openTplLoad;
+$('#pkClose').onclick = () => { $('#pkDlg').hidden = true; };
+$('#pkDlg').onclick = e => { if (e.target.id === 'pkDlg') $('#pkDlg').hidden = true; };
+$('#pkAll').onclick = () => $('#pkCats').querySelectorAll('input').forEach(i => i.checked = true);
+$('#pkNone').onclick = () => $('#pkCats').querySelectorAll('input').forEach(i => i.checked = false);
+$('#pkName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#pkGo').click(); } };
+$('#pkGo').onclick = () => {
+  const cats = tplCatsChecked();
+  if (!cats.length) { $('#pkErr').textContent = 'Bitte mindestens eine Kategorie ankreuzen.'; return; }
+  const inCat = i => cats.includes(PACK_CATS[i.cat] ? i.cat : 'misc');
+  if (tplMode === 'save') {
+    const name = $('#pkName').value.trim().slice(0, 40);
+    if (!name) { $('#pkErr').textContent = 'Bitte einen Namen eingeben.'; $('#pkName').focus(); return; }
+    const items = state.packing.filter(inCat).map(p => ({ text: p.text, cat: PACK_CATS[p.cat] ? p.cat : 'misc', qty: p.qty || null }));
+    const l = ownTpls(), old = l.find(t => t.name.toLowerCase() === name.toLowerCase());
+    if (old) Object.assign(old, { name, items, updated: Date.now() }); else l.push({ id: uid(), name, items, updated: Date.now() });
+    setOwnTpls(l);
+    $('#pkDlg').hidden = true;
+    toast(`Vorlage „${name}“ ${old ? 'aktualisiert' : 'gespeichert'} – ${items.length} Einträge.`);
+  } else {
+    const t = allTpls().find(x => x.id === tplSel); if (!t) return;
+    let added = 0;
+    t.items.filter(inCat).forEach(i => { if (addPackItem(i.text, i.cat, i.qty)) added++; });
+    const skipped = t.items.filter(inCat).length - added;
+    save(); renderPack(); renderHomeIfVisible(); updateRail();
+    $('#pkDlg').hidden = true;
+    toast(added ? `${added} Einträge aus „${t.name}“ übernommen${skipped ? ` (${skipped} standen schon drauf)` : ''}.` : 'Alles aus dieser Vorlage steht schon auf der Liste.');
+  }
 };
 
 // ---------- Ganze Tage tauschen ----------
@@ -4655,7 +4851,8 @@ async function exportTrips(list, name){
   for (const t of list) for (const e of Object.values(t.journal || {})) for (const p of e.photos || []) {
     try { const b = await idb.get('ph-' + p.id); if (b) photos[p.id] = await blobToDataUrl(b); } catch {}
   }
-  const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images, photos };
+  const tpl = ownTpls();
+  const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images, photos, ...(tpl.length ? { packTemplates: tpl } : {}) };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   if (handle) {
     const w = await handle.createWritable();
@@ -5105,11 +5302,21 @@ $('#fImport').onchange = async e => {
     if (!/^[\w-]{1,40}$/.test(id) || typeof url !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(url)) continue;
     try { await idb.set('ph-' + id, await (await fetch(url)).blob()); } catch {}
   }
+  // Packlisten-Vorlagen aus der Datei dazunehmen (gleiche Vorlage: die neuere gewinnt)
+  let nTpl = 0;
+  if (Array.isArray(data.packTemplates)) {
+    const l = ownTpls();
+    data.packTemplates.map(cleanTpl).filter(Boolean).forEach(t => {
+      const i = l.findIndex(x => x.id === t.id || x.name.toLowerCase() === t.name.toLowerCase());
+      if (i < 0) { l.push(t); nTpl++; } else if (t.updated > l[i].updated) { l[i] = t; nTpl++; }
+    });
+    setOwnTpls(l);
+  }
   localStorage.setItem(TOMB, JSON.stringify(tomb));
   save(null);
   localStorage.setItem('reiseplaner.lastBackup', Date.now());   // Stand entspricht jetzt einer Sicherung
   renderHome();
-  toast(`${incoming.length} ${incoming.length === 1 ? 'Reise' : 'Reisen'} eingelesen.`);
+  toast(`${incoming.length} ${incoming.length === 1 ? 'Reise' : 'Reisen'} eingelesen${nTpl ? ` · ${nTpl} Packlisten-Vorlagen` : ''}.`);
 };
 
 function renderBackupNote(){
