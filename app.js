@@ -6142,6 +6142,110 @@ setTimeout(() => {
   else if (localStorage.getItem(TOUR_KEY) !== 'off') openTour(false);
 }, 700);
 
+// ---------- Früher bereiste Länder (vor der App) ----------
+// Eigene Liste { updated, list: [{ cc, years, note }] } – wird über Google Drive abgeglichen und mitgesichert.
+const PAST_KEY = 'reiseplaner.pastCountries';
+const pastData = () => { const d = readJson(PAST_KEY, null); return d && Array.isArray(d.list) ? d : { updated: 0, list: [] }; };
+const cleanPast = d => ({ updated: Number.isFinite(+d?.updated) ? +d.updated : 0,
+  list: (Array.isArray(d?.list) ? d.list : []).filter(x => CODES.includes(x?.cc)).slice(0, 300)
+    .map(x => ({ cc: x.cc, years: str(x.years, 60).trim(), note: str(x.note, 200).trim() }))
+    .filter((x, i, a) => a.findIndex(y => y.cc === x.cc) === i) });
+function savePast(list){
+  localStorage.setItem(PAST_KEY, JSON.stringify({ updated: Date.now(), list }));
+  localStorage.setItem('reiseplaner.lastChange', Date.now());
+  if (typeof scheduleSync === 'function') scheduleSync();
+  featCache = {}; if (globe.ready) drawGlobe();
+}
+const pastSet = () => new Set(pastData().list.map(x => x.cc));
+const ccName = cc => { try { return new Intl.DisplayNames([LANG], { type: 'region' }).of(cc); } catch { return cc; } };
+// Kartenfläche zu einem Ländercode (Namen wie in „world-atlas“)
+const ccFeature = cc => globe.countries?.find(x => x.properties?.name === (GLOBE_NAMES[cc] || new Intl.DisplayNames(['en'], { type: 'region' }).of(cc))) || null;
+let featToCc = null;
+const featureCc = f => { if (!featToCc) { featToCc = new Map(); CODES.forEach(cc => { const g = ccFeature(cc); if (g && !featToCc.has(g)) featToCc.set(g, cc); }); } return featToCc.get(f) || null; };
+// Status eines Landes: Reisen der App + eigener Eintrag
+function countryInfo(cc){
+  const ts = trips.filter(t => t.country === cc).sort((a, b) => (b.start || '').localeCompare(a.start || ''));
+  return { cc, trips: ts, done: ts.some(t => tripStatus(t) === 'done'), planned: ts.some(t => tripStatus(t) !== 'done'), past: pastData().list.find(x => x.cc === cc) || null };
+}
+let stSel = null;
+function renderStatCountries(){
+  const T = totals(), past = pastData().list;
+  const all = [...new Set([...T.countries, ...past.map(x => x.cc), ...T.planned])];
+  const lvl = cc => T.countries.has(cc) ? 0 : past.some(x => x.cc === cc) ? 1 : 2;
+  all.sort((a, b) => lvl(a) - lvl(b) || ccName(a).localeCompare(ccName(b), LOC));
+  $('#stCountries').innerHTML = all.map(cc => { const l = lvl(cc);
+    return `<button type="button" class="cty${l === 1 ? ' past' : l === 2 ? ' plan' : ''}${stSel === cc ? ' sel' : ''}" data-cc="${cc}">${ti(l === 0 ? 'circle-check' : l === 1 ? 'history' : 'clock')} ${esc(ccName(cc))}</button>`; }).join('')
+    || `<span class="cty plan">${L2('Noch keine Reise abgeschlossen.', 'No trip completed yet.')}</span>`;
+  $('#stCountries').querySelectorAll('[data-cc]').forEach(b => b.onclick = () => selectCountry(b.dataset.cc));
+  drawStatMap();
+}
+function drawStatMap(){
+  const c = $('#stMap');
+  if (!globe.ready) { c.hidden = true; return; }
+  c.hidden = false;
+  const W = c.clientWidth || 600, H = Math.round(W * .5), dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = W * dpr; c.height = H * dpr; c.style.height = H + 'px';
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], { type: 'Sphere' }), path = d3.geoPath(proj, ctx);
+  c._proj = proj;
+  ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = '#12203f'; ctx.fill();
+  ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(212,176,106,.07)'; ctx.lineWidth = .5; ctx.stroke();
+  ctx.beginPath(); globe.countries.forEach(f => path(f)); ctx.fillStyle = '#34466f'; ctx.fill();
+  const T = totals(), fill = (set, col) => { const fs = [...set].map(ccFeature).filter(Boolean); if (!fs.length) return; ctx.beginPath(); fs.forEach(f => path(f)); ctx.fillStyle = col; ctx.fill(); };
+  fill(T.planned, 'rgba(63,208,201,.5)');
+  fill(new Set(pastData().list.map(x => x.cc).filter(cc => !T.countries.has(cc))), 'rgba(236,210,154,.55)');
+  fill(T.countries, 'rgba(226,184,74,.9)');
+  if (globe.homeFeature) { ctx.beginPath(); path(globe.homeFeature); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); }
+  if (stSel) { const f = ccFeature(stSel); if (f) { ctx.beginPath(); path(f); ctx.strokeStyle = '#ff5d73'; ctx.lineWidth = 2; ctx.stroke(); } }
+  ctx.beginPath(); path(globe.borders); ctx.strokeStyle = 'rgba(10,18,40,.8)'; ctx.lineWidth = .5; ctx.stroke();
+}
+$('#stMap').onclick = e => {
+  const c = e.currentTarget; if (!c._proj) return;
+  const r = c.getBoundingClientRect(), ll = c._proj.invert([e.clientX - r.left, e.clientY - r.top]);
+  if (!ll || !Number.isFinite(ll[0])) return;
+  const f = globe.countries.find(x => d3.geoContains(x, ll)), cc = f && featureCc(f);
+  if (cc) selectCountry(cc); else if (f) toast(L2('Dieses Gebiet kann ich keinem Land zuordnen.', 'I can’t match this area to a country.'));
+};
+function selectCountry(cc){
+  stSel = cc; const I = countryInfo(cc), box = $('#stInfo');
+  const st = t => { const s = tripStatus(t); return s === 'done' ? (t.end && t.end >= todayIso() ? L2('läuft gerade', 'ongoing') : L2('war da', 'visited')) : s === 'planned' ? L2('geplant', 'planned') : L2('Idee', 'idea'); };
+  box.hidden = false;
+  box.innerHTML = `<div class="sti-h"><b>${esc(ccName(cc))}</b><button type="button" class="x" aria-label="${L2('Schließen', 'Close')}">${ti('x')}</button></div>
+    ${I.trips.length ? `<div class="sti-l">${I.trips.map(t => `<button type="button" class="sti-t" data-id="${t.id}">${ti(tripStatus(t) === 'done' ? 'circle-check' : 'plane-departure')}<span>${esc(tripTitle(t))}<small>${esc(t.start ? rangeShort(t) : L2('ohne Datum', 'no dates'))} · ${st(t)}</small></span>${ti('chevron-right')}</button>`).join('')}</div>` : ''}
+    <div class="sti-past">
+      <label class="check"><input type="checkbox" id="stPastOn" ${I.past ? 'checked' : ''}> ${L2('Früher schon dort gewesen (ohne Reise in der App)', 'Been there before (without a trip in the app)')}</label>
+      <div class="sti-f" ${I.past ? '' : 'hidden'}><input id="stPastYears" maxlength="60" placeholder="${L2('Jahre, z. B. 2015, 2019', 'Years, e.g. 2015, 2019')}" value="${esc(I.past?.years || '')}">
+        <input id="stPastNote" maxlength="200" placeholder="${L2('Notiz, z. B. Rundreise mit Mama', 'Note, e.g. round trip with Mum')}" value="${esc(I.past?.note || '')}"></div>
+    </div>
+    ${!I.trips.length && !I.past ? `<div class="sti-hint">${L2('Noch keine Reise in dieses Land.', 'No trip to this country yet.')} <button type="button" class="linklike" id="stNewTrip">${L2('Reise planen', 'Plan a trip')}</button></div>` : ''}`;
+  box.querySelector('.x').onclick = () => { stSel = null; box.hidden = true; renderStatCountries(); };
+  box.querySelectorAll('.sti-t').forEach(b => b.onclick = () => { $('#statDlg').hidden = true; openTrip(b.dataset.id); });
+  const upd = () => {
+    const list = pastData().list.filter(x => x.cc !== cc);
+    if ($('#stPastOn').checked) list.push({ cc, years: $('#stPastYears').value.trim(), note: $('#stPastNote').value.trim() });
+    savePast(list); box.querySelector('.sti-f').hidden = !$('#stPastOn').checked; refreshStatTiles(); renderStatCountries();
+  };
+  $('#stPastOn').onchange = () => { upd(); if ($('#stPastOn').checked) $('#stPastYears').focus(); };
+  ['stPastYears', 'stPastNote'].forEach(id => $('#' + id).addEventListener('change', upd));
+  $('#stNewTrip')?.addEventListener('click', () => { $('#statDlg').hidden = true; openDialog(null); setTimeout(() => { if ($('#tripCountry')) { $('#tripCountry').value = cc; $('#tripCountry').dispatchEvent(new Event('change')); } }, 60); });
+  renderStatCountries();
+}
+// „Land hinzufügen“: Suchfeld mit allen Ländern
+function fillPastPicker(){
+  const dl = $('#stPastList'); if (dl.options.length) return;
+  dl.innerHTML = CODES.map(cc => `<option value="${esc(ccName(cc))}"></option>`).join('');
+}
+$('#stAddPast').onclick = () => { fillPastPicker(); $('#stAddRow').hidden = !$('#stAddRow').hidden; if (!$('#stAddRow').hidden) $('#stAddQ').focus(); };
+$('#stAddGo').onclick = () => {
+  const q = $('#stAddQ').value.trim().toLowerCase(); if (!q) return;
+  const cc = CODES.find(c => ccName(c).toLowerCase() === q) || CODES.find(c => ccName(c).toLowerCase().startsWith(q)) || (q.length === 2 && CODES.includes(q.toUpperCase()) ? q.toUpperCase() : null);
+  if (!cc) { toast(L2('Land nicht gefunden – bitte aus der Liste wählen.', 'Country not found – please pick from the list.'), true); return; }
+  const list = pastData().list; if (!list.some(x => x.cc === cc)) { list.push({ cc, years: '', note: '' }); savePast(list); }
+  $('#stAddQ').value = ''; $('#stAddRow').hidden = true; refreshStatTiles(); selectCountry(cc);
+  setTimeout(() => $('#stPastYears')?.focus(), 50);
+};
+$('#stAddQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#stAddGo').click(); } });
+
 // ---------- Reisebilanz & Abzeichen ----------
 function tripKm(t){
   const n = t.start && t.end ? nightsBetween(t.start, t.end) + 1 : 0;
@@ -6166,11 +6270,13 @@ function totals(){
     (t.collect || []).filter(c => c.done).forEach(c => { T.col[c.kind] = (T.col[c.kind] || 0) + 1; T.colAll++; });
   }
   T.planned = new Set([...T.planned].filter(c => !T.countries.has(c)));
+  T.pastOnly = new Set(pastData().list.map(x => x.cc).filter(c => !T.countries.has(c)));   // früher bereist, ohne Reise in der App
+  T.planned = new Set([...T.planned].filter(c => !T.pastOnly.has(c)));
   return T;
 }
 const cnt = (T, ...k) => k.reduce((a, x) => a + (T.col[x] || 0), 0);
 const BADGES = [
-  { id: 'countries', label: 'Weltenbummler',     icon: 'world',            unit: 'Länder',     tiers: [1, 3, 5, 10, 20],      v: T => T.countries.size },
+  { id: 'countries', label: 'Weltenbummler',     icon: 'world',            unit: 'Länder',     tiers: [1, 3, 5, 10, 20],      v: T => T.countries.size + (T.pastOnly?.size || 0) },
   { id: 'trips',     label: 'Reiselust',         icon: 'plane-departure',  unit: 'Reisen',     tiers: [1, 3, 5, 10, 20],      v: T => T.past },
   { id: 'days',      label: 'Unterwegs',         icon: 'calendar-event',   unit: 'Tage',       tiers: [7, 30, 100, 200, 365], v: T => T.days },
   { id: 'km',        label: 'Kilometerfresser',  icon: 'route',            unit: 'km',         tiers: [100, 1000, 5000, 20000, 40075], v: T => Math.round(T.km) },
@@ -6216,15 +6322,19 @@ function renderHomeStats(){
     <span>${ti('plane-departure')} <b>${T.trips}</b> ${T.trips === 1 ? 'Reise' : 'Reisen'}</span><span>${ti('calendar-event')} <b>${T.days}</b> Tage</span>
     <span>${ti('route')} <b>${Math.round(T.km).toLocaleString(LOC)}</b> km</span><span>${ti('award')} <b>${earned}</b> Abzeichen</span>${ti('chevron-right')}`;
 }
-function openStats(){
-  const T = totals(), dn2 = new Intl.DisplayNames([LANG], { type: 'region' });
+function refreshStatTiles(){
+  const T = totals();
   const tile = (icon, val, lbl) => `<div class="st-t">${ti(icon)}<b>${val}</b><span>${lbl}</span></div>`;
-  $('#stGrid').innerHTML = [tile('world', T.countries.size, 'Länder bereist'), tile('plane-departure', T.past, 'Reisen gemacht'), tile('calendar-event', T.days, 'Tage unterwegs'),
+  $('#stGrid').innerHTML = [tile('world', T.countries.size + T.pastOnly.size, 'Länder bereist'), tile('plane-departure', T.past, 'Reisen gemacht'), tile('calendar-event', T.days, 'Tage unterwegs'),
     tile('route', Math.round(T.km).toLocaleString(LOC), 'km (Luftlinie)'), tile('map-pin', T.stops, 'Stopps geplant'), tile('map-pin-check', T.visited, 'Stopps besucht'),
     tile('camera', T.photos, 'Fotos'), tile('movie', T.videos, 'Videos'), tile('book', T.entries, 'Tagebuchtage'), tile('rubber-stamp', T.colAll, 'gesammelt')].join('');
-  $('#stCountries').innerHTML = [...T.countries].map(c => `<span class="cty">${ti('circle-check')} ${esc(dn2.of(c))}</span>`).join('') + [...T.planned].map(c => `<span class="cty plan">${ti('clock')} ${esc(dn2.of(c))}</span>`).join('') || '<span class="cty plan">Noch keine Reise abgeschlossen.</span>';
   $('#stBadges').innerHTML = badgeGrid(badgeState(T));
+}
+function openStats(){
+  stSel = null; $('#stInfo').hidden = true; $('#stAddRow').hidden = true;
+  refreshStatTiles();
   $('#statDlg').hidden = false;
+  renderStatCountries();
 }
 $('#homeStats').onclick = openStats;
 $('#stWorld').onclick = () => { $('#statDlg').hidden = true; openWorldMap(); };
@@ -6626,7 +6736,7 @@ async function exportTrips(list, name){
     try { const b = await idb.get('ph-' + id); if (b) photos[id] = await blobToDataUrl(b); } catch {}
   }
   const tpl = ownTpls();
-  const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images, photos, ...(tpl.length ? { packTemplates: tpl } : {}) };
+  const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images, photos, ...(tpl.length ? { packTemplates: tpl } : {}), ...(pastData().list.length ? { pastCountries: pastData() } : {}) };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   if (handle) {
     const w = await handle.createWritable();
@@ -7165,6 +7275,7 @@ $('#fImport').onchange = async e => {
     });
     setOwnTpls(l);
   }
+  if (data.pastCountries) { const p = cleanPast(data.pastCountries), l = pastData().list; p.list.forEach(x => { if (!l.some(y => y.cc === x.cc)) l.push(x); }); savePast(l); }
   localStorage.setItem(TOMB, JSON.stringify(tomb));
   save(null);
   localStorage.setItem('reiseplaner.lastBackup', Date.now());   // Stand entspricht jetzt einer Sicherung
@@ -7243,7 +7354,14 @@ async function runSync(){
   try {
     const sentTomb = { ...tomb };
     const sentTplTomb = tplTomb();
-    const d = await callScript({ action: 'sync', trips, deleted: sentTomb, templates: ownTpls(), tplDeleted: sentTplTomb });
+    const sentPast = pastData();
+    const d = await callScript({ action: 'sync', trips, deleted: sentTomb, templates: ownTpls(), tplDeleted: sentTplTomb, past: sentPast });
+    // Früher bereiste Länder: der neuere Stand gewinnt (nur mit neuer Code.gs)
+    if (d.past && typeof d.past === 'object') {
+      const srv = cleanPast(d.past), loc = pastData();
+      if (srv.updated > loc.updated) { localStorage.setItem(PAST_KEY, JSON.stringify(srv)); featCache = {}; if (globe.ready) drawGlobe(); }
+      else if (loc.updated > srv.updated) syncAgain = true;
+    }
 
     // 1. Reisen zusammenführen
     const local = Object.fromEntries(trips.map(t => [t.id, t]));
@@ -7470,6 +7588,7 @@ function countryFeature(t){
 function tripFeatures(){
   const done = new Set(), planned = new Set();
   trips.forEach(t => { const f = countryFeature(t); if (!f) return; const st = tripStatus(t); if (st === 'done') done.add(f); else planned.add(f); });
+  pastData().list.forEach(x => { const f = globe.countries && ccFeature(x.cc); if (f) done.add(f); });
   planned.forEach(f => { if (done.has(f)) planned.delete(f); });
   return { done: [...done], planned: [...planned] };
 }

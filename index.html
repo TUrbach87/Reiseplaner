@@ -581,7 +581,13 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
       <div class="st-grid" id="stGrid"></div>
       <button type="button" class="gold-btn" id="stWorld" style="width:100%;justify-content:center;margin-top:10px"><i class="ti ti-world" aria-hidden="true"></i>Weltkarte meiner Sammlung</button>
       <div class="set-h">Bereiste Länder</div>
+      <canvas id="stMap" class="st-map" aria-label="Weltkarte der bereisten Länder – Land antippen"></canvas>
+      <div class="st-legend"><span><i class="lg done"></i>mit der App bereist</span><span><i class="lg past"></i>früher bereist</span><span><i class="lg plan"></i>geplant</span></div>
+      <div class="st-info" id="stInfo" hidden></div>
       <div class="st-countries" id="stCountries"></div>
+      <button type="button" class="add-line" id="stAddPast" style="margin-top:8px"><i class="ti ti-map-pin-plus" aria-hidden="true"></i>Früher bereistes Land hinzufügen</button>
+      <div class="st-add" id="stAddRow" hidden><input id="stAddQ" list="stPastList" placeholder="Land, z. B. Frankreich" autocomplete="off"><datalist id="stPastList"></datalist><button type="button" class="primary" id="stAddGo">Hinzufügen</button></div>
+      <div class="hint-small">Tipp auf ein Land (Karte oder Liste) zeigt deine Reisen dorthin. Dort kannst du auch eintragen, dass du früher schon dort warst.</div>
       <div class="set-h">Abzeichen</div>
       <div class="badge-grid" id="stBadges"></div>
       <div class="dlg-bar" style="margin-top:14px"><span class="sp"></span><button type="button" id="statClose">Schließen</button></div>

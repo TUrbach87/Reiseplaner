@@ -637,6 +637,20 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .st-countries{display:flex;flex-wrap:wrap;gap:5px}
 .cty{font-size:12px;border:1px solid rgba(226,184,74,.6);background:rgba(226,184,74,.12);color:var(--gold2);border-radius:999px;padding:3px 10px;display:inline-flex;gap:4px;align-items:center}
 .cty.plan{border-color:rgba(63,208,201,.5);background:rgba(63,208,201,.1);color:#8ff0ea}
+button.cty{cursor:pointer;text-transform:none;letter-spacing:0;font-weight:500;min-height:0}
+.cty.past{border-color:rgba(236,210,154,.45);background:rgba(236,210,154,.07);color:#ecd29a;border-style:dashed}
+.cty.sel{outline:2px solid #ff5d73;outline-offset:1px}
+.st-map{width:100%;display:block;border-radius:12px;cursor:pointer;margin-bottom:6px;border:1px solid var(--line)}
+.st-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:8px}.st-legend span{display:inline-flex;align-items:center;gap:5px}
+.st-legend .lg{width:12px;height:12px;border-radius:3px;display:inline-block}.lg.done{background:rgba(226,184,74,.9)}.lg.past{background:rgba(236,210,154,.55)}.lg.plan{background:rgba(63,208,201,.5)}
+.st-info{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.sti-h{display:flex;align-items:center;justify-content:space-between}.sti-h b{font-family:var(--serif);font-size:18px;font-weight:500;color:var(--head)}.sti-h .x{border:0;background:none;color:var(--faint);padding:4px}
+.sti-l{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.sti-t{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:7px 10px;border-radius:10px;text-transform:none;letter-spacing:0;font-weight:600}
+.sti-t>span{flex:1}.sti-t small{display:block;font-weight:400;color:var(--faint);font-size:11.5px}.sti-t>.ti:first-child{color:var(--gold2)}
+.sti-past .check{margin:6px 0}.sti-f{display:grid;gap:6px;grid-template-columns:1fr 2fr}
+.sti-hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.st-add{display:flex;gap:6px;margin-top:6px}.st-add input{flex:1}
 .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .bdg{border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;background:var(--card)}
 .bdg-ic{position:relative;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--bc);background:color-mix(in srgb,var(--bc) 18%,transparent);color:var(--bc)}
