@@ -1,10 +1,10 @@
 // Service Worker: macht den Reiseplaner installierbar und offline nutzbar.
 // Bei jedem Update: CACHE-Nummer erhöhen (sonst sehen Handys bis zu einen Tag lang die alte Version).
-const CACHE = 'reiseplaner-v43';
+const CACHE = 'reiseplaner-v44';
 const CDN_CACHE = 'reiseplaner-cdn-v1';
 const TILE_CACHE = 'reiseplaner-karten-v1';
 const FILES = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './app.css', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
 // Bibliotheken und Schriften von diesen Adressen werden für offline mitgespeichert
