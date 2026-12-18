@@ -317,6 +317,8 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .tr-line .ti{font-size:13px;flex:none}
 .tr-line.tr-sm{margin:2px 0 1px;font-size:11.5px}
 .tr-line[hidden]{display:none}
+.mq-run{text-overflow:clip!important}
+.stay .nm{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tr-line span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Art der Unterkunft */
 .kind-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;margin-bottom:4px}
@@ -331,6 +333,13 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .icon-pick .wp-h{grid-column:1/-1;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:4px 4px 2px}
 .icon-pick button{font-size:10.5px!important;min-width:0!important;white-space:normal;line-height:1.15;padding:7px 3px!important;text-align:center}
 .icon-pick button .ti{font-size:21px!important;color:var(--gold)}
+.icon-pick{width:min(380px,94vw)!important;max-height:min(72vh,560px)!important}
+.icon-pick .ip-search{grid-column:1/-1;position:sticky;top:-6px;z-index:2;background:var(--card);padding:4px 0 6px;display:flex;align-items:center;gap:6px}
+.icon-pick .ip-search .ti{position:absolute;left:10px;color:var(--faint);font-size:15px}
+.icon-pick .ip-search input{padding:8px 10px 8px 32px;font-size:13px;border-radius:9px}
+.icon-pick .ip-g{margin-top:8px!important;color:var(--gold2)!important}
+.icon-pick .ip-none{grid-column:1/-1;font-size:12px;color:var(--faint);padding:8px}
+.icon-pick button[hidden],.icon-pick .wp-h[hidden]{display:none!important}
 /* Notiz / Öffnungszeiten */
 .dlg-sub{display:block;font-family:var(--sans);font-size:13px;color:var(--faint);font-weight:400;margin-top:2px}
 #noteText{width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;font-size:14px;line-height:1.5;resize:vertical;outline:none}
@@ -1890,7 +1899,7 @@ $('#searchForm').onsubmit = async e => {
       const where = p.display_name.split(',').map(x => x.trim()).filter(x => x && !same(x)).slice(0, 3).join(', ');
       const ll = [+p.lat, +p.lon];
       const cm = L.circleMarker(ll, { radius: 7, color: '#ff7aa2', fillColor: '#ff7aa2', fillOpacity: .35, weight: 2 }).addTo(searchLayer).bindTooltip(name + (other ? ` (${other})` : ''));
-      const sym = osmIcon(p.category, p.type), oh = p.extratags?.opening_hours;
+      const sym = osmIcon(p.category, p.type, { ...(p.extratags || {}), name }), oh = p.extratags?.opening_hours;
       const li = document.createElement('li');
       li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b><small class="trl"${other ? '' : ' hidden'}>${ti('language')} <em>${other ? 'Original: ' + esc(other) : ''}</em></small><small>${esc(where || p.display_name)}</small></span>
         <button type="button" class="mk" title="Auf die Merkliste" aria-label="Auf die Merkliste">${ti('bookmark')}</button><button type="button" class="add">${ti('plus', esc(targetLabel()))}</button>`;
@@ -2029,6 +2038,54 @@ function highlightStop(id, on, pan){
     if (pan) { const o = fitOpts(); map.panInside(m.getLatLng(), { paddingTopLeft: [40, 60], paddingBottomRight: [40, o.paddingBottomRight[1] + 40] }); m.openTooltip(); }
   }
 }
+// ---------- Lauftext für zu lange Namen ----------
+// PC: Maus kurz darauf halten → der Name läuft von links nach rechts durch (und zurück). Handy: Antippen der Karte.
+const MQ_SEL = '.stop input.name, .tr-line span, .idea .tx b, .idea .tx small, .stay .nm, .day-stay';
+const mqFull = el => el.matches('input') ? el.value : el.textContent.trim();
+function stopMarquee(el){
+  if (!el?._mq) return;
+  cancelAnimationFrame(el._mq.raf); clearTimeout(el._mq.t);
+  el._mq = null; el.scrollLeft = 0; el.classList.remove('mq-run');
+}
+function runMarquee(el){
+  if (!el || el._mq) return;
+  if (el.matches('input') && document.activeElement === el) return;      // beim Tippen nicht stören
+  const dist = el.scrollWidth - el.clientWidth;
+  if (dist < 4) return;                                                  // passt komplett – nichts zu tun
+  el.classList.add('mq-run');
+  const speed = 55, there = dist / speed * 1000, back = Math.min(1200, there * .5);
+  const st = el._mq = { raf: 0, t: 0 };
+  const anim = (from, to, ms, done) => {
+    const t0 = performance.now();
+    const step = now => {
+      if (el._mq !== st) return;
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      el.scrollLeft = from + (to - from) * e;
+      if (k < 1) st.raf = requestAnimationFrame(step); else done?.();
+    };
+    st.raf = requestAnimationFrame(step);
+  };
+  st.t = setTimeout(() => anim(0, dist, there, () => { st.t = setTimeout(() => anim(dist, 0, back, () => stopMarquee(el)), 1100); }), 250);
+}
+// PC: beim Darüberhalten
+let mqTimer = null;
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest?.(MQ_SEL); if (!el) return;
+  if (!el.title || el._mqTitle) { el.title = mqFull(el); el._mqTitle = true; }    // ganzer Name auch als Hinweis
+  clearTimeout(mqTimer); mqTimer = setTimeout(() => runMarquee(el), 450);
+});
+document.addEventListener('mouseout', e => {
+  const el = e.target.closest?.(MQ_SEL); if (!el || el.contains(e.relatedTarget)) return;
+  clearTimeout(mqTimer); stopMarquee(el);
+});
+document.addEventListener('focusin', e => { if (e.target.matches?.('.stop input.name')) stopMarquee(e.target); });
+// Handy: Antippen von Übersetzung, Merkliste oder Unterkunftszeile
+document.addEventListener('click', e => {
+  if (!matchMedia('(hover:none)').matches) return;
+  const el = e.target.closest?.(MQ_SEL); if (el && !el.matches('input')) runMarquee(el);
+}, true);
+const marqueeCard = card => card?.querySelectorAll('input.name, .tr-line span').forEach((el, i) => setTimeout(() => runMarquee(el), i * 300));
+
 // Klick in die Karte hebt die Hervorhebung wieder auf
 map.on('click', () => { if (hlId) highlightStop(hlId, false); });
 
@@ -2154,46 +2211,95 @@ function render(){
 }
 
 // ---------- Symbole für Stopps ----------
+// g = Gruppe in der Auswahl. Schlüssel bleiben dauerhaft gleich (sie stehen in den gespeicherten Reisen).
+const ICON_GROUPS = { sight: 'Sehenswertes & Kultur', shop: 'Einkaufen', food: 'Essen & Trinken', fun: 'Freizeit & Natur', travel: 'Unterwegs & Service' };
 const STOP_ICONS = {
-  sight:    { label: 'Sehenswürdigkeit', icon: 'building-monument' },
-  museum:   { label: 'Museum',           icon: 'building-bank' },
-  castle:   { label: 'Burg & Schloss',   icon: 'building-castle' },
-  church:   { label: 'Kirche',           icon: 'building-church' },
-  view:     { label: 'Aussicht',         icon: 'binoculars' },
-  park:     { label: 'Park & Garten',    icon: 'trees' },
-  beach:    { label: 'Strand',           icon: 'beach' },
-  hike:     { label: 'Wandern',          icon: 'trekking' },
-  pool:     { label: 'Baden',            icon: 'swimming' },
-  zoo:      { label: 'Zoo & Tiere',      icon: 'paw' },
-  fun:      { label: 'Freizeitpark',     icon: 'carousel-horizontal' },
-  arcade:   { label: 'Arcade-Halle',     icon: 'device-gamepad-2' },
-  theater:  { label: 'Theater & Show',   icon: 'masks-theater' },
-  cinema:   { label: 'Kino',             icon: 'movie' },
-  restaurant:{ label: 'Restaurant',      icon: 'tools-kitchen-2' },
-  cafe:     { label: 'Café',             icon: 'coffee' },
-  icecream: { label: 'Eis',              icon: 'ice-cream' },
-  bar:      { label: 'Bar & Nachtleben', icon: 'glass-cocktail' },
-  market:   { label: 'Supermarkt',       icon: 'shopping-cart' },
-  shop:     { label: 'Shopping',         icon: 'shopping-bag' },
-  bazaar:   { label: 'Markt',            icon: 'building-store' },
-  hotel:    { label: 'Unterkunft',       icon: 'bed' },
-  station:  { label: 'Bahnhof',          icon: 'train' },
-  airport:  { label: 'Flughafen',        icon: 'plane' },
-  parking:  { label: 'Parken',           icon: 'parking' },
-  fuel:     { label: 'Tankstelle',       icon: 'gas-station' },
-  photo:    { label: 'Fotospot',         icon: 'camera' },
-  other:    { label: 'Sonstiges',        icon: 'map-pin' }
+  sight:      { g: 'sight', label: 'Sehenswürdigkeit', icon: 'building-monument' },
+  museum:     { g: 'sight', label: 'Museum',           icon: 'building-bank' },
+  temple:     { g: 'sight', label: 'Tempel',           icon: 'building-pavilion' },
+  shrine:     { g: 'sight', label: 'Schrein',          icon: 'torii' },
+  church:     { g: 'sight', label: 'Kirche',           icon: 'building-church' },
+  castle:     { g: 'sight', label: 'Burg & Schloss',   icon: 'building-castle' },
+  samurai:    { g: 'sight', label: 'Samurai & Geschichte', icon: 'swords' },
+  bridge:     { g: 'sight', label: 'Brücke',           icon: 'building-bridge' },
+  lighthouse: { g: 'sight', label: 'Leuchtturm',       icon: 'building-lighthouse' },
+  manhole:    { g: 'sight', label: 'Gullideckel',      icon: 'circle-dot' },
+  view:       { g: 'sight', label: 'Aussicht',         icon: 'binoculars' },
+  photo:      { g: 'sight', label: 'Fotospot',         icon: 'camera' },
+  mall:       { g: 'shop',  label: 'Mall',             icon: 'building-store' },
+  shop:       { g: 'shop',  label: 'Shopping',         icon: 'shopping-bag' },
+  market:     { g: 'shop',  label: 'Supermarkt',       icon: 'shopping-cart' },
+  bazaar:     { g: 'shop',  label: 'Markt',            icon: 'basket' },
+  flea:       { g: 'shop',  label: 'Flohmarkt',        icon: 'hanger' },
+  anime:      { g: 'shop',  label: 'Anime-Shop',       icon: 'robot' },
+  records:    { g: 'shop',  label: 'Plattenladen',     icon: 'vinyl' },
+  books:      { g: 'shop',  label: 'Buchladen',        icon: 'books' },
+  souvenir:   { g: 'shop',  label: 'Souvenirs',        icon: 'gift' },
+  restaurant: { g: 'food',  label: 'Restaurant',       icon: 'tools-kitchen-2' },
+  ramen:      { g: 'food',  label: 'Ramen & Nudeln',   icon: 'bowl-chopsticks' },
+  sushi:      { g: 'food',  label: 'Sushi & Fisch',    icon: 'fish' },
+  pizza:      { g: 'food',  label: 'Pizza',            icon: 'pizza' },
+  cafe:       { g: 'food',  label: 'Café',             icon: 'coffee' },
+  bakery:     { g: 'food',  label: 'Bäckerei',         icon: 'bread' },
+  icecream:   { g: 'food',  label: 'Eis',              icon: 'ice-cream' },
+  sweets:     { g: 'food',  label: 'Süßes',            icon: 'candy' },
+  beer:       { g: 'food',  label: 'Bier & Brauerei',  icon: 'beer' },
+  bar:        { g: 'food',  label: 'Bar & Nachtleben', icon: 'glass-cocktail' },
+  park:       { g: 'fun',   label: 'Park & Garten',    icon: 'trees' },
+  blossom:    { g: 'fun',   label: 'Kirschblüte',      icon: 'cherry' },
+  beach:      { g: 'fun',   label: 'Strand',           icon: 'beach' },
+  mountain:   { g: 'fun',   label: 'Berg & Gipfel',    icon: 'mountain' },
+  hike:       { g: 'fun',   label: 'Wandern',          icon: 'trekking' },
+  sunset:     { g: 'fun',   label: 'Sonnenuntergang',  icon: 'sunset-2' },
+  pool:       { g: 'fun',   label: 'Baden',            icon: 'swimming' },
+  onsen:      { g: 'fun',   label: 'Onsen & Therme',   icon: 'bath' },
+  boat:       { g: 'fun',   label: 'Bootstour',        icon: 'sailboat' },
+  bike:       { g: 'fun',   label: 'Fahrradverleih',   icon: 'bike' },
+  zoo:        { g: 'fun',   label: 'Zoo & Tiere',      icon: 'paw' },
+  animalcafe: { g: 'fun',   label: 'Tier-Café',        icon: 'cat' },
+  fun:        { g: 'fun',   label: 'Freizeitpark',     icon: 'carousel-horizontal' },
+  arcade:     { g: 'fun',   label: 'Arcade-Halle',     icon: 'device-gamepad-2' },
+  karaoke:    { g: 'fun',   label: 'Karaoke',          icon: 'microphone-2' },
+  theater:    { g: 'fun',   label: 'Theater & Show',   icon: 'masks-theater' },
+  concert:    { g: 'fun',   label: 'Konzert',          icon: 'music' },
+  cinema:     { g: 'fun',   label: 'Kino',             icon: 'movie' },
+  stadium:    { g: 'fun',   label: 'Stadion',          icon: 'ball-football' },
+  planetarium:{ g: 'fun',   label: 'Planetarium',      icon: 'planet' },
+  info:       { g: 'travel', label: 'Touristen-Info',  icon: 'info-square-rounded' },
+  station:    { g: 'travel', label: 'Bahnhof',         icon: 'train' },
+  airport:    { g: 'travel', label: 'Flughafen',       icon: 'plane' },
+  harbor:     { g: 'travel', label: 'Hafen & Fähre',   icon: 'anchor' },
+  hotel:      { g: 'travel', label: 'Unterkunft',      icon: 'bed' },
+  tickets:    { g: 'travel', label: 'Tickets abholen', icon: 'ticket' },
+  atm:        { g: 'travel', label: 'Geldautomat',     icon: 'cash' },
+  pharmacy:   { g: 'travel', label: 'Apotheke',        icon: 'pill' },
+  parking:    { g: 'travel', label: 'Parken',          icon: 'parking' },
+  fuel:       { g: 'travel', label: 'Tankstelle',      icon: 'gas-station' },
+  other:      { g: 'travel', label: 'Sonstiges',       icon: 'map-pin' }
 };
-// Ortsart aus OpenStreetMap (Nominatim „category“/„type“) → passendes Symbol
-function osmIcon(cat, type){
-  const t = type || '', c = cat || '';
+// Ortsart aus OpenStreetMap (Nominatim „category“/„type“, dazu Zusatzangaben wie religion/cuisine) → passendes Symbol
+function osmIcon(cat, type, extra = {}){
+  const t = type || '', c = cat || '', rel = extra.religion || '', cui = String(extra.cuisine || '');
+  if (t === 'place_of_worship' || t === 'temple' || t === 'shrine') {
+    if (rel === 'shinto' || t === 'shrine') return 'shrine';
+    if (['buddhist', 'hindu', 'jain', 'sikh', 'taoist'].includes(rel) || t === 'temple') return 'temple';
+    return 'church';
+  }
+  if ((t === 'restaurant' || t === 'fast_food') && /ramen|noodle/.test(cui)) return 'ramen';
+  if ((t === 'restaurant' || t === 'fast_food') && /sushi|seafood|fish/.test(cui)) return 'sushi';
+  if ((t === 'restaurant' || t === 'fast_food') && /pizza/.test(cui)) return 'pizza';
+  if (t === 'cafe' && /cat|animal/.test(cui + String(extra.name || ''))) return 'animalcafe';
   const M = { museum: 'museum', gallery: 'museum', artwork: 'sight', attraction: 'sight', monument: 'sight', memorial: 'sight', ruins: 'sight', archaeological_site: 'sight',
-    castle: 'castle', fort: 'castle', palace: 'castle', place_of_worship: 'church', church: 'church', cathedral: 'church', chapel: 'church', basilica: 'church', mosque: 'church', temple: 'church',
-    viewpoint: 'view', park: 'park', garden: 'park', nature_reserve: 'park', beach: 'beach', peak: 'hike', swimming_pool: 'pool', water_park: 'pool', zoo: 'zoo', aquarium: 'zoo',
-    theme_park: 'fun', amusement_arcade: 'arcade', theatre: 'theater', arts_centre: 'theater', cinema: 'cinema', restaurant: 'restaurant', fast_food: 'restaurant', food_court: 'restaurant',
-    cafe: 'cafe', ice_cream: 'icecream', bar: 'bar', pub: 'bar', nightclub: 'bar', biergarten: 'bar', supermarket: 'market', convenience: 'market', marketplace: 'bazaar',
-    mall: 'shop', department_store: 'shop', clothes: 'shop', gift: 'shop', hotel: 'hotel', hostel: 'hotel', guest_house: 'hotel', apartment: 'hotel', camp_site: 'hotel',
-    station: 'station', halt: 'station', aerodrome: 'airport', parking: 'parking', fuel: 'fuel' };
+    castle: 'castle', fort: 'castle', palace: 'castle', cathedral: 'church', church: 'church', chapel: 'church', basilica: 'church', mosque: 'church',
+    bridge: 'bridge', lighthouse: 'lighthouse', viewpoint: 'view', park: 'park', garden: 'park', nature_reserve: 'park', beach: 'beach', peak: 'mountain', volcano: 'mountain',
+    swimming_pool: 'pool', water_park: 'pool', public_bath: 'onsen', hot_spring: 'onsen', spa: 'onsen', zoo: 'zoo', aquarium: 'zoo', theme_park: 'fun', amusement_arcade: 'arcade',
+    karaoke_box: 'karaoke', theatre: 'theater', arts_centre: 'theater', music_venue: 'concert', concert_hall: 'concert', cinema: 'cinema', stadium: 'stadium', planetarium: 'planetarium',
+    restaurant: 'restaurant', fast_food: 'restaurant', food_court: 'restaurant', cafe: 'cafe', bakery: 'bakery', pastry: 'bakery', ice_cream: 'icecream', confectionery: 'sweets', chocolate: 'sweets',
+    brewery: 'beer', biergarten: 'beer', pub: 'beer', bar: 'bar', nightclub: 'bar', supermarket: 'market', convenience: 'market', marketplace: 'bazaar', greengrocer: 'bazaar',
+    mall: 'mall', department_store: 'mall', second_hand: 'flea', anime: 'anime', games: 'anime', video_games: 'anime', music: 'records', books: 'books', gift: 'souvenir',
+    clothes: 'shop', shoes: 'shop', boutique: 'shop', hotel: 'hotel', hostel: 'hotel', guest_house: 'hotel', apartment: 'hotel', camp_site: 'hotel',
+    information: 'info', station: 'station', halt: 'station', aerodrome: 'airport', ferry_terminal: 'harbor', marina: 'harbor', harbour: 'harbor',
+    bicycle_rental: 'bike', boat_rental: 'boat', atm: 'atm', bank: 'atm', bureau_de_change: 'atm', pharmacy: 'pharmacy', parking: 'parking', fuel: 'fuel' };
   if (M[t]) return M[t];
   if (c === 'shop') return 'shop';
   if (c === 'historic') return 'sight';
@@ -2305,10 +2411,23 @@ function openIconPicker(btn, s){
   closeModePicker();
   const menu = document.createElement('div');
   menu.className = 'mode-pick icon-pick'; menu.id = 'modePick';
-  menu.innerHTML = `<div class="wp-h">Was ist „${esc(s.name)}“?</div>` + Object.entries(STOP_ICONS).map(([k, v]) =>
-    `<button type="button" data-k="${k}" class="${s.icon === k ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('')
+  menu.innerHTML = `<div class="wp-h">Was ist „${esc(s.name)}“?</div>
+    <div class="ip-search">${ti('search')}<input type="search" placeholder="Symbol suchen, z. B. Tempel" aria-label="Symbol suchen"></div>`
+    + Object.entries(ICON_GROUPS).map(([g, gl]) => `<div class="wp-h ip-g" data-g="${g}">${gl}</div>` + Object.entries(STOP_ICONS).filter(([, v]) => v.g === g).map(([k, v]) =>
+      `<button type="button" data-k="${k}" data-g="${g}" data-q="${esc((v.label + ' ' + k).toLowerCase())}" class="${s.icon === k ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('')).join('')
+    + `<div class="ip-none" hidden>Nichts gefunden – „Sonstiges“ passt immer.</div>`
     + (s.icon ? `<button type="button" data-k="" style="grid-column:1/-1;flex-direction:row!important">${ti('x')}<span>Kein Symbol</span></button>` : '');
   document.body.appendChild(menu);
+  // Suchfeld: Symbole filtern, leere Gruppen ausblenden
+  const si = menu.querySelector('.ip-search input');
+  si.oninput = () => {
+    const q = si.value.trim().toLowerCase();
+    menu.querySelectorAll('button[data-q]').forEach(b => b.hidden = !!q && !b.dataset.q.includes(q));
+    menu.querySelectorAll('.ip-g').forEach(h => h.hidden = ![...menu.querySelectorAll(`button[data-g="${h.dataset.g}"]`)].some(b => !b.hidden));
+    menu.querySelector('.ip-none').hidden = [...menu.querySelectorAll('button[data-q]')].some(b => !b.hidden);
+  };
+  si.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); [...menu.querySelectorAll('button[data-q]')].find(b => !b.hidden)?.click(); } if (e.key === 'Escape') closeModePicker(); };
+  if (matchMedia('(hover:hover)').matches) setTimeout(() => si.focus(), 30);
   const r = btn.getBoundingClientRect();
   menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px';
   menu.style.top = (r.bottom + 6 + menu.offsetHeight > innerHeight ? Math.max(8, r.top - menu.offsetHeight - 6) : r.bottom + 6) + 'px';
@@ -2490,6 +2609,7 @@ function stopCard(s, num, ds, color){
   card.addEventListener('click', e => {
     if (e.target.closest('button,a,input,select,textarea,.handle,.vid')) return;
     highlightStop(s.id, true, true);
+    marqueeCard(card);
   });
   const daySel = wrap.querySelector('.daysel');
   if (daySel) daySel.onchange = e => {
