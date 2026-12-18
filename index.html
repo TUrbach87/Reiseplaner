@@ -5533,6 +5533,7 @@ function routeSketch(route, n){
 const kmBetween = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon); return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2)); };
 
 async function buildPrint(t, parts, withPhotos){
+  const pIc = k => k ? `<span class="pi" title="${esc(k.label)}"><i class="ti ti-${k.icon}"></i></span>` : '';
   const ds = days(), n = ds.length, route = routed(), on = k => parts.includes(k);
   const cover = await tripImage(t.id);
   const h2 = (k, extra = '') => `<h2><span class="ic">${PRINT_PARTS[k].label}</span>${extra}</h2>`;
@@ -5544,7 +5545,7 @@ async function buildPrint(t, parts, withPhotos){
   if (on('plan')) {
     const rows = route.map((s, i) => {
       const d = n ? effDay(s, n) : null, m = i ? MODES[legMode(s)] : null;
-      return `<tr><td class="no" style="--c:${n ? dayColor(d) : COLORS[0]}"><b>${i + 1}</b></td><td><b>${esc(s.name)}</b>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}</td>
+      return `<tr><td class="no" style="--c:${n ? dayColor(d) : COLORS[0]}"><b>${i + 1}</b></td><td>${pIc(STOP_ICONS[s.icon])}<b>${esc(s.name)}</b>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.hours?.days && d ? `<div class="note">🕑 ${WD[visitWeekday(s)]} ${dayHoursText(s.hours.days[visitWeekday(s)])}</div>` : ''}</td>
         <td>${d ? `Tag ${d}<br><small>${esc(ds[d - 1]?.date || '')}</small>` : '<small>ohne Tag</small>'}</td><td>${m ? `${m.label}<br><small>ca. ${Math.round(kmBetween(route[i - 1], s))} km Luftlinie</small>` : '<small>Start</small>'}</td></tr>`;
     }).join('');
     const ideasOnly = t.stops.filter(s => !route.includes(s));
@@ -5561,15 +5562,15 @@ async function buildPrint(t, parts, withPhotos){
       const fl = (t.flights || []).filter(f => f.date === date);
       inner += `<div class="day"><div class="dh"><span class="dot" style="background:${dayColor(d.i)}"></span><b>Tag ${d.i}</b> · ${new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${w ? `<span class="wx">${w.icon} ${esc(w.main)}</span>` : ''}</div>
         <ul>${fl.map(f => `<li>✈ ${esc(flightTitle(f))}${f.dep ? ` · ab ${f.dep}` : ''}${f.arr ? ` · an ${f.arr}` : ''}${f.no ? ` · ${esc(f.no)}` : ''}</li>`).join('')}
-        ${stops.length ? stops.map(s => { const i = route.indexOf(s), m = i ? MODES[legMode(s)] : null; return `<li><span class="box"></span>${m ? `<small>${m.label} →</small> ` : ''}<b>${esc(s.name)}</b>${s.note ? ` – <i>${esc(s.note)}</i>` : ''}</li>`; }).join('') : '<li class="none">frei</li>'}</ul>
-        ${d.i < n ? `<div class="night">🌙 ${stay ? `${esc(stay.name)}${stay.addr ? `, ${esc(stay.addr)}` : ''}${stay.booked ? ' (gebucht)' : ' (noch nicht gebucht)'}` : '<b class="miss">noch keine Unterkunft</b>'}</div>` : ''}</div>`;
+        ${stops.length ? stops.map(s => { const i = route.indexOf(s), m = i ? MODES[legMode(s)] : null; return `<li><span class="box"></span>${m ? `<small>${m.label} →</small> ` : ''}${pIc(STOP_ICONS[s.icon])}<b>${esc(s.name)}</b>${s.hours?.days ? ` <small class="oh">${dayHoursText(s.hours.days[visitWeekday(s)])}</small>` : ''}${s.note ? ` – <i>${esc(s.note)}</i>` : ''}</li>`; }).join('') : '<li class="none">frei</li>'}</ul>
+        ${d.i < n ? `<div class="night">🌙 ${stay ? `${pIc(STAY_KINDS[stay.kind])}${esc(stay.name)}${stay.addr ? `, ${esc(stay.addr)}` : ''}${stay.booked ? ' (gebucht)' : ' (noch nicht gebucht)'}` : '<b class="miss">noch keine Unterkunft</b>'}</div>` : ''}</div>`;
     }
     body += box('days', inner);
   }
   if (on('stays')) {
     const list = (t.stays || []).slice().sort((a, b) => a.from.localeCompare(b.from));
     const nl = nightList(), miss = nl.filter(x => !x.stays.length);
-    body += box('stays', list.length ? `<table><thead><tr><th>Unterkunft</th><th>Zeitraum</th><th>Nächte</th><th>Status</th><th class="r">Preis</th></tr></thead><tbody>${list.map(y => `<tr><td><b>${esc(y.name)}</b>${y.addr ? `<div class="note">${esc(y.addr)}</div>` : ''}${y.note ? `<div class="note">${esc(y.note)}</div>` : ''}${y.link ? `<div class="note link">${esc(y.link)}</div>` : ''}</td>
+    body += box('stays', list.length ? `<table><thead><tr><th>Unterkunft</th><th>Zeitraum</th><th>Nächte</th><th>Status</th><th class="r">Preis</th></tr></thead><tbody>${list.map(y => `<tr><td>${pIc(STAY_KINDS[y.kind])}<b>${esc(y.name)}</b>${STAY_KINDS[y.kind] ? ` <small class="kind">${esc(STAY_KINDS[y.kind].label)}</small>` : ''}${y.addr ? `<div class="note">${esc(y.addr)}</div>` : ''}${y.note ? `<div class="note">${esc(y.note)}</div>` : ''}${y.link ? `<div class="note link">${esc(y.link)}</div>` : ''}</td>
       <td>${wd(y.from)} ${dm(y.from)} –<br>${wd(y.to)} ${dm(y.to)}</td><td>${nightsBetween(y.from, y.to)}</td><td>${y.booked ? '✔ gebucht' : 'offen'}</td><td class="r">${y.price != null ? fmtEur(y.price) : ''}</td></tr>`).join('')}</tbody></table>
       ${miss.length ? `<p class="warn">Ohne Unterkunft: ${miss.map(x => `${wd(x.date)} ${dm(x.date)}`).join(', ')}</p>` : ''}` : empty('Noch keine Unterkunft eingetragen.'), nl.length ? `${nl.length - miss.length} von ${nl.length} Nächten` : '');
   }
@@ -5595,7 +5596,7 @@ async function buildPrint(t, parts, withPhotos){
   }
   if (on('ideas')) {
     const l = t.ideas || [];
-    body += box('ideas', l.length ? `<ul class="chk">${l.map(i => `<li><span class="box${i.done ? ' x' : ''}"></span><b>${esc(i.name)}</b>${i.note ? ` <small>· ${esc(i.note)}</small>` : ''}</li>`).join('')}</ul>` : empty('Die Merkliste ist leer.'));
+    body += box('ideas', l.length ? `<ul class="chk">${l.map(i => `<li><span class="box${i.done ? ' x' : ''}"></span>${pIc(STOP_ICONS[i.icon])}<b>${esc(i.name)}</b>${i.note ? ` <small>· ${esc(i.note)}</small>` : ''}</li>`).join('')}</ul>` : empty('Die Merkliste ist leer.'));
   }
   if (on('journal')) {
     let inner = '';
@@ -5608,7 +5609,7 @@ async function buildPrint(t, parts, withPhotos){
     }
     body += box('journal', inner || empty('Noch keine Tagebucheinträge.'));
   }
-  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(tripTitle(t))} – Druckansicht</title>
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(tripTitle(t))} – Druckansicht</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
 @page{size:A4;margin:14mm}
 body{font-family:'Segoe UI',Arial,sans-serif;max-width:860px;margin:0 auto;padding:20px 22px 60px;color:#222;line-height:1.45;background:#fff;font-size:13.5px}
@@ -5638,6 +5639,8 @@ ul.chk{list-style:none;padding:0;margin:0}ul.chk li{display:flex;gap:8px;align-i
 table.cats{width:auto;min-width:50%}
 .jd{break-inside:avoid-page;margin-bottom:14px}.jd p{margin:4px 0}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:6px}
 figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:6px;display:block}figcaption{font-size:11px;color:#6d6250}
+.pi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#f3ead6;color:#8a6420;margin-right:6px;vertical-align:-4px;flex:none}.pi .ti{font-size:14px;line-height:1}
+small.oh{color:#2f7d4a;font-size:11px}small.kind{color:#7a6d55;font-size:11px}
 .foot{margin-top:30px;font-size:10px;color:#9a8f7a;text-align:center}
 @media print{.bar{display:none}body{padding:0}}
 </style></head><body><div class="bar"><button onclick="close()">Schließen</button><button class="p" onclick="print()">Drucken / als PDF speichern</button></div>${body}
