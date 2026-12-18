@@ -470,6 +470,24 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .tour-lang button,.lang-pick button{padding:8px 16px;border-radius:999px}.tour-lang button.on,.lang-pick button.on{background:var(--gold);color:#111;border-color:var(--gold)}
 .tour-home{text-align:left}.tour-home label{display:flex;align-items:center;gap:6px;margin-bottom:4px}.tour-home .row{display:flex;gap:6px}.tour-home input{flex:1}
 .tour-home .results li{cursor:pointer}.tour-home .results li.ok{color:#22c55e;cursor:default}
+/* Eigene Sammlungen */
+.kind-pick .own-add{border-style:dashed!important;color:var(--gold2)}
+.own-form{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:8px 0}
+.own-h{font-weight:600;color:var(--head);margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.own-pre{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.own-pre small{width:100%;color:var(--faint);font-size:11.5px}
+.own-pre button{font-size:12px;padding:4px 10px;border-radius:999px;text-transform:none;letter-spacing:0;min-height:0}
+.own-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;margin:8px 0}
+.own-icons button{height:34px;padding:0;display:grid;place-items:center;font-size:18px;min-height:0}.own-icons button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.own-bar{display:flex;gap:8px;align-items:center}
+.own-row{display:flex;align-items:center;gap:9px;padding:6px 2px;border-top:1px solid var(--line)}.own-row>span{flex:1}.own-row small{display:block;color:var(--faint);font-size:11px}.own-row .x{border:0;background:none;color:var(--faint);padding:4px}
+/* Reisefilm: Übersetzung */
+.pl-stop .t small{display:block;font:500 10.5px var(--sans);color:var(--c);opacity:.95;margin-top:1px}
+.pl-tr{font-size:.82em;opacity:.75}
+/* Schulferien */
+.sch-reg{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.hol-it.school>.ti{color:#8fb8ff}.hol-it.school.hit{border-color:rgba(143,184,255,.5)}
+.sch-me{font-size:10.5px;background:rgba(143,184,255,.18);color:#bcd4ff;border-radius:999px;padding:1px 7px;margin-left:4px}
+.day-head .hol.school{background:rgba(143,184,255,.16);color:#bcd4ff;border-color:rgba(143,184,255,.45)}
 /* Reise-Check */
 .chk-head{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px}
 .chk-head b{display:block;font-size:15px;color:var(--head)}.chk-head small{color:var(--faint);font-size:12px}

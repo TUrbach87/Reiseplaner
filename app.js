@@ -2430,7 +2430,7 @@ async function plDayTransition(g, gi, groups, bounds, token){
   const t = state, n = days().length, date = addDaysIso(t.start, g.d.i - 1);
   const long = new Date(date + 'T12:00').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
   const p = dayPlace(g.d.i, n), wxe = p && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
-  const places = g.stops.map(s => esc(s.name)).slice(0, 3).join(' · ');
+  const places = g.stops.slice(0, 3).map(s => esc(s.name) + (filmTr(s) ? ` <span class="pl-tr">${esc(filmTr(s))}</span>` : '')).join(' · ');
   let night = '';
   if (gi > 0) {
     const prevI = groups[gi - 1].d.i, nights = g.d.i - prevI;
@@ -2492,9 +2492,11 @@ async function plLeg(leg, color, token, layer = P.layer){
   line.setLatLngs(pts); casing.setLatLngs(pts);
   layer.removeLayer(mover);
 }
+// Übersetzung zum Ortsnamen für den Film: Originalname (Landessprache), sonst deutsche Übersetzung bzw. Name in Landessprache
+const filmTr = s => { const n = String(s.name || '').toLowerCase(); const t = [s.local, s.trans, s.localMt].find(x => x && x.toLowerCase() !== n); return t || ''; };
 function plStopPin(s, num, color){
   L.marker([s.lat, s.lon], { interactive: false, zIndexOffset: 1500, icon: L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [14, 14],
-    html: `<div class="pl-stop" style="--c:${color}"><span class="n">${num}</span><span class="t">${esc(s.name)}</span></div>` }) }).addTo(P.layer);
+    html: `<div class="pl-stop" style="--c:${color}"><span class="n">${num}</span><span class="t">${esc(s.name)}${filmTr(s) ? `<small>${esc(filmTr(s))}</small>` : ''}</span></div>` }) }).addTo(P.layer);
 }
 async function plPhotos(date, token){
   const ps = (journal()[date]?.photos || []).slice(0, 4);
@@ -4539,9 +4541,13 @@ document.querySelectorAll('.col-views button').forEach(b => b.onclick = () => { 
 // Dialog
 let colEdit = null, colKind = 'manholecard', colLoc = null, colPhoto = null, colPhotoNew = null;
 function renderColKinds(){
-  $('#colKinds').innerHTML = Object.entries(COLLECT_GROUPS).map(([g, gl]) => `<div class="kind-g">${gl}</div>` + Object.entries(COLLECT_KINDS).filter(([, v]) => v.g === g).map(([k, v]) =>
-    `<button type="button" role="radio" aria-checked="${colKind === k}" data-k="${k}" class="${colKind === k ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('')).join('');
-  $('#colKinds').querySelectorAll('button').forEach(b => b.onclick = () => { colKind = b.dataset.k; renderColKinds(); });
+  // Reihenfolge: in Japan zuerst die Japan-Sammlungen, sonst die eigenen
+  const order = state?.country === 'JP' ? ['japan', 'own', 'stamp', 'keep'] : ['own', 'stamp', 'keep', 'japan'];
+  $('#colKinds').innerHTML = order.map(g => `<div class="kind-g">${COLLECT_GROUPS[g]}</div>` + Object.entries(COLLECT_KINDS).filter(([, v]) => v.g === g).map(([k, v]) =>
+    `<button type="button" role="radio" aria-checked="${colKind === k}" data-k="${k}" class="${colKind === k ? 'on' : ''}">${ti(v.icon)}<span>${esc(v.label)}</span></button>`).join('')
+    + (g === 'own' ? `<button type="button" class="own-add">${ti('plus')}<span>${L2('Eigene Sammlung', 'Own collection')}</span></button>` : '')).join('');
+  $('#colKinds').querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { colKind = b.dataset.k; renderColKinds(); });
+  $('#colKinds').querySelector('.own-add').onclick = () => openOwnKindForm(id => { colKind = id; renderColKinds(); });
 }
 function setColLoc(loc, label){
   colLoc = loc;
@@ -4555,7 +4561,8 @@ async function showColPhoto(){
 }
 function openCollect(c, preset = {}){
   colEdit = c || null;
-  colKind = c?.kind || preset.kind || 'manholecard';
+  colKind = c?.kind || preset.kind || (state?.country === 'JP' ? 'manholecard' : ownKinds()[0]?.id || 'stamp');
+  $('#colOwn').hidden = true;
   renderColKinds();
   $('#colHead').innerHTML = `${ti('rubber-stamp')} ${c ? 'Sammel-Eintrag' : 'Neu in der Sammlung'}`;
   $('#colName').value = c?.name || preset.name || '';
@@ -5234,16 +5241,18 @@ async function renderHolidays(){
   $('#holList').innerHTML = !hols.length && !seasons.length ? '<div class="pane-empty">Während deiner Reise sind keine Feiertage – prima!</div>'
     : seasons.map(x => `<div class="hol-it season">${ti('alert-triangle')}<div><b>${esc(x.name)}</b> · ${dm(x.from)}${x.to !== x.from ? '–' + dm(x.to) : ''}<small>${esc(x.tip)}</small></div></div>`).join('')
     + hols.map(h => `<div class="hol-it">${ti('flag')}<div><b data-tr-en="${esc(h.name)}">${esc(h.name)}</b> · ${wd(h.date)} ${dm(h.date)}<small>${esc(h.local)} – Banken, Behörden und manche Läden zu, Ausflugsziele voller</small></div></div>`).join('');
-  $('#holList').querySelectorAll('[data-tr-en]').forEach(async b => { const t = await translateText(b.dataset.trEn, 'en', 'de'); if (t && b.isConnected) b.textContent = t; });
+  if (LANG === 'de') $('#holList').querySelectorAll('[data-tr-en]').forEach(async b => { const t = await translateText(b.dataset.trEn, 'en', 'de'); if (t && b.isConnected) b.textContent = t; });
   updateHolChips();
+  renderSchool();
 }
 function updateHolChips(){
   if (!state) return;
   const list = tripHolidays();
   document.querySelectorAll('.day-head .hol[data-date]').forEach(el => {
     const h = list.filter(x => x.date === el.dataset.date), hol = h.find(x => x.kind === 'hol'), se = h.find(x => x.kind === 'season');
-    el.className = 'hol' + (hol ? '' : se ? ' season' : '');
-    el.textContent = hol ? '🎌 Feiertag' : se ? se.name : '';
+    const sch = !hol && !se && schoolHits.id === state.id && schoolHits.days.has(el.dataset.date);
+    el.className = 'hol' + (hol ? '' : se ? ' season' : sch ? ' school' : '');
+    el.textContent = hol ? '🎌 Feiertag' : se ? se.name : sch ? '🎒 Ferien' : '';
     el.title = h.map(x => x.name + (x.tip ? ' – ' + x.tip : '')).join(' · ');
   });
 }
@@ -6010,8 +6019,8 @@ const HELP = [
         `<p>In the <b>Journal</b> tab every travel day has an entry: mood, text (also by voice input 🎤), photos, videos and <b>voice notes</b>.</p><ul><li>Photos are placed on the right day by their capture date; with GPS they appear on the map.</li><li>Tap a photo: caption, use as cover, <b>create a postcard</b>, save, delete.</li><li>Voice note: tap once to record, again to stop (max. 5 minutes).</li><li>Videos and voice notes stay on the device; photos are synced via Google Drive.</li></ul>`] },
   { id: 'collect', cat: 'memories', icon: 'rubber-stamp', go: 'collect',
     t: ['Sammlung: Gullideckel, Stempel & Co.', 'Collection: manhole covers, stamps & more'], k: 'sammeln gullideckel manhole stempel eki stamp pokemon karte weltkarte collect',
-    b: [`<p>Im Reiter <b>Sammeln</b> hältst du fest, was du sammelst – z. B. japanische Gullideckel und Gullideckel-Karten, Eki-Stempel oder Münzen: mit Foto, Ort, Datum und Nummer. Offene Ziele kannst du vorab eintragen. Die <b>Weltkarte meiner Sammlung</b> zeigt alles aus allen Reisen.</p>`,
-        `<p>In the <b>Collect</b> tab you record what you collect – e.g. Japanese manhole covers and manhole cards, station stamps or coins: with photo, place, date and number. You can add open goals in advance. <b>World map of my collection</b> shows everything from all trips.</p>`] },
+    b: [`<p>Im Reiter <b>Sammeln</b> hältst du fest, was du sammelst – z. B. japanische Gullideckel und Gullideckel-Karten, Eki-Stempel oder Münzen: mit Foto, Ort, Datum und Nummer. Offene Ziele kannst du vorab eintragen. Die <b>Weltkarte meiner Sammlung</b> zeigt alles aus allen Reisen.</p><p>Mit <b>+ Eigene Sammlung</b> legst du eigene Sammel-Arten an – für jedes Land, z. B. Nationalpark-Stempel in den USA, Leuchttürme oder Weingüter.</p>`,
+        `<p>In the <b>Collect</b> tab you record what you collect – e.g. Japanese manhole covers and manhole cards, station stamps or coins: with photo, place, date and number. You can add open goals in advance. <b>World map of my collection</b> shows everything from all trips.</p><p>With <b>+ Own collection</b> you create your own kinds – for any country, e.g. national park stamps in the USA, lighthouses or wineries.</p>`] },
   { id: 'film', cat: 'memories', icon: 'movie', go: 'plan',
     t: ['Reisefilm, Fotobuch, Postkarte, Drucken', 'Trip film, photo book, postcard, printing'], k: 'film video animation musik fotobuch pdf drucken postkarte film music photo book print postcard',
     b: [`<p><b>Film</b> (oben in der Reise) spielt die Route als Animation mit Fotos, Videos und Musik ab. Über <b>Menü → Drucken</b> druckst du eine Übersicht oder ein <b>Fotobuch</b> (eine Seite pro Tag) – im Druckfenster „Als PDF speichern“ wählen. Eine <b>Postkarte</b> erstellst du aus jedem Foto.</p>`,
@@ -6080,7 +6089,7 @@ const TOUR = [
   { icon: 'sun', t: ['4. Unterwegs', '4. On the road'],
     b: ['Die <b>Heute-Ansicht</b> zeigt den Tag, Wetter und Sonnenzeiten, <b>In meiner Nähe</b> findet Sehenswertes und Essen. Bei Regen hilft <b>Plan B</b>. Angesehene Karten funktionieren auch offline.', 'The <b>Today view</b> shows the day, weather and sunrise/sunset; <b>Near me</b> finds sights and food. When it rains, <b>Plan B</b> helps. Maps you have viewed also work offline.'] },
   { icon: 'book', t: ['5. Erinnerungen', '5. Memories'],
-    b: ['Im <b>Tagebuch</b> sammelst du Text, Fotos, Videos und Sprachnotizen. Daraus werden <b>Reisefilm</b>, <b>Fotobuch</b> und <b>Postkarten</b>. Gullideckel & Stempel landen in der <b>Sammlung</b>.', 'In the <b>Journal</b> you collect text, photos, videos and voice notes. They turn into a <b>trip film</b>, <b>photo book</b> and <b>postcards</b>. Manhole covers & stamps go into the <b>Collection</b>.'] },
+    b: ['Im <b>Tagebuch</b> sammelst du Text, Fotos, Videos und Sprachnotizen. Daraus werden ein digitaler <b>Reisefilm</b>, ein <b>Fotobuch</b> und <b>Postkarten</b>. Nach Vorlieben kann man <b>Sammlungen</b> digital erstellen.', 'In the <b>Journal</b> you collect text, photos, videos and voice notes. They turn into a digital <b>trip film</b>, a <b>photo book</b> and <b>postcards</b>. Depending on your interests, you can create digital <b>collections</b>.'] },
   { icon: 'help-circle', t: ['Fragen? Die Hilfe weiß es', 'Questions? Help knows'],
     b: ['Im Reiter <b>Hilfe</b> (und im Menü des Startbildschirms) findest du eine Anleitung zu jeder Funktion – mit Suche. Diese Einführung kannst du dort jederzeit wieder ansehen.', 'The <b>Help</b> tab (and the home-screen menu) has a guide to every feature – with search. You can watch this introduction again there at any time.'], last: true }
 ];
@@ -6161,12 +6170,13 @@ setTimeout(() => {
 const PAST_KEY = 'reiseplaner.pastCountries';
 const pastData = () => { const d = readJson(PAST_KEY, null); return d && Array.isArray(d.list) ? { ...d, wish: Array.isArray(d.wish) ? d.wish : [] } : { updated: 0, list: [], wish: [] }; };
 const cleanPast = d => ({ updated: Number.isFinite(+d?.updated) ? +d.updated : 0,
+  kinds: (Array.isArray(d?.kinds) ? d.kinds : []).filter(k => /^u-[\w-]{1,30}$/.test(k?.id) && str(k.label, 40).trim()).slice(0, 60).map(k => ({ id: k.id, label: str(k.label, 40).trim(), icon: /^[a-z0-9-]{2,40}$/.test(k.icon || '') ? k.icon : 'star' })),
   wish: (Array.isArray(d?.wish) ? d.wish : []).filter(x => CODES.includes(x?.cc)).slice(0, 300).map(x => ({ cc: x.cc, note: str(x.note, 200).trim() })).filter((x, i, a) => a.findIndex(y => y.cc === x.cc) === i),
   list: (Array.isArray(d?.list) ? d.list : []).filter(x => CODES.includes(x?.cc)).slice(0, 300)
     .map(x => ({ cc: x.cc, years: str(x.years, 60).trim(), note: str(x.note, 200).trim() }))
     .filter((x, i, a) => a.findIndex(y => y.cc === x.cc) === i) });
 function savePast(list, wish = pastData().wish){
-  localStorage.setItem(PAST_KEY, JSON.stringify({ updated: Date.now(), list, wish }));
+  localStorage.setItem(PAST_KEY, JSON.stringify({ ...pastData(), updated: Date.now(), list, wish }));
   localStorage.setItem('reiseplaner.lastChange', Date.now());
   if (typeof scheduleSync === 'function') scheduleSync();
   featCache = {}; if (globe.ready) drawGlobe();
@@ -6523,6 +6533,167 @@ $('#stBack').onclick = () => statFull(false);
 addEventListener('popstate', () => { const w = $('#stMapWrap'); if (w?.classList.contains('full')) { stSkipPop = true; w.classList.remove('full'); $('#stBack').hidden = true; $('#stFull').hidden = false; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); setTimeout(() => smap?.invalidateSize(), 300); } });
 document.addEventListener('fullscreenchange', () => { const w = $('#stMapWrap'); if (!document.fullscreenElement && w?.classList.contains('full')) statFull(false); setTimeout(() => smap?.invalidateSize(), 300); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#stMapWrap')?.classList.contains('full')) statFull(false); });
+
+// ---------- Eigene Sammlungen (für jedes Reiseland) ----------
+// Eigene Sammel-Arten liegen zusammen mit den früheren Ländern im Profil (Drive-Abgleich + Sicherung).
+const OWN_ICONS = ['star', 'rubber-stamp', 'coin', 'cards', 'flag', 'building-lighthouse', 'building-bridge', 'building-church', 'building-castle', 'building-museum', 'mountain', 'beach', 'trees',
+  'leaf', 'flower', 'paw', 'fish', 'bike', 'train', 'car', 'plane', 'ship', 'beer', 'glass-full', 'cup', 'soup', 'pizza', 'ice-cream', 'cookie', 'music', 'palette', 'shirt', 'magnet', 'gift',
+  'ball-baseball', 'ball-football', 'roller-coaster', 'snowflake', 'heart', 'diamond', 'crown', 'key', 'bell', 'camera', 'map-pin', 'book', 'walk', 'sticker'];
+const OWN_PRESETS = {
+  US: [['National-Park-Stempel', 'National park stamps', 'trees'], ['Gepresste Pennys', 'Pressed pennies', 'coin'], ['State-Quarter', 'State quarters', 'coin'], ['Baseball-Stadien', 'Ballparks', 'ball-baseball']],
+  CA: [['Nationalpark-Stempel', 'National park stamps', 'trees'], ['Leuchttürme', 'Lighthouses', 'building-lighthouse']],
+  CN: [['Panda-Sichtungen', 'Panda sightings', 'paw'], ['Tempel-Stempel', 'Temple stamps', 'rubber-stamp'], ['Teesorten', 'Teas', 'cup'], ['Mauer-Abschnitte', 'Great Wall sections', 'building-castle']],
+  KR: [['Stempel-Tour', 'Stamp tour', 'rubber-stamp'], ['Paläste', 'Palaces', 'building-castle'], ['Streetfood', 'Street food', 'soup']],
+  TW: [['Bahnhofs-Stempel', 'Station stamps', 'train'], ['Nachtmärkte', 'Night markets', 'soup']],
+  TH: [['Tempel (Wat)', 'Temples (wat)', 'building-church'], ['Streetfood-Gerichte', 'Street food dishes', 'soup']],
+  ES: [['Pilgerstempel (Jakobsweg)', 'Pilgrim stamps (Camino)', 'walk'], ['Tapas-Bars', 'Tapas bars', 'glass-full']],
+  FR: [['Pilgerstempel (Jakobsweg)', 'Pilgrim stamps (Camino)', 'walk'], ['Schlösser', 'Châteaux', 'building-castle'], ['Weingüter', 'Wineries', 'glass-full']],
+  IT: [['Kirchen & Dome', 'Churches & cathedrals', 'building-church'], ['Gelato-Sorten', 'Gelato flavours', 'ice-cream'], ['Weingüter', 'Wineries', 'glass-full']],
+  DE: [['Burgen', 'Castles', 'building-castle'], ['Bierdeckel', 'Beer mats', 'beer'], ['Wanderstempel', 'Hiking stamps', 'walk']],
+  AT: [['Hütten-Stempel', 'Hut stamps', 'mountain'], ['Gipfel', 'Summits', 'mountain']],
+  CH: [['Gipfel', 'Summits', 'mountain'], ['Pässe', 'Mountain passes', 'mountain']],
+  GB: [['Pubs', 'Pubs', 'beer'], ['Burgen', 'Castles', 'building-castle']],
+  '*': [['Leuchttürme', 'Lighthouses', 'building-lighthouse'], ['Brücken', 'Bridges', 'building-bridge'], ['Berggipfel', 'Summits', 'mountain'], ['Strände', 'Beaches', 'beach'],
+    ['Museen', 'Museums', 'building-museum'], ['Freizeitparks', 'Theme parks', 'roller-coaster'], ['Stadien', 'Stadiums', 'ball-football'], ['Schneekugeln', 'Snow globes', 'snowflake'], ['Kühlschrankmagnete', 'Fridge magnets', 'magnet']]
+};
+const ownKinds = () => pastData().kinds || [];
+function saveOwnKinds(kinds){ const p = pastData(); localStorage.setItem(PAST_KEY, JSON.stringify({ ...p, updated: Date.now(), kinds })); localStorage.setItem('reiseplaner.lastChange', Date.now()); if (typeof scheduleSync === 'function') scheduleSync(); applyOwnKinds(); }
+function applyOwnKinds(){
+  Object.keys(COLLECT_KINDS).filter(k => k.startsWith('u-')).forEach(k => delete COLLECT_KINDS[k]);
+  ownKinds().forEach(k => { COLLECT_KINDS[k.id] = { g: 'own', label: k.label, icon: k.icon || 'star' }; });
+}
+COLLECT_GROUPS.own = 'Eigene Sammlungen';
+applyOwnKinds();
+function openOwnKindForm(after){
+  const cc = state?.country, pre = [...(OWN_PRESETS[cc] || []), ...OWN_PRESETS['*']].filter(([de]) => !ownKinds().some(k => k.label.toLowerCase() === L2(de, de).toLowerCase()));
+  let icon = 'star';
+  const box = $('#colOwn');
+  box.hidden = false;
+  box.innerHTML = `<div class="own-h">${ti('folder-plus')} ${L2('Eigene Sammlung anlegen', 'Create your own collection')}</div>
+    ${pre.length ? `<div class="own-pre"><small>${L2('Vorschläge', 'Suggestions')}${cc && OWN_PRESETS[cc] ? ' · ' + esc(ccName(cc)) : ''}:</small>${pre.slice(0, 9).map(([de, en, ic], k) => `<button type="button" data-k="${k}">${ti(ic)} ${esc(L2(de, en))}</button>`).join('')}</div>` : ''}
+    <input id="ownName" maxlength="40" placeholder="${L2('Name, z. B. Leuchttürme oder Tempel-Stempel', 'Name, e.g. Lighthouses or temple stamps')}">
+    <div class="own-icons">${OWN_ICONS.map(i => `<button type="button" data-i="${i}" class="${i === icon ? 'on' : ''}" aria-label="${i}">${ti(i)}</button>`).join('')}</div>
+    <div class="own-bar">${ownKinds().length ? `<button type="button" class="linklike" id="ownManage">${L2('Eigene verwalten', 'Manage own')}</button>` : ''}<span class="sp"></span><button type="button" id="ownCancel">${L2('Abbrechen', 'Cancel')}</button><button type="button" class="primary" id="ownSave">${L2('Anlegen', 'Create')}</button></div>`;
+  const setIcon = i => { icon = i; box.querySelectorAll('.own-icons button').forEach(b => b.classList.toggle('on', b.dataset.i === i)); };
+  box.querySelectorAll('.own-icons button').forEach(b => b.onclick = () => setIcon(b.dataset.i));
+  box.querySelectorAll('.own-pre button').forEach(b => b.onclick = () => { const [de, en, ic] = pre[+b.dataset.k]; $('#ownName').value = L2(de, en); setIcon(ic); });
+  $('#ownCancel').onclick = () => { box.hidden = true; };
+  $('#ownSave').onclick = () => {
+    const label = $('#ownName').value.trim(); if (!label) { toast(L2('Bitte einen Namen eintragen.', 'Please enter a name.'), true); $('#ownName').focus(); return; }
+    const id = 'u-' + uid(); saveOwnKinds([...ownKinds(), { id, label, icon }]);
+    box.hidden = true; after?.(id);
+    toast(L2(`Sammlung „${label}“ angelegt.`, `Collection "${label}" created.`));
+  };
+  $('#ownManage')?.addEventListener('click', () => {
+    box.innerHTML = `<div class="own-h">${ti('folder')} ${L2('Eigene Sammlungen', 'Your collections')}</div>` + ownKinds().map(k => {
+      const used = trips.reduce((n, t) => n + (t.collect || []).filter(c => c.kind === k.id).length, 0);
+      return `<div class="own-row">${ti(k.icon)}<span>${esc(k.label)}<small>${used} ${L2('Einträge', 'entries')}</small></span><button type="button" class="x" data-id="${k.id}" aria-label="${L2('Löschen', 'Delete')}">${ti('trash')}</button></div>`; }).join('')
+      + `<div class="own-bar"><span class="sp"></span><button type="button" id="ownDone">${L2('Fertig', 'Done')}</button></div>`;
+    box.querySelectorAll('.own-row .x').forEach(b => b.onclick = () => {
+      const k = ownKinds().find(x => x.id === b.dataset.id);
+      if (!confirm(L2(`Sammlung „${k.label}“ löschen? Bestehende Einträge bleiben erhalten und erscheinen unter „Sonstiges“.`, `Delete collection "${k.label}"? Existing entries are kept and shown under "Other".`))) return;
+      trips.forEach(t => (t.collect || []).forEach(c => { if (c.kind === k.id) { c.kind = 'other'; t.updated = Date.now(); } }));
+      persist(); saveOwnKinds(ownKinds().filter(x => x.id !== k.id)); if (colKind === k.id) colKind = 'other'; renderColKinds(); renderCollect?.(); $('#ownManage') || openOwnKindForm(after);
+    });
+    $('#ownDone').onclick = () => { box.hidden = true; };
+  });
+  setTimeout(() => $('#ownName')?.focus(), 50);
+}
+
+// ---------- Schulferien (Land und Region) ----------
+// OpenHolidays (openholidaysapi.org, frei) kennt Schulferien je Bundesland/Region für viele Länder.
+// Für andere Länder: typische Ferienzeiten (ungefähr). Die Region der Reise wird aus den Orten bestimmt.
+const OH_CC = new Set('AD AL AT BE BG BR BY CH CZ DE EE ES FR HR HU IE IT LI LT LU LV MC MD MT MX NL PL PT RO RS SE SI SK SM VA ZA'.split(' '));
+const SCHOOL_TYPICAL = {
+  JP: [['Frühjahrsferien', 'Spring break', '03-20', '04-06'], ['Sommerferien', 'Summer holidays', '07-20', '08-31'], ['Winterferien', 'Winter holidays', '12-25', '01-07']],
+  US: [['Spring Break (je nach Schule)', 'Spring break (varies by school)', '03-07', '04-15'], ['Sommerferien', 'Summer holidays', '06-05', '08-25'], ['Thanksgiving-Woche', 'Thanksgiving week', '11-22', '11-30'], ['Weihnachtsferien', 'Christmas holidays', '12-20', '01-03']],
+  CA: [['March Break', 'March break', '03-10', '03-21'], ['Sommerferien', 'Summer holidays', '06-25', '09-02'], ['Weihnachtsferien', 'Christmas holidays', '12-20', '01-05']],
+  CN: [['Frühlingsfest-Ferien (Datum wechselt)', 'Spring Festival holidays (date varies)', '01-15', '02-25'], ['Sommerferien', 'Summer holidays', '07-01', '08-31'], ['Nationalfeiertags-Woche', 'National Day week', '10-01', '10-07']],
+  TW: [['Winterferien', 'Winter holidays', '01-20', '02-15'], ['Sommerferien', 'Summer holidays', '07-01', '08-31']],
+  KR: [['Sommerferien', 'Summer holidays', '07-20', '08-20'], ['Winterferien', 'Winter holidays', '12-25', '02-28']],
+  GB: [['Osterferien', 'Easter holidays', '03-28', '04-14'], ['Halbjahresferien (Mai)', 'May half term', '05-25', '05-31'], ['Sommerferien', 'Summer holidays', '07-20', '09-02'], ['Herbst-Halbjahresferien', 'October half term', '10-24', '11-02'], ['Weihnachtsferien', 'Christmas holidays', '12-20', '01-05']],
+  TH: [['Große Schulferien', 'Main school break', '03-15', '05-15'], ['Herbstferien', 'October break', '10-01', '10-31']],
+  VN: [['Tết-Ferien (Datum wechselt)', 'Tết holidays (date varies)', '01-20', '02-20'], ['Sommerferien', 'Summer holidays', '06-01', '08-31']],
+  AU: [['Sommerferien', 'Summer holidays', '12-18', '01-31'], ['Osterferien', 'Easter holidays', '04-05', '04-20'], ['Winterferien', 'Winter holidays', '07-01', '07-15'], ['Frühjahrsferien', 'Spring holidays', '09-20', '10-05']],
+  NZ: [['Sommerferien', 'Summer holidays', '12-18', '01-31'], ['Herbstferien', 'Autumn holidays', '04-10', '04-26'], ['Winterferien', 'Winter holidays', '07-05', '07-20'], ['Frühjahrsferien', 'Spring holidays', '09-27', '10-12']],
+  GR: [['Osterferien', 'Easter holidays', '04-05', '04-20'], ['Sommerferien', 'Summer holidays', '06-20', '09-10']],
+  TR: [['Halbjahresferien', 'Mid-year break', '01-20', '02-03'], ['Sommerferien', 'Summer holidays', '06-20', '09-08']],
+  DK: [['Herbstferien', 'Autumn holidays', '10-12', '10-20'], ['Sommerferien', 'Summer holidays', '06-28', '08-10']],
+  NO: [['Winterferien', 'Winter holidays', '02-17', '02-25'], ['Sommerferien', 'Summer holidays', '06-20', '08-18']],
+  FI: [['Winterferien', 'Winter holidays', '02-17', '03-08'], ['Sommerferien', 'Summer holidays', '06-01', '08-10']],
+  IS: [['Sommerferien', 'Summer holidays', '06-05', '08-22']]
+};
+const SCHOOL_KEY = 'reiseplaner.school', REGION_KEY = 'reiseplaner.region';
+async function ohGet(path){
+  const cache = readJson(SCHOOL_KEY, {}), hit = cache[path];
+  if (hit && Date.now() - hit.at < 14 * 864e5) return hit.d;
+  const r = await fetch('https://openholidaysapi.org/' + path, { headers: { accept: 'application/json' } });
+  if (!r.ok) throw new Error('openholidays ' + r.status);
+  const d = await r.json();
+  cache[path] = { d, at: Date.now() };
+  const ks = Object.keys(cache); if (ks.length > 30) ks.sort((a, b) => cache[a].at - cache[b].at).slice(0, ks.length - 30).forEach(k => delete cache[k]);
+  try { localStorage.setItem(SCHOOL_KEY, JSON.stringify(cache)); } catch {}
+  return d;
+}
+// Regionen (ISO 3166-2) der Reise aus Stopps und Unterkünften – über Nominatim, gemerkt pro Gegend
+async function tripRegions(t){
+  const cache = readJson(REGION_KEY, {}), pts = [...(t.stops || []).filter(s => Number.isFinite(s.lat)), ...(t.stays || []).filter(y => y.lat != null)];
+  const keys = [...new Set(pts.map(p => `${p.lat.toFixed(1)},${p.lon.toFixed(1)}`))].slice(0, 12), out = new Map();
+  for (const k of keys) {
+    if (!(k in cache)) {
+      const [la, lo] = k.split(',');
+      try {
+        const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=8&addressdetails=1&accept-language=${LANG}&lat=${la}&lon=${lo}`)).json();
+        const a = d.address || {};
+        cache[k] = { code: a['ISO3166-2-lvl4'] || a['ISO3166-2-lvl6'] || a['ISO3166-2-lvl5'] || '', name: a.state || a.province || a.region || a.county || '' };
+        try { localStorage.setItem(REGION_KEY, JSON.stringify(cache)); } catch {}
+      } catch { continue; }
+    }
+    if (cache[k].code || cache[k].name) out.set(cache[k].code || cache[k].name, cache[k]);
+  }
+  return [...out.values()];
+}
+let schoolHits = { id: null, days: new Set() };
+async function renderSchool(){
+  const box = $('#schoolList'); if (!box || !state?.start || !state.end) { if (box) box.innerHTML = ''; return; }
+  const trip = state, cc = trip.country, from = trip.start, to = trip.end;
+  box.innerHTML = `<div class="pane-empty">${L2('Schulferien werden geladen …', 'Loading school holidays …')}</div>`;
+  const regions = await tripRegions(trip).catch(() => []);
+  if (state !== trip) return;
+  const regLine = regions.length ? `<div class="sch-reg">${ti('map-pin')} ${L2('Deine Reiseregion', 'Your travel region')}${regions.length > 1 ? L2('en', 's') : ''}: <b>${regions.map(r => esc(r.name || r.code)).join(', ')}</b></div>` : '';
+  const items = [];
+  if (OH_CC.has(cc)) {
+    try {
+      const lang = LANG.toUpperCase();
+      const [subs, hols] = await Promise.all([ohGet(`Subdivisions?countryIsoCode=${cc}&languageIsoCode=${lang}`), ohGet(`SchoolHolidays?countryIsoCode=${cc}&languageIsoCode=${lang}&validFrom=${addDaysIso(from, -3)}&validTo=${addDaysIso(to, 3)}`)]);
+      const flat = []; const walk = l => (l || []).forEach(s => { flat.push(s); walk(s.children); }); walk(subs);
+      const nameOf = code => { const s = flat.find(x => x.code === code); return s ? (s.name?.[0]?.text || s.shortName || code) : code; };
+      const mine = new Set(regions.map(r => flat.find(s => s.isoCode === r.code)?.code).filter(Boolean));
+      for (const h of hols) {
+        if (h.endDate < from || h.startDate > to) continue;
+        const codes = (h.subdivisions || []).map(d => d.code);
+        const hit = h.nationwide || codes.some(c => [...mine].some(m => c === m || c.startsWith(m + '-') || m.startsWith(c + '-')));
+        items.push({ name: h.name?.[0]?.text || L2('Schulferien', 'School holidays'), from: h.startDate, to: h.endDate, where: h.nationwide ? L2('landesweit', 'nationwide') : codes.length > 4 ? L2(`in ${codes.length} Regionen`, `in ${codes.length} regions`) : codes.map(nameOf).join(', '), hit, exact: true });
+      }
+    } catch { box.innerHTML = regLine + `<div class="pane-empty">${L2('Schulferien konnten nicht geladen werden – Internetverbindung?', 'Couldn’t load school holidays – internet connection?')}</div>`; return; }
+  } else if (SCHOOL_TYPICAL[cc]) {
+    const y0 = +from.slice(0, 4) - 1, y1 = +to.slice(0, 4);
+    for (let y = y0; y <= y1; y++) for (const [de, en, a, b] of SCHOOL_TYPICAL[cc]) {
+      const s = `${y}-${a}`, e = b < a ? `${y + 1}-${b}` : `${y}-${b}`;
+      if (e < from || s > to) continue;
+      items.push({ name: L2(de, en), from: s, to: e, where: cc === 'JP' ? L2('je nach Präfektur leicht unterschiedlich', 'varies slightly by prefecture') : cc === 'US' || cc === 'CA' || cc === 'AU' ? L2('je nach Bundesstaat/Schulbezirk', 'varies by state/district') : '', hit: true, exact: false });
+    }
+  } else { box.innerHTML = regLine + `<div class="pane-empty">${L2('Für dieses Land kenne ich keine Schulferien-Daten.', 'No school holiday data for this country.')}</div>`; return; }
+  // Ferien, die die Reiseregion betreffen, für die Tages-Chips merken
+  schoolHits = { id: trip.id, days: new Set() };
+  items.filter(x => x.hit).forEach(x => { for (let d = x.from < from ? from : x.from; d <= x.to && d <= to; d = addDaysIso(d, 1)) schoolHits.days.add(d); });
+  updateHolChips();
+  items.sort((a, b) => (b.hit - a.hit) || a.from.localeCompare(b.from));
+  const seen = new Set(), uniq = items.filter(x => { const k = x.name + x.from + x.to + x.where; if (seen.has(k)) return false; seen.add(k); return true; });
+  box.innerHTML = regLine + (uniq.length ? uniq.map(x => `<div class="hol-it school${x.hit ? ' hit' : ''}">${ti('school')}<div><b>${esc(x.name)}</b> · ${dm(x.from)}–${dm(x.to)}${x.hit && x.exact && regions.length ? ` <span class="sch-me">${L2('deine Region', 'your region')}</span>` : ''}<small>${esc(x.where)}${x.exact ? '' : (x.where ? ' · ' : '') + L2('ungefähre Zeiten', 'approximate dates')}</small></div></div>`).join('')
+    + `<div class="hint-small">${L2('In den Ferien sind Freizeitparks, Züge, Strände und Unterkünfte voller und oft teurer.', 'During school holidays theme parks, trains, beaches and accommodation are busier and often pricier.')}${OH_CC.has(cc) ? ' ' + L2('Daten: OpenHolidays', 'Data: OpenHolidays') : ''}</div>`
+    : `<div class="pane-empty">${L2('Während deiner Reise sind dort keine Schulferien.', 'No school holidays there during your trip.')}</div>`);
+}
 
 // ---------- Reisebilanz & Abzeichen ----------
 function tripKm(t){
@@ -7457,7 +7628,7 @@ function cleanTrip(t){
     collect: (Array.isArray(t.collect) ? t.collect : []).slice(0, 500).map(c => {
       const name = str(c?.name, 120).trim(); if (!name) return null;
       const lat = Number(c.lat), lon = Number(c.lon), has = c.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
-      return { id: str(c.id, 40) || uid(), kind: COLLECT_KINDS[c.kind] ? c.kind : 'other', name, no: str(c.no, 40), note: str(c.note, 300), done: !!c.done, date: isDate(c.date),
+      return { id: str(c.id, 40) || uid(), kind: COLLECT_KINDS[c.kind] || /^u-[\w-]{1,30}$/.test(c.kind || '') ? c.kind : 'other', name, no: str(c.no, 40), note: str(c.note, 300), done: !!c.done, date: isDate(c.date),
         ...(has ? { lat, lon, place: str(c.place, 120) } : {}), ...(/^[\w-]{1,40}$/.test(c.photo || '') ? { photo: c.photo } : {}), ...(str(c.stopId, 40) ? { stopId: str(c.stopId, 40) } : {}) };
     }).filter(Boolean),
     packing: (Array.isArray(t.packing) ? t.packing : []).slice(0, 500).map(p => {
@@ -7639,7 +7810,7 @@ async function runSync(){
     // Früher bereiste Länder: der neuere Stand gewinnt (nur mit neuer Code.gs)
     if (d.past && typeof d.past === 'object') {
       const srv = cleanPast(d.past), loc = pastData();
-      if (srv.updated > loc.updated) { localStorage.setItem(PAST_KEY, JSON.stringify(srv)); featCache = {}; if (globe.ready) drawGlobe(); }
+      if (srv.updated > loc.updated) { localStorage.setItem(PAST_KEY, JSON.stringify(srv)); featCache = {}; if (globe.ready) drawGlobe(); applyOwnKinds(); }
       else if (loc.updated > srv.updated) syncAgain = true;
     }
 

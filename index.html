@@ -23,10 +23,10 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
 </script>
 <script>
 // Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
-try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=51"><\/script>'); } } catch {}
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=52"><\/script>'); } } catch {}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<link rel="stylesheet" href="app.css?v=51">
+<link rel="stylesheet" href="app.css?v=52">
 </head>
 <body>
 <div class="app">
@@ -251,8 +251,10 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
     <div class="dl-tools"><button type="button" id="dlIcs"><i class="ti ti-calendar-down" aria-hidden="true"></i>Als Kalender-Datei</button><button type="button" id="dlGcal"><i class="ti ti-brand-google" aria-hidden="true"></i>In Google Kalender</button></div>
   </section>
   <section data-pane="info" id="holSec">
-    <div class="sec-title"><span>Feiertage &amp; Hochsaison</span><span id="holSum"></span></div>
+    <div class="sec-title"><span>Feiertage, Ferien &amp; Hochsaison</span><span id="holSum"></span></div>
     <div id="holList"></div>
+    <div class="set-h">Schulferien</div>
+    <div id="schoolList"></div>
   </section>
   <section data-pane="info" id="tzSec">
     <div class="sec-title"><span>Zeit &amp; Jetlag</span><span id="tzSum"></span></div>
@@ -495,6 +497,7 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
       <h2 id="colHead"><i class="ti ti-rubber-stamp" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Sammlung</h2>
       <label>Was ist es?</label>
       <div class="kind-pick" id="colKinds" role="radiogroup" aria-label="Art"></div>
+      <div class="own-form" id="colOwn" hidden></div>
       <div><label for="colName">Name</label><input id="colName" maxlength="120" placeholder="z. B. Manhole Card Kyoto oder Bahnhof Nara"></div>
       <div class="grid2" style="margin-top:8px">
         <div><label for="colNo">Nummer (falls vorhanden)</label><input id="colNo" maxlength="40" placeholder="z. B. 26-100-A001"></div>
@@ -929,6 +932,6 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
-<script defer src="app.js?v=51"></script>
+<script defer src="app.js?v=52"></script>
 </body>
 </html>
