@@ -1735,11 +1735,13 @@ function renderStays(){
         <div class="actions">
           ${y.lat != null ? `<button class="show">${ti('focus-2', 'Zeigen')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${y.lat},${y.lon}">${ti('brand-google-maps', 'Maps')}</a>` : ''}
           ${y.link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(y.link)}">${ti('external-link', 'Buchung')}</a>` : ''}
+          ${y.lat != null || y.addr ? `<button class="taxi-b">${ti('car', 'Taxi-Karte')}</button>` : ''}
         </div>
       </div>`;
     el.onclick = e => { if (e.target.closest('a,button')) return; openStay(y); };
     const sh = el.querySelector('.show');
     if (sh) sh.onclick = () => map.flyTo([y.lat, y.lon], 15);
+    el.querySelector('.taxi-b')?.addEventListener('click', () => openTaxi(y));
     list.appendChild(el);
   });
 }
@@ -3569,8 +3571,8 @@ const packNorm = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
 function renderPack(){
   state.packing ||= [];
-  renderPackWx();
-  const list = state.packing, done = list.filter(p => p.done).length;
+  renderPackWx(); renderPackWho();
+  const pv = packPv(), list = state.packing.filter(p => packVis(p, pv)), done = list.filter(p => packDone(p, pv)).length, multi = travelers().length > 1;
   $('#packSum').textContent = list.length ? `${done} von ${list.length} gepackt` : '';
   $('#packProg').style.width = list.length ? (done / list.length * 100) + '%' : '0';
   $('#packHide').checked = !!state.packHide;
@@ -3583,19 +3585,22 @@ function renderPack(){
   for (const [key, cat] of Object.entries(PACK_CATS)) {
     const items = list.filter(p => (PACK_CATS[p.cat] ? p.cat : 'misc') === key);
     if (!items.length) continue;
-    const shown = state.packHide ? items.filter(p => !p.done) : items;
+    const shown = state.packHide ? items.filter(p => !packDone(p, pv)) : items;
     const grp = document.createElement('div');
     grp.className = 'pack-cat';
-    grp.innerHTML = `<div class="pack-cat-h">${ti(cat.icon)}${cat.label}<small>${items.filter(p => p.done).length}/${items.length}</small><button type="button" class="cat-tpl" title="Diese Kategorie als Vorlage speichern" aria-label="${cat.label} als Vorlage speichern">${ti('device-floppy')}</button></div>`;
+    grp.innerHTML = `<div class="pack-cat-h">${ti(cat.icon)}${cat.label}<small>${items.filter(p => packDone(p, pv)).length}/${items.length}</small><button type="button" class="cat-tpl" title="Diese Kategorie als Vorlage speichern" aria-label="${cat.label} als Vorlage speichern">${ti('device-floppy')}</button></div>`;
     grp.querySelector('.cat-tpl').onclick = () => openTplSave(key);
     shown.forEach(p => {
       const row = document.createElement('div');
-      row.className = 'pack-item' + (p.done ? ' done' : '');
-      row.innerHTML = `<button type="button" class="pack-box" aria-label="${p.done ? 'Nicht gepackt' : 'Gepackt'}">${ti('check')}</button>
+      const pd = packDone(p, pv);
+      row.className = 'pack-item' + (pd ? ' done' : '');
+      row.innerHTML = `<button type="button" class="pack-box" aria-label="${pd ? 'Nicht gepackt' : 'Gepackt'}">${ti('check')}</button>
         <span class="pt" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Eintrag">${esc(p.text)}</span>
+        ${multi ? `<button type="button" class="pk-who${p.who ? ' set' : ''}" title="Wer packt das ein?">${packWhoLabel(p)}</button>` : ''}
         <input class="pq${p.qty ? '' : ' empty'}" type="number" min="1" max="99" value="${p.qty || ''}" placeholder="×" title="Anzahl" aria-label="Anzahl">
         <button type="button" class="pd" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`;
-      row.querySelector('.pack-box').onclick = () => { p.done = !p.done; save(); renderPack(); renderHomeIfVisible(); };
+      row.querySelector('.pack-box').onclick = () => { packToggle(p, pv); save(); renderPack(); renderHomeIfVisible(); };
+      row.querySelector('.pk-who')?.addEventListener('click', e => openPackWho(e.currentTarget, p));
       const pt = row.querySelector('.pt');
       pt.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); pt.blur(); } };
       pt.onblur = () => { const v = pt.textContent.replace(/\s+/g, ' ').trim().slice(0, 80); if (v && v !== p.text) { p.text = v; save(); } pt.textContent = p.text; };
@@ -3623,9 +3628,9 @@ $('#packAdd').onclick = () => {
 $('#packText').onkeydown = e => { if (e.key === 'Enter') $('#packAdd').click(); };
 $('#packHide').onchange = e => { state.packHide = e.target.checked; save(); renderPack(); };
 $('#packReset').onclick = () => {
-  if (!state.packing?.some(p => p.done)) return;
+  if (!state.packing?.some(p => p.done || p.doneBy?.length)) return;
   if (!confirm('Bei allen Einträgen das Häkchen entfernen? (z. B. für die Rückreise)')) return;
-  state.packing.forEach(p => p.done = false); save(); renderPack();
+  state.packing.forEach(p => { p.done = false; if (p.doneBy) p.doneBy = []; }); save(); renderPack();
 };
 
 // Vorschläge passend zur Reise: Land (Ausweis, Stecker, Klima), Dauer, Jahreszeit, Verkehrsmittel, Unterkünfte
@@ -4690,9 +4695,10 @@ function renderToday(){
     ${(() => { const pl = p || next; if (!pl || pl.lat == null) return ''; const st = sunTimes(pl.lat, pl.lon, date), tz = tzFor(), f = d => d ? d.toLocaleTimeString(LOC, { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit' }) : '–';
       const b = state.budget || {}, sp = (b.items || []).filter(x => x.date === date).reduce((a, x) => a + (x.eur || 0), 0);
       return `<div class="td-stay">${ti('sunrise')} ${f(st.rise)} · ${ti('sunset-2')} ${f(st.set)}${b.daily ? ` &nbsp;·&nbsp; ${ti('wallet')} heute ${fmtEur(sp)} von ${fmtEur(b.daily)}` : ''}</div>`; })()}
-    ${stay ? `<div class="td-stay">${ti(stayIcon(stay))} Heute Nacht: <b>${esc(stay.name)}</b>${stay.lat != null ? ` <a target="_blank" rel="noopener" href="${navUrl(stay, 'walk')}">${ti('navigation')}</a>` : ''}</div>` : (i < n ? `<div class="td-stay no">${ti('alert-triangle')} Für heute Nacht ist noch keine Unterkunft eingetragen.</div>` : '')}
+    ${stay ? `<div class="td-stay">${ti(stayIcon(stay))} Heute Nacht: <b>${esc(stay.name)}</b>${stay.lat != null ? ` <a target="_blank" rel="noopener" href="${navUrl(stay, 'walk')}" title="Navigation zur Unterkunft">${ti('navigation')}</a>` : ''} <button type="button" class="td-taxi" title="Taxi-Karte: Adresse in Landesschrift">${ti('car')}</button></div>` : (i < n ? `<div class="td-stay no">${ti('alert-triangle')} Für heute Nacht ist noch keine Unterkunft eingetragen.</div>` : '')}
     ${stops.some(s => s.visited) ? `<button type="button" class="td-reset">Häkchen „war da“ zurücksetzen</button>` : ''}`;
   if (next) {
+    box.querySelector('.td-taxi')?.addEventListener('click', () => openTaxi(stay));
     box.querySelector('.td-done').onclick = () => { next.visited = true; save(); render(); toast(`„${next.name}“ abgehakt.`, false, { label: 'Rückgängig', fn: () => { delete next.visited; save(); render(); } }); };
     box.querySelector('.td-show').onclick = () => { highlightStop(next.id, true, true); map.flyTo([next.lat, next.lon], 16); };
   }
@@ -6145,13 +6151,14 @@ setTimeout(() => {
 // ---------- Früher bereiste Länder (vor der App) ----------
 // Eigene Liste { updated, list: [{ cc, years, note }] } – wird über Google Drive abgeglichen und mitgesichert.
 const PAST_KEY = 'reiseplaner.pastCountries';
-const pastData = () => { const d = readJson(PAST_KEY, null); return d && Array.isArray(d.list) ? d : { updated: 0, list: [] }; };
+const pastData = () => { const d = readJson(PAST_KEY, null); return d && Array.isArray(d.list) ? { ...d, wish: Array.isArray(d.wish) ? d.wish : [] } : { updated: 0, list: [], wish: [] }; };
 const cleanPast = d => ({ updated: Number.isFinite(+d?.updated) ? +d.updated : 0,
+  wish: (Array.isArray(d?.wish) ? d.wish : []).filter(x => CODES.includes(x?.cc)).slice(0, 300).map(x => ({ cc: x.cc, note: str(x.note, 200).trim() })).filter((x, i, a) => a.findIndex(y => y.cc === x.cc) === i),
   list: (Array.isArray(d?.list) ? d.list : []).filter(x => CODES.includes(x?.cc)).slice(0, 300)
     .map(x => ({ cc: x.cc, years: str(x.years, 60).trim(), note: str(x.note, 200).trim() }))
     .filter((x, i, a) => a.findIndex(y => y.cc === x.cc) === i) });
-function savePast(list){
-  localStorage.setItem(PAST_KEY, JSON.stringify({ updated: Date.now(), list }));
+function savePast(list, wish = pastData().wish){
+  localStorage.setItem(PAST_KEY, JSON.stringify({ updated: Date.now(), list, wish }));
   localStorage.setItem('reiseplaner.lastChange', Date.now());
   if (typeof scheduleSync === 'function') scheduleSync();
   featCache = {}; if (globe.ready) drawGlobe();
@@ -6165,16 +6172,16 @@ const featureCc = f => { if (!featToCc) { featToCc = new Map(); CODES.forEach(cc
 // Status eines Landes: Reisen der App + eigener Eintrag
 function countryInfo(cc){
   const ts = trips.filter(t => t.country === cc).sort((a, b) => (b.start || '').localeCompare(a.start || ''));
-  return { cc, trips: ts, done: ts.some(t => tripStatus(t) === 'done'), planned: ts.some(t => tripStatus(t) !== 'done'), past: pastData().list.find(x => x.cc === cc) || null };
+  return { cc, trips: ts, done: ts.some(t => tripStatus(t) === 'done'), planned: ts.some(t => tripStatus(t) !== 'done'), past: pastData().list.find(x => x.cc === cc) || null, wish: pastData().wish.find(x => x.cc === cc) || null };
 }
 let stSel = null;
 function renderStatCountries(){
-  const T = totals(), past = pastData().list;
-  const all = [...new Set([...T.countries, ...past.map(x => x.cc), ...T.planned])];
-  const lvl = cc => T.countries.has(cc) ? 0 : past.some(x => x.cc === cc) ? 1 : 2;
+  const T = totals(), past = pastData().list, wish = pastData().wish;
+  const all = [...new Set([...T.countries, ...past.map(x => x.cc), ...T.planned, ...wish.map(x => x.cc)])];
+  const lvl = cc => T.countries.has(cc) ? 0 : past.some(x => x.cc === cc) ? 1 : T.planned.has(cc) ? 2 : 3;
   all.sort((a, b) => lvl(a) - lvl(b) || ccName(a).localeCompare(ccName(b), LOC));
   $('#stCountries').innerHTML = all.map(cc => { const l = lvl(cc);
-    return `<button type="button" class="cty${l === 1 ? ' past' : l === 2 ? ' plan' : ''}${stSel === cc ? ' sel' : ''}" data-cc="${cc}">${ti(l === 0 ? 'circle-check' : l === 1 ? 'history' : 'clock')} ${esc(ccName(cc))}</button>`; }).join('')
+    return `<button type="button" class="cty${['', ' past', ' plan', ' wish'][l]}${stSel === cc ? ' sel' : ''}" data-cc="${cc}">${ti(['circle-check', 'history', 'clock', 'heart'][l])} ${esc(ccName(cc))}</button>`; }).join('')
     || `<span class="cty plan">${L2('Noch keine Reise abgeschlossen.', 'No trip completed yet.')}</span>`;
   $('#stCountries').querySelectorAll('[data-cc]').forEach(b => b.onclick = () => selectCountry(b.dataset.cc));
   drawStatMap();
@@ -6192,6 +6199,7 @@ function drawStatMap(){
   ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(212,176,106,.07)'; ctx.lineWidth = .5; ctx.stroke();
   ctx.beginPath(); globe.countries.forEach(f => path(f)); ctx.fillStyle = '#34466f'; ctx.fill();
   const T = totals(), fill = (set, col) => { const fs = [...set].map(ccFeature).filter(Boolean); if (!fs.length) return; ctx.beginPath(); fs.forEach(f => path(f)); ctx.fillStyle = col; ctx.fill(); };
+  fill(new Set(pastData().wish.map(x => x.cc)), 'rgba(190,140,255,.55)');
   fill(T.planned, 'rgba(63,208,201,.5)');
   fill(new Set(pastData().list.map(x => x.cc).filter(cc => !T.countries.has(cc))), 'rgba(236,210,154,.55)');
   fill(T.countries, 'rgba(226,184,74,.9)');
@@ -6217,7 +6225,10 @@ function selectCountry(cc){
       <div class="sti-f" ${I.past ? '' : 'hidden'}><input id="stPastYears" maxlength="60" placeholder="${L2('Jahre, z. B. 2015, 2019', 'Years, e.g. 2015, 2019')}" value="${esc(I.past?.years || '')}">
         <input id="stPastNote" maxlength="200" placeholder="${L2('Notiz, z. B. Rundreise mit Mama', 'Note, e.g. round trip with Mum')}" value="${esc(I.past?.note || '')}"></div>
     </div>
-    ${!I.trips.length && !I.past ? `<div class="sti-hint">${L2('Noch keine Reise in dieses Land.', 'No trip to this country yet.')} <button type="button" class="linklike" id="stNewTrip">${L2('Reise planen', 'Plan a trip')}</button></div>` : ''}`;
+    <div class="sti-past"><label class="check"><input type="checkbox" id="stWishOn" ${I.wish ? 'checked' : ''}> ${ti('heart')} ${L2('Wunschziel – will ich noch hin', 'Dream destination – want to go')}</label>
+      <div class="sti-f one" ${I.wish ? '' : 'hidden'}><input id="stWishNote" maxlength="200" placeholder="${L2('Was reizt dich dort? z. B. Polarlichter', 'What attracts you? e.g. northern lights')}" value="${esc(I.wish?.note || '')}"></div></div>
+    ${I.wish && !I.trips.length ? `<button type="button" class="gold-btn sti-plan" id="stNewTrip2">${ti('plane-departure')} ${L2('Daraus eine Reise planen', 'Turn it into a trip')}</button>` : ''}
+    ${!I.trips.length && !I.past && !I.wish ? `<div class="sti-hint">${L2('Noch keine Reise in dieses Land.', 'No trip to this country yet.')} <button type="button" class="linklike" id="stNewTrip">${L2('Reise planen', 'Plan a trip')}</button></div>` : ''}`;
   box.querySelector('.x').onclick = () => { stSel = null; box.hidden = true; renderStatCountries(); };
   box.querySelectorAll('.sti-t').forEach(b => b.onclick = () => { $('#statDlg').hidden = true; openTrip(b.dataset.id); });
   const upd = () => {
@@ -6227,7 +6238,15 @@ function selectCountry(cc){
   };
   $('#stPastOn').onchange = () => { upd(); if ($('#stPastOn').checked) $('#stPastYears').focus(); };
   ['stPastYears', 'stPastNote'].forEach(id => $('#' + id).addEventListener('change', upd));
-  $('#stNewTrip')?.addEventListener('click', () => { $('#statDlg').hidden = true; openDialog(null); setTimeout(() => { if ($('#tripCountry')) { $('#tripCountry').value = cc; $('#tripCountry').dispatchEvent(new Event('change')); } }, 60); });
+  const wupd = () => {
+    const wish = pastData().wish.filter(x => x.cc !== cc);
+    if ($('#stWishOn').checked) wish.push({ cc, note: $('#stWishNote').value.trim() });
+    savePast(pastData().list, wish); selectCountry(cc);
+  };
+  $('#stWishOn').onchange = () => { wupd(); if ($('#stWishOn').checked) $('#stWishNote')?.focus(); };
+  $('#stWishNote').addEventListener('change', wupd);
+  const plan = () => { $('#statDlg').hidden = true; openDialog(null); setTimeout(() => { const f = $('#fCountry'); if (f) { f.value = cc; f.dispatchEvent(new Event('change')); } }, 80); };
+  $('#stNewTrip')?.addEventListener('click', plan); $('#stNewTrip2')?.addEventListener('click', plan);
   renderStatCountries();
 }
 // „Land hinzufügen“: Suchfeld mit allen Ländern
@@ -6235,16 +6254,139 @@ function fillPastPicker(){
   const dl = $('#stPastList'); if (dl.options.length) return;
   dl.innerHTML = CODES.map(cc => `<option value="${esc(ccName(cc))}"></option>`).join('');
 }
-$('#stAddPast').onclick = () => { fillPastPicker(); $('#stAddRow').hidden = !$('#stAddRow').hidden; if (!$('#stAddRow').hidden) $('#stAddQ').focus(); };
+let stAddMode = 'past';
+const toggleAdd = mode => { fillPastPicker(); const open = $('#stAddRow').hidden || stAddMode !== mode; stAddMode = mode; $('#stAddRow').hidden = !open;
+  $('#stAddQ').placeholder = mode === 'wish' ? L2('Wunschziel, z. B. Island', 'Dream destination, e.g. Iceland') : L2('Land, z. B. Frankreich', 'Country, e.g. France'); if (open) $('#stAddQ').focus(); };
+$('#stAddPast').onclick = () => toggleAdd('past');
+$('#stAddWish').onclick = () => toggleAdd('wish');
 $('#stAddGo').onclick = () => {
   const q = $('#stAddQ').value.trim().toLowerCase(); if (!q) return;
   const cc = CODES.find(c => ccName(c).toLowerCase() === q) || CODES.find(c => ccName(c).toLowerCase().startsWith(q)) || (q.length === 2 && CODES.includes(q.toUpperCase()) ? q.toUpperCase() : null);
   if (!cc) { toast(L2('Land nicht gefunden – bitte aus der Liste wählen.', 'Country not found – please pick from the list.'), true); return; }
-  const list = pastData().list; if (!list.some(x => x.cc === cc)) { list.push({ cc, years: '', note: '' }); savePast(list); }
+  if (stAddMode === 'wish') { const w = pastData().wish; if (!w.some(x => x.cc === cc)) { w.push({ cc, note: '' }); savePast(pastData().list, w); } }
+  else { const list = pastData().list; if (!list.some(x => x.cc === cc)) { list.push({ cc, years: '', note: '' }); savePast(list); } }
   $('#stAddQ').value = ''; $('#stAddRow').hidden = true; refreshStatTiles(); selectCountry(cc);
-  setTimeout(() => $('#stPastYears')?.focus(), 50);
+  setTimeout(() => (stAddMode === 'wish' ? $('#stWishNote') : $('#stPastYears'))?.focus(), 50);
 };
 $('#stAddQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#stAddGo').click(); } });
+
+// ---------- Taxi-Karte ----------
+// Name und Adresse der Unterkunft groß in der Landessprache/-schrift – zum Vorzeigen bei Taxi, Rezeption, Passanten.
+// Die lokale Adresse kommt von OpenStreetMap (Nominatim, Landessprache) und wird auf dem Gerät gemerkt.
+const TAXI_KEY = 'reiseplaner.taxi';
+const TAXI_PHRASE = { ja: 'この住所までお願いします。', 'zh-CN': '请带我去这个地址。', 'zh-TW': '請帶我去這個地址。', ko: '이 주소로 가 주세요.', th: 'กรุณาพาไปที่อยู่นี้',
+  vi: 'Làm ơn đưa tôi đến địa chỉ này.', fr: 'Veuillez m’emmener à cette adresse, s’il vous plaît.', es: 'Por favor, lléveme a esta dirección.', it: 'Mi porti a questo indirizzo, per favore.',
+  pt: 'Por favor, leve-me a este endereço.', el: 'Παρακαλώ, πηγαίνετέ με σε αυτή τη διεύθυνση.', tr: 'Lütfen beni bu adrese götürün.', en: 'Please take me to this address.',
+  de: 'Bitte bringen Sie mich zu dieser Adresse.', nl: 'Breng me alstublieft naar dit adres.', ar: 'من فضلك خذني إلى هذا العنوان.', hr: 'Molim vas, odvezite me na ovu adresu.',
+  pl: 'Proszę mnie zawieźć pod ten adres.', cs: 'Prosím, odvezte mě na tuto adresu.', hu: 'Kérem, vigyen el erre a címre.', id: 'Tolong antar saya ke alamat ini.', ms: 'Tolong bawa saya ke alamat ini.' };
+async function taxiInfo(y){
+  const lang = LANG_OF[state.country] || 'en', key = `${y.lat?.toFixed(5)},${y.lon?.toFixed(5)}|${lang}|${y.name}`;
+  const cache = readJson(TAXI_KEY, {});
+  if (cache[key]) return cache[key];
+  if (y.lat == null) return null;
+  try {
+    const l2 = lang.split('-')[0], ACC = ['hotel', 'hostel', 'guest_house', 'apartment', 'motel', 'chalet', 'alpine_hut', 'camp_site'];
+    const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=18&namedetails=1&addressdetails=1&accept-language=${l2}&lat=${y.lat}&lon=${y.lon}`)).json();
+    // Name nur, wenn OSM den Punkt sicher als Unterkunft kennt – sonst im Umkreis nach dem Namen der Unterkunft suchen
+    let hit = d.category === 'tourism' && ACC.includes(d.type) ? d : null;
+    if (!hit) {
+      const r = .004, vb = [y.lon - r, y.lat + r, y.lon + r, y.lat - r].join(',');
+      const q = String(y.name).replace(/\b(hotel|hostel)\b/gi, ' $1 ').trim();
+      try { hit = (await (await fetch(`${NOM}/search?format=jsonv2&limit=3&namedetails=1&addressdetails=1&bounded=1&viewbox=${vb}&accept-language=${l2}&q=${encodeURIComponent(q)}`)).json())
+        .find(x => x.category === 'tourism' && ACC.includes(x.type)) || null; } catch {}
+    }
+    const src = hit || d, nd = hit?.namedetails || {}, a = src.address || {};
+    const name = hit ? (nd['name:' + l2] || nd.name || hit.name || '') : '';
+    const parts = String(src.display_name || '').split(',').map(x => x.trim()).filter(x => x && x !== name && x !== a.country);
+    // Ostasien: Adresse vom Großen zum Kleinen, Postleitzahl vorn (so wie sie dort geschrieben wird)
+    let addr = parts.join(', ');
+    if (['ja', 'zh', 'ko'].includes(l2)) {
+      const pc = a.postcode && parts.includes(a.postcode) ? a.postcode : '';
+      const rest = parts.filter(x => x !== pc), uniq = rest.filter(x => !rest.some(o => o !== x && o.startsWith(x)));   // „歌舞伎町“ steckt in „歌舞伎町一丁目“
+      addr = (pc ? (l2 === 'ja' ? '〒' : '') + pc + ' ' : '') + uniq.reverse().join(l2 === 'ko' ? ' ' : '');
+    }
+    const out = { name, addr, at: Date.now() };
+    cache[key] = out;
+    const keys = Object.keys(cache); if (keys.length > 80) keys.sort((p, q) => cache[p].at - cache[q].at).slice(0, keys.length - 80).forEach(k => delete cache[k]);
+    try { localStorage.setItem(TAXI_KEY, JSON.stringify(cache)); } catch {}
+    return out;
+  } catch { return null; }
+}
+async function openTaxi(y){
+  const lang = LANG_OF[state.country] || 'en', phrase = TAXI_PHRASE[lang] || TAXI_PHRASE[lang.split('-')[0]] || TAXI_PHRASE.en;
+  const draw = info => {
+    const local = info?.name && info.name.toLowerCase() !== y.name.toLowerCase() ? info.name : '';
+    openBig(`<div class="taxi notr" lang="${lang}">
+      <div class="tx-k">${ti('car')} ${L2('Taxi-Karte', 'Taxi card')} · ${esc(ccName(state.country))}</div>
+      <div class="tx-ph">${esc(phrase)}</div>
+      ${local ? `<div class="tx-n">${esc(local)}</div>` : ''}
+      <div class="tx-n${local ? ' small' : ''}">${esc(y.name)}</div>
+      ${info?.addr ? `<div class="tx-a">${esc(info.addr)}</div>` : info === undefined ? `<div class="tx-a muted">${L2('Adresse in Landessprache wird geladen …', 'Loading address in local language …')}</div>` : ''}
+      ${y.addr ? `<div class="tx-a2">${esc(y.addr)}</div>` : ''}
+      <div class="tx-bar">
+        ${y.lat != null ? `<a class="btn" target="_blank" rel="noopener" href="${navUrl(y, 'car')}">${ti('car')} ${L2('Mit dem Auto', 'By car')}</a>
+        <a class="btn" target="_blank" rel="noopener" href="${navUrl(y, 'walk')}">${ti('walk')} ${L2('Zu Fuß', 'On foot')}</a>
+        <a class="btn" target="_blank" rel="noopener" href="${navUrl(y, 'train')}">${ti('bus')} ${L2('Bus & Bahn', 'Public transport')}</a>` : ''}
+        ${'speechSynthesis' in window ? `<button type="button" class="btn" id="txSay">${ti('volume')} ${L2('Vorlesen', 'Read aloud')}</button>` : ''}
+      </div>
+      ${y.lat == null ? `<div class="tx-hint">${L2('Tipp: Trag die Unterkunft auf der Karte ein, dann erscheint hier die Adresse in Landesschrift und die Navigation.', 'Tip: place the stay on the map to get the address in local script and navigation.')}</div>` : ''}
+    </div>`, 'taxi-box');
+    $('#txSay')?.addEventListener('click', () => { const u = new SpeechSynthesisUtterance(`${phrase} ${local || y.name}. ${info?.addr || y.addr || ''}`); u.lang = lang; speechSynthesis.cancel(); speechSynthesis.speak(u); });
+  };
+  draw(y.lat != null ? undefined : null);
+  if (y.lat != null) { const info = await taxiInfo(y); if (!$('#bigDlg').hidden && $('#bigBox .taxi')) draw(info); }
+}
+
+// ---------- Packliste pro Person ----------
+// who: '' = gemeinsam (einer packt es für alle), '*' = jeder braucht eins (jeder hakt selbst ab), sonst = Person.
+let packView = '';
+const packPv = () => { const tv = travelers(); return tv.length > 1 && tv.some(t => t.id === packView) ? packView : ''; };
+const packVis = (p, pv) => !pv || !p.who || p.who === '*' || p.who === pv;
+const packDone = (p, pv) => p.who === '*' ? (pv ? (p.doneBy || []).includes(pv) : travelers().length > 0 && travelers().every(t => (p.doneBy || []).includes(t.id))) : !!p.done;
+function packToggle(p, pv){
+  if (p.who !== '*') { p.done = !p.done; return; }
+  const s = new Set(p.doneBy || []);
+  if (pv) s.has(pv) ? s.delete(pv) : s.add(pv);
+  else if (packDone(p, '')) s.clear(); else travelers().forEach(t => s.add(t.id));
+  p.doneBy = [...s];
+}
+function packWhoLabel(p){
+  if (p.who === '*') { const n = (p.doneBy || []).length, all = travelers().length; return `${ti('users')}<span>${L2('jeder', 'each')} ${n}/${all}</span>`; }
+  if (p.who) return `${ti('user')}<span>${esc(tName(p.who))}</span>`;
+  return `${ti('user-plus')}`;
+}
+function openPackWho(btn, p){
+  closeModePicker();
+  const tv = travelers(), menu = document.createElement('div');
+  menu.className = 'mode-pick who-pick'; menu.id = 'modePick';
+  const opt = (v, label, icon) => `<button type="button" class="pw-o${(p.who || '') === v ? ' on' : ''}" data-v="${v}">${ti(icon)} ${label}</button>`;
+  menu.innerHTML = `<div class="wp-h">${L2('Wer packt das ein?', 'Who packs this?')}</div>
+    ${opt('', L2('Gemeinsam – einer für alle', 'Shared – one for everyone'), 'users-group')}
+    ${opt('*', L2('Jeder braucht eins', 'Everyone needs one'), 'users')}
+    ${tv.map(t => opt(t.id, esc(t.name), 'user')).join('')}`;
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  menu.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  menu.querySelectorAll('.pw-o').forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    if (v === '*') { p.doneBy = p.done ? tv.map(t => t.id) : []; delete p.done; p.done = false; }
+    else if (p.who === '*') { p.done = packDone(p, ''); delete p.doneBy; }
+    if (v) p.who = v; else delete p.who;
+    if (v !== '*') delete p.doneBy;
+    closeModePicker(); save(); renderPack();
+  });
+  setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
+}
+function renderPackWho(){
+  const box = $('#packWho'), tv = travelers();
+  if (tv.length < 2) { box.hidden = true; packView = ''; return; }
+  box.hidden = false;
+  const pv = packPv(), cnt = id => { const l = (state.packing || []).filter(p => packVis(p, id)); return `${l.filter(p => packDone(p, id)).length}/${l.length}`; };
+  box.innerHTML = `<button type="button" class="${pv ? '' : 'on'}" data-v="">${ti('users-group')} ${L2('Alle', 'All')} <small>${cnt('')}</small></button>`
+    + tv.map(t => `<button type="button" class="${pv === t.id ? 'on' : ''}" data-v="${t.id}">${ti('user')} ${esc(t.name)} <small>${cnt(t.id)}</small></button>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { packView = b.dataset.v; renderPack(); });
+}
 
 // ---------- Reisebilanz & Abzeichen ----------
 function tripKm(t){
@@ -7185,7 +7327,9 @@ function cleanTrip(t){
     packing: (Array.isArray(t.packing) ? t.packing : []).slice(0, 500).map(p => {
       const text = str(p?.text, 80).trim(); if (!text) return null;
       const qty = Number.isInteger(p.qty) && p.qty > 0 && p.qty < 100 ? p.qty : null;
-      return { id: str(p.id, 40) || uid(), text, cat: PACK_CATS[p.cat] ? p.cat : 'misc', done: !!p.done, qty };
+      const who = p.who === '*' || /^[\w-]{1,40}$/.test(p.who || '') ? p.who : '';
+      return { id: str(p.id, 40) || uid(), text, cat: PACK_CATS[p.cat] ? p.cat : 'misc', done: !!p.done, qty, ...(who ? { who } : {}),
+        ...(who === '*' ? { doneBy: (Array.isArray(p.doneBy) ? p.doneBy : []).filter(x => /^[\w-]{1,40}$/.test(x)).slice(0, 20) } : {}) };
     }).filter(Boolean),
     packHide: !!t.packHide,
     journal: Object.fromEntries(Object.entries(t.journal && typeof t.journal === 'object' ? t.journal : {}).slice(0, 400).map(([date, e]) => [isDate(date), {
