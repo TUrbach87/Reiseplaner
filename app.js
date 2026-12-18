@@ -1,3 +1,91 @@
+// ---------- Sprache (Deutsch / Englisch) ----------
+// Die App ist auf Deutsch geschrieben. Für Englisch übersetzt ein Wörterbuch (i18n-en.js, wird nur dann geladen)
+// alle sichtbaren Texte: ganze Texte direkt, Texte mit Zahlen/Namen über Muster wie „{0} von {1} gepackt“.
+// Eigene Inhalte (Notizen, Tagebuch, Eingabefelder) werden nie verändert.
+const LANG = (() => { try { return localStorage.getItem('reiseplaner.lang') === 'en' ? 'en' : 'de'; } catch { return 'de'; } })();
+const LOC = LANG === 'en' ? 'en-GB' : 'de-DE';
+document.documentElement.lang = LANG;
+const I18N = (() => {
+  const D = window.I18N_EN;
+  if (LANG !== 'en' || !D) return null;
+  const exact = new Map(Object.entries(D.exact || {}));
+  const norm = s => s.replace(/\s+/g, ' ').trim();
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const byWord = new Map(), loose = [];
+  for (const [de, en] of D.pats || []) {
+    const parts = de.split(/(\{\d+\})/), order = [];
+    const re = new RegExp('^' + parts.map(p => { const m = /^\{(\d+)\}$/.exec(p); if (m) { order.push(+m[1]); return '([\\s\\S]*?)'; } return esc(p); }).join('') + '$');
+    const statics = parts.filter(p => !/^\{\d+\}$/.test(p)).join(' ');
+    const word = (statics.match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).sort((a, b) => b.length - a.length)[0];
+    const P = { re, en, order, len: statics.length };
+    if (word) { const k = word.toLowerCase(); if (!byWord.has(k)) byWord.set(k, []); byWord.get(k).push(P); } else loose.push(P);
+  }
+  for (const l of byWord.values()) l.sort((a, b) => b.len - a.len);
+  const cache = new Map(), made = new Set();
+  function tr(s, depth = 0){
+    const key = norm(s);
+    if (!key || depth > 3 || made.has(key)) return s;
+    if (cache.has(key)) { const v = cache.get(key); return v == null ? s : s.replace(key.length === s.length ? s : s.trim(), v); }
+    let out = exact.get(key);
+    if (out == null && /[A-Za-zÄÖÜäöüß]/.test(key)) {
+      const words = new Set((key.match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).map(w => w.toLowerCase()));
+      const cands = [...[...words].flatMap(w => byWord.get(w) || []), ...loose];
+      // Ein Muster gilt nur, wenn in den Lücken kein unübersetzter deutscher Satzrest übrig bleibt
+      const GW = /\b(der|die|das|und|oder|mit|für|nicht|noch|eine?n?|ist|im|zum|zur|auf|zwischen|den|dem|des|zu|von|dann|wenn|sie|du|dich|deine?n?)\b/i;
+      for (const P of cands) {
+        const m = P.re.exec(key); if (!m) continue;
+        const gs = m.slice(1).map(g => [g, tr(g, depth + 1)]);
+        if (gs.some(([g, t]) => t === g && g.length > 18 && GW.test(g))) continue;
+        out = P.en.replace(/\{(\d+)\}/g, (_, i) => gs[P.order.indexOf(+i)]?.[1] ?? '');
+        break;
+      }
+    }
+    cache.set(key, out ?? null);
+    if (out == null) return s;
+    made.add(norm(out));
+    const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
+    return lead + out + trail;
+  }
+  const SKIP = 'script,style,textarea,[contenteditable],[contenteditable] *,.notr,.notr *,.help-body,.help-body *';
+  const ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
+  const doText = n => { const p = n.parentElement; if (!p || p.closest(SKIP)) return; const v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t; };
+  const doEl = el => {
+    if (el.closest?.(SKIP)) return;
+    for (const a of ATTRS) { const v = el.getAttribute?.(a); if (v) { const t = tr(v); if (t !== v) el.setAttribute(a, t); } }
+    if (el.tagName === 'OPTION' || el.tagName === 'OPTGROUP') { const l = el.getAttribute('label'); if (l) el.setAttribute('label', tr(l)); }
+  };
+  const walk = root => {
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1) return;
+    doEl(root);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? doText(n) : doEl(n);
+  };
+  walk(document.body);
+  document.title = tr(document.title);
+  new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === 'characterData') doText(m.target);
+      else if (m.type === 'attributes') doEl(m.target);
+      else m.addedNodes.forEach(walk);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  new MutationObserver(() => { const t = tr(document.title); if (t !== document.title) document.title = t; }).observe(document.querySelector('title'), { childList: true });
+  // Rückfragen und Eingabefenster
+  const _c = window.confirm.bind(window), _p = window.prompt.bind(window), _a = window.alert.bind(window);
+  window.confirm = m => _c(tr(String(m ?? '')));
+  window.prompt = (m, d) => _p(tr(String(m ?? '')), d == null ? d : tr(String(d)));
+  window.alert = m => _a(tr(String(m ?? '')));
+  // ganze HTML-Seiten (Druck, Fotobuch) übersetzen
+  const html = s => { const tpl = document.createElement('template'); tpl.innerHTML = s; const w = document.createTreeWalker(tpl.content, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) { if (!n.parentElement?.closest('script,style')) n.nodeValue = tr(n.nodeValue); } else for (const a of ATTRS) { const v = n.getAttribute(a); if (v) n.setAttribute(a, tr(v)); } }
+    return tpl.innerHTML; };
+  return { tr, html };
+})();
+const T = s => I18N ? I18N.tr(s) : s;                        // für Texte außerhalb der Seite (Dateinamen, Kalender …)
+const trPage = s => { if (!I18N) return s; const m = /^([\s\S]*?<body[^>]*>)([\s\S]*)(<\/body>[\s\S]*)$/i.exec(s); return m ? m[1].replace(/lang="de"/, 'lang="en"').replace(/<title>([^<]*)<\/title>/, (_, t) => `<title>${I18N.tr(t)}</title>`) + I18N.html(m[2]) + m[3] : I18N.html(s); };
+document.documentElement.classList.remove('i18n-wait');
+
 const NOM = 'https://nominatim.openstreetmap.org';
 const KEY = 'reiseplaner.v1';
 // Tagesfarben, abgestimmt auf den dunklen Hintergrund (Tag 1 = Gold)
@@ -80,7 +168,7 @@ function days(){
   if (!state.start || !state.end) return [];
   const out = [], e = new Date(state.end + 'T12:00');
   for (let d = new Date(state.start + 'T12:00'), i = 1; d <= e && i <= 120; d.setDate(d.getDate() + 1), i++)
-    out.push({ i, label: `Tag ${i}`, date: d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) });
+    out.push({ i, label: `Tag ${i}`, date: d.toLocaleDateString(LOC, { weekday: 'short', day: '2-digit', month: '2-digit' }) });
   return out;
 }
 // Tag eines Stopps, wie er aktuell gilt ('' = Merkliste). Zuordnungen bleiben gespeichert,
@@ -113,7 +201,7 @@ const targetLabel = () => { const a = activeDay(); return a === null ? 'Route' :
 
 // ---------- Länder ----------
 const CODES = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW'.split(' ');
-const dn = new Intl.DisplayNames(['de'], { type: 'region' });
+const dn = new Intl.DisplayNames([LANG], { type: 'region' });
 const countries = CODES.map(c => ({ c, n: dn.of(c) })).sort((a, b) => a.n.localeCompare(b.n, 'de'));
 const sel = $('#country');
 sel.innerHTML = countries.map(x => `<option value="${x.c}">${esc(x.n)}</option>`).join('');
@@ -194,7 +282,7 @@ function fitOpts(maxZoom = 18){
 
 async function focusCountry(){
   try {
-    const r = await fetch(`${NOM}/search?format=jsonv2&limit=1&accept-language=de&country=${state.country}`);
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=1&accept-language=${LANG}&country=${state.country}`);
     const d = (await r.json())[0];
     if (!d) return;
     const b = d.boundingbox.map(Number);              // [südl, nördl, westl, östl]
@@ -205,7 +293,7 @@ async function focusCountry(){
 
 async function reverse(lat, lon){
   try {
-    const r = await fetch(`${NOM}/reverse?format=jsonv2&zoom=17&accept-language=de&lat=${lat}&lon=${lon}`);
+    const r = await fetch(`${NOM}/reverse?format=jsonv2&zoom=17&accept-language=${LANG}&lat=${lat}&lon=${lon}`);
     const d = await r.json();
     return d.name || (d.display_name || '').split(',').slice(0, 2).join(',').trim() || null;
   } catch { return null; }
@@ -327,7 +415,7 @@ $('#searchForm').onsubmit = async e => {
     if (gm.query) { $('#q').value = gm.query; ul.innerHTML = ''; $('#searchForm').requestSubmit(); return; }
   }
   try {
-    const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&namedetails=1&extratags=1&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&namedetails=1&extratags=1&accept-language=${LANG}&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
     const d = await r.json();
     if (!d.length) { ul.innerHTML = `<li>Nichts gefunden in ${esc(dn.of(state.country))}.</li>`; return; }
     ul.innerHTML = '';
@@ -388,7 +476,7 @@ const decodeHtml = s => { const t = document.createElement('textarea'); t.innerH
 const translateDe = (text, cc = state?.country) => GERMAN.includes(cc) ? Promise.resolve(null) : translateText(text, LANG_OF[cc] || 'en', 'de');
 // Deutscher Name → Landessprache (z. B. „Kolosseum“ → „Colosseo“), damit man das Schild vor Ort erkennt
 const translateLocal = (text, cc = state?.country) => GERMAN.includes(cc) || (LANG_OF[cc] || 'en') === 'de' ? Promise.resolve(null) : translateText(text, 'de', LANG_OF[cc] || 'en');
-const langName = cc => { try { return new Intl.DisplayNames(['de'], { type: 'language' }).of(LANG_OF[cc] || 'en'); } catch { return 'Landessprache'; } };
+const langName = cc => { try { return new Intl.DisplayNames([LANG], { type: 'language' }).of(LANG_OF[cc] || 'en'); } catch { return 'Landessprache'; } };
 async function translateText(text, from, to){
   text = String(text || '').trim();
   if (!text) return null;
@@ -480,7 +568,7 @@ async function showCoordResult(co, ul){
   ul.appendChild(li);
   let name = `Punkt ${ll[0].toFixed(4)}, ${ll[1].toFixed(4)}`, where = '', sym = null;
   try {
-    const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=18&namedetails=1&accept-language=de&lat=${ll[0]}&lon=${ll[1]}`)).json();
+    const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=18&namedetails=1&accept-language=${LANG}&lat=${ll[0]}&lon=${ll[1]}`)).json();
     if (d && !d.error) {
       if (d.name) name = d.name;
       where = (d.display_name || '').split(',').map(x => x.trim()).filter(x => x && x !== d.name).slice(0, 3).join(', ');
@@ -1242,7 +1330,7 @@ $('#ohAuto').onclick = async () => {
     ohRaw = f.raw; ohSrc = 'osm';
     setOhInfo();
     if (f.name && normName(f.name) !== normName(s.name)) $('#ohInfo').insertAdjacentHTML('afterbegin', `Gefunden für „${esc(f.name)}“. `);
-    if (p.season) $('#ohInfo').insertAdjacentHTML('beforeend', `<br><b style="color:var(--gold2)">Saisonzeiten: eingetragen sind die Zeiten für ${p.season}, passend zu deinem Besuchstag ${visitDate(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}.</b>`);
+    if (p.season) $('#ohInfo').insertAdjacentHTML('beforeend', `<br><b style="color:var(--gold2)">Saisonzeiten: eingetragen sind die Zeiten für ${p.season}, passend zu deinem Besuchstag ${visitDate(s).toLocaleDateString(LOC, { day: '2-digit', month: '2-digit', year: 'numeric' })}.</b>`);
     if (p.partial) $('#ohInfo').insertAdjacentHTML('beforeend', '<br>Achtung: Es gibt Sonderzeiten (Saison/Feiertage) – bitte prüfen.');
     renderOhGrid();
   } catch { $('#ohInfo').textContent = 'Die Suche hat nicht geklappt – Internetverbindung? Später noch einmal versuchen.'; }
@@ -1368,7 +1456,7 @@ function onDrop(){
 }
 
 // ---------- Route ----------
-const km = m => `${(m / 1000).toLocaleString('de-DE', { maximumFractionDigits: m < 10000 ? 1 : 0 })} km`;
+const km = m => `${(m / 1000).toLocaleString(LOC, { maximumFractionDigits: m < 10000 ? 1 : 0 })} km`;
 const dur = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h} Std ${m} Min` : `${m} Min`; };
 
 const durShort = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}:${String(m).padStart(2, '0')} h` : `${m} min`; };
@@ -1535,9 +1623,9 @@ const pad2 = n => String(n).padStart(2, '0');
 const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const addDaysIso = (iso, k) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + k); return isoOf(d); };
 const nightsBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
-const dm = iso => { const d = new Date(iso + 'T12:00'); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.`; };
-const wd = iso => new Date(iso + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
-const euro = v => v.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: v % 1 ? 2 : 0 });
+const dm = iso => { const d = new Date(iso + 'T12:00'); return LANG === 'en' ? `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}` : `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.`; };
+const wd = iso => new Date(iso + 'T12:00').toLocaleDateString(LOC, { weekday: 'short' }).replace('.', '');
+const euro = v => v.toLocaleString(LOC, { style: 'currency', currency: 'EUR', maximumFractionDigits: v % 1 ? 2 : 0 });
 const staysOn = date => (state.stays || []).filter(y => y.from <= date && date < y.to);
 
 // Alle Nächte der Reise (jeder Tag außer dem Abreisetag) mit den Unterkünften dafür
@@ -1551,7 +1639,7 @@ function nightList(){
 // Links mit Ort, Anreise, Abreise und Personenzahl – gebucht wird auf der jeweiligen Seite.
 const searchPeople = () => state.travelers?.length ? state.travelers.length : (state.budget?.people > 1 ? state.budget.people : 2);
 const bookingUrl = (place, checkin, checkout, adults = searchPeople()) => 'https://www.booking.com/searchresults.de.html?' +
-  new URLSearchParams({ ss: place, checkin, checkout, group_adults: adults, no_rooms: 1, group_children: 0, lang: 'de', selected_currency: 'EUR' });
+  new URLSearchParams({ ss: place, checkin, checkout, group_adults: adults, no_rooms: 1, group_children: 0, lang: LANG === 'en' ? 'en-gb' : 'de', selected_currency: 'EUR' });
 const airbnbUrl = (place, checkin, checkout, adults = searchPeople()) =>
   `https://www.airbnb.de/s/${encodeURIComponent(place)}/homes?` + new URLSearchParams({ checkin, checkout, adults });
 
@@ -1564,7 +1652,7 @@ function cityOf(p){
   if (cityCache[k]) return cityCache[k];
   if (!cityLoading.has(k) && navigator.onLine) {
     cityLoading.add(k);
-    fetch(`${NOM}/reverse?format=jsonv2&zoom=10&accept-language=de&lat=${p.lat}&lon=${p.lon}`).then(r => r.json()).then(d => {
+    fetch(`${NOM}/reverse?format=jsonv2&zoom=10&accept-language=${LANG}&lat=${p.lat}&lon=${p.lon}`).then(r => r.json()).then(d => {
       const a = d.address || {};
       const c = a.city || a.town || a.village || a.municipality || a.county || a.state;
       if (c) { cityCache[k] = c; try { localStorage.setItem('reiseplaner.city', JSON.stringify(cityCache)); } catch {} if (state && $('#home').hidden) renderStays(); }
@@ -1732,7 +1820,7 @@ $('#yFind').onclick = async () => {
   if (!q) { $('#yLoc').textContent = 'Bitte zuerst Name oder Adresse eintragen.'; return; }
   $('#yLoc').textContent = 'Suche …';
   try {
-    const r = await fetch(`${NOM}/search?format=jsonv2&limit=1&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=1&accept-language=${LANG}&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
     const d = (await r.json())[0];
     if (!d) { $('#yLoc').innerHTML = `${ti('alert-triangle')} Nicht gefunden – Adresse genauer angeben (Straße, Ort).`; return; }
     stayLoc = { lat: +d.lat, lon: +d.lon };
@@ -1815,7 +1903,7 @@ async function loadRates(){
   } catch {}
   return rates;
 }
-const fmtCur = (v, cur) => v.toLocaleString('de-DE', { style: 'currency', currency: cur, maximumFractionDigits: Math.abs(v) >= 1000 || cur === 'JPY' || cur === 'KRW' || cur === 'IDR' || cur === 'HUF' || cur === 'ISK' ? 0 : 2 });
+const fmtCur = (v, cur) => v.toLocaleString(LOC, { style: 'currency', currency: cur, maximumFractionDigits: Math.abs(v) >= 1000 || cur === 'JPY' || cur === 'KRW' || cur === 'IDR' || cur === 'HUF' || cur === 'ISK' ? 0 : 2 });
 const fmtEur = v => fmtCur(v, 'EUR');
 
 function budgetCurrencies(){
@@ -1840,7 +1928,7 @@ function updateRateHint(){
   const c = $('#budCur').value, el = $('#budRate');
   const local = COUNTRY_CUR[state.country];
   if (c !== 'EUR' && rates?.rates?.[c]) {
-    el.textContent = `Kurs ${new Date(rates.date).toLocaleDateString('de-DE')}: 1 € = ${rates.rates[c].toLocaleString('de-DE')} ${c} (EZB) – wird beim Eintragen in € umgerechnet.`;
+    el.textContent = `Kurs ${new Date(rates.date).toLocaleDateString(LOC)}: 1 € = ${rates.rates[c].toLocaleString(LOC)} ${c} (EZB) – wird beim Eintragen in € umgerechnet.`;
   } else if (local && !rates?.rates?.[local]) {
     el.textContent = navigator.onLine ? '' : 'Offline – Beträge bitte in € eintragen.';
   } else el.textContent = '';
@@ -2328,7 +2416,7 @@ function musicChime(){
 // Übergang zum nächsten Tag: Nacht (mit Unterkunft) → großer Tagestitel während die Kamera fliegt → Sonnenaufgang
 async function plDayTransition(g, gi, groups, bounds, token){
   const t = state, n = days().length, date = addDaysIso(t.start, g.d.i - 1);
-  const long = new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const long = new Date(date + 'T12:00').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
   const p = dayPlace(g.d.i, n), wxe = p && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
   const places = g.stops.map(s => esc(s.name)).slice(0, 3).join(' · ');
   let night = '';
@@ -2524,7 +2612,7 @@ async function playTrip(){
     await pwait(1800, token);
     $('#plCard').innerHTML = `<div class="in"><div class="k">Was für eine Reise</div><h2>${esc(tripTitle(t))}</h2>
       <div class="stats"><div><b>${n || '–'}</b><span>Tage</span></div><div><b>${route.length}</b><span>Stopps</span></div>
-      <div><b>${km ? Math.round(km / 1000).toLocaleString('de-DE') : '–'}</b><span>km</span></div>${nPh ? `<div><b>${nPh}</b><span>Fotos</span></div>` : ''}</div></div>`;
+      <div><b>${km ? Math.round(km / 1000).toLocaleString(LOC) : '–'}</b><span>km</span></div>${nPh ? `<div><b>${nPh}</b><span>Fotos</span></div>` : ''}</div></div>`;
     plShow('#plCard', true);
     await pwait(1500, token);
     musicFade(3.5 / P.speed);                                              // Musik zum Schluss ausblenden
@@ -2780,7 +2868,7 @@ $('#jView').onclick = async () => {
       ${imgs.length ? `<div class="photos">${imgs.join('')}</div>` : ''}</section>`;
   }
   if (!any) body += '<p class="sub">Noch keine Tagebucheinträge.</p>';
-  win.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tagebuch – ${esc(tripTitle(t))}</title>
+  win.document.write(trPage(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tagebuch – ${esc(tripTitle(t))}</title>
     <style>body{font-family:Georgia,'Playfair Display',serif;max-width:820px;margin:0 auto;padding:28px 22px 60px;color:#222;line-height:1.65;background:#fbf8f2}
     h1{font-size:40px;margin:18px 0 4px;font-weight:500}h2{font-size:24px;font-weight:500;margin:0}h2 small{font-size:15px;color:#8a7a5a;font-weight:400}
     .sub{color:#8a7a5a;margin:0}.meta{color:#8a7a5a;font-size:14px;margin:2px 0 10px}
@@ -2790,7 +2878,7 @@ $('#jView').onclick = async () => {
     figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:8px;display:block}figcaption{font-size:13px;color:#6b5f48;margin-top:4px}
     .bar{position:sticky;top:0;background:#fbf8f2;padding:8px 0;text-align:right}.bar button{font:inherit;padding:7px 14px;border-radius:999px;border:1px solid #c9a55c;background:#fff;cursor:pointer}
     @media print{.bar{display:none}body{background:#fff}}</style></head>
-    <body><div class="bar"><button onclick="print()">Drucken / als PDF speichern</button></div>${body}</body></html>`);
+    <body><div class="bar"><button onclick="print()">Drucken / als PDF speichern</button></div>${body}</body></html>`));
   win.document.close();
 };
 
@@ -2871,7 +2959,7 @@ function renderSplit(){
     h += `<div class="settle-h">Ausgleich</div>` + (plan.length
       ? plan.map((p, k) => `<div class="settle"><span><b>${esc(tName(p.from))}</b> zahlt <b>${esc(tName(p.to))}</b></span><strong>${fmtEur(p.amount)}</strong><button type="button" data-k="${k}" title="Als bezahlt markieren">${ti('check')}Erledigt</button></div>`).join('')
       : `<p class="split-note ok">${ti('circle-check')} Alles ausgeglichen.</p>`);
-    if (state.settles?.length) h += `<div class="settled">${state.settles.map((s, k) => `<span>${ti('check')} ${esc(tName(s.from))} → ${esc(tName(s.to))} ${fmtEur(s.amount)} <small>(${new Date(s.at).toLocaleDateString('de-DE')})</small><button type="button" data-u="${k}" title="Rückgängig">${ti('arrow-back-up')}</button></span>`).join('')}</div>`;
+    if (state.settles?.length) h += `<div class="settled">${state.settles.map((s, k) => `<span>${ti('check')} ${esc(tName(s.from))} → ${esc(tName(s.to))} ${fmtEur(s.amount)} <small>(${new Date(s.at).toLocaleDateString(LOC)})</small><button type="button" data-u="${k}" title="Rückgängig">${ti('arrow-back-up')}</button></span>`).join('')}</div>`;
     h += `<button type="button" class="split-share" id="splitShare">${ti('share')}Abrechnung teilen</button>`;
     box.dataset.plan = JSON.stringify(plan);
   }
@@ -2990,7 +3078,7 @@ async function renderOfflineInfo(){
   let quota = '';
   try { const est = await navigator.storage.estimate(); quota = ` · insgesamt belegt: ${(est.usage / 1048576).toFixed(0)} MB`; } catch {}
   $('#offTiles').textContent = tileCount == null ? 'Kartenspeicher wird geprüft …'
-    : `${tileCount.toLocaleString('de-DE')} Kartenteile gespeichert${quota}`;
+    : `${tileCount.toLocaleString(LOC)} Kartenteile gespeichert${quota}`;
 }
 function openOffline(){
   $('#offDlg').hidden = false;
@@ -3175,12 +3263,13 @@ function tripWeatherSummary(){
 // ---------- Reiseführer pro Stopp ----------
 // Wikipedia (Beschreibung + Foto), Wikivoyage (Reiseführer der Stadt mit Kapiteln) und Sehenswürdigkeiten
 // im Umkreis. Ergebnisse werden im Browser gespeichert – so sind sie unterwegs auch offline lesbar.
-const WP = 'https://de.wikipedia.org', WV = 'https://de.wikivoyage.org';
-const guideCache = readJson('reiseplaner.guide', {});
+const WP = `https://${LANG}.wikipedia.org`, WV = `https://${LANG}.wikivoyage.org`;
+const GUIDE_KEY = LANG === 'en' ? 'reiseplaner.guide.en' : 'reiseplaner.guide';
+const guideCache = readJson(GUIDE_KEY, {});
 function saveGuideCache(){
   const keys = Object.keys(guideCache);
   if (keys.length > 150) keys.sort((a, b) => guideCache[a].at - guideCache[b].at).slice(0, keys.length - 150).forEach(k => delete guideCache[k]);
-  try { localStorage.setItem('reiseplaner.guide', JSON.stringify(guideCache)); } catch {}
+  try { localStorage.setItem(GUIDE_KEY, JSON.stringify(guideCache)); } catch {}
 }
 const STOP_WORDS = new Set(['zu', 'von', 'der', 'die', 'das', 'in', 'am', 'im', 'de', 'di', 'del', 'della', 'la', 'le', 'il', 'the', 'of']);
 const tokens = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ß ]/g, ' ').split(/\s+/).filter(w => w && !STOP_WORDS.has(w));
@@ -3220,7 +3309,7 @@ async function findArticle(s, geo){
 async function findVoyage(s){
   const names = [s.name];
   try {
-    const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=10&accept-language=de&lat=${s.lat}&lon=${s.lon}`)).json();
+    const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=10&accept-language=${LANG}&lat=${s.lat}&lon=${s.lon}`)).json();
     const a = d.address || {};
     [a.city, a.town, a.village, a.municipality, a.county, a.state].filter(Boolean).forEach(x => names.push(x));
   } catch {}
@@ -3312,7 +3401,7 @@ async function openGuide(s, force){
 }
 const guideFoot = g => `<div class="guide-foot">
     <div class="row"><input id="gWiki" placeholder="Falscher Artikel? Richtigen Titel eingeben, z. B. Dom zu Florenz" value="${esc(guideStop?.wiki || '')}"><button type="button" id="gWikiGo">${ti('check')}</button></div>
-    <div class="guide-src">${g ? `Stand: ${new Date(g.at).toLocaleDateString('de-DE')} · ` : ''}Texte: Wikipedia & Wikivoyage (CC BY-SA) · <button type="button" class="linklike" id="gReload">Neu laden</button></div>
+    <div class="guide-src">${g ? `Stand: ${new Date(g.at).toLocaleDateString(LOC)} · ` : ''}Texte: Wikipedia & Wikivoyage (CC BY-SA) · <button type="button" class="linklike" id="gReload">Neu laden</button></div>
   </div>`;
 function bindGuideFoot(){
   const go = () => { const t = $('#gWiki').value.trim(); guideStop.wiki = t || undefined; save(); openGuide(guideStop, true); };
@@ -3414,7 +3503,7 @@ function openCalDlg(){
     : `Für „Direkt in Google Kalender“ muss die App mit Google Drive verbunden sein (Startseite → Google Drive verbinden). Die Datei (.ics) funktioniert immer – in Google Kalender am PC über Einstellungen → Importieren.`;
   $('#calGoogle').hidden = !on;
   $('#calRemove').hidden = !(on && state.calSent);
-  $('#calLast').textContent = state.calSent ? `Zuletzt übertragen: ${new Date(state.calSent.at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })} (${state.calSent.count} Einträge)` : '';
+  $('#calLast').textContent = state.calSent ? `Zuletzt übertragen: ${new Date(state.calSent.at).toLocaleString(LOC, { dateStyle: 'medium', timeStyle: 'short' })} (${state.calSent.count} Einträge)` : '';
   renderCalPreview();
   $('#calDlg').hidden = false;
 }
@@ -3802,7 +3891,7 @@ const tripTitle = t => t.title?.trim() || `${dn.of(t.country)}reise`;
 function rangeShort(t){
   if (!t.start && !t.end) return 'Zeitraum noch offen';
   const d = s => new Date(s + 'T12:00');
-  const f = (s, y) => d(s).toLocaleDateString('de-DE', y ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { day: '2-digit', month: '2-digit' });
+  const f = (s, y) => d(s).toLocaleDateString(LOC, y ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { day: '2-digit', month: '2-digit' });
   if (!t.end) return 'ab ' + f(t.start, true);
   if (!t.start) return 'bis ' + f(t.end, true);
   return `${f(t.start, d(t.start).getFullYear() !== d(t.end).getFullYear())} – ${f(t.end, true)}`;
@@ -3821,7 +3910,7 @@ function renderHero(n){
 }
 function setTravelStats(m, s){
   if (m == null) { $('#stKm').textContent = '–'; $('#stTime').textContent = '–'; return; }
-  $('#stKm').textContent = Math.round(m / 1000).toLocaleString('de-DE');
+  $('#stKm').textContent = Math.round(m / 1000).toLocaleString(LOC);
   const h = Math.floor(s / 3600), min = Math.round((s % 3600) / 60);
   $('#stTime').textContent = h ? `${h}:${String(min).padStart(2, '0')} h` : `${min} min`;
 }
@@ -3854,7 +3943,7 @@ sel.addEventListener('change', () => renderHero(days().length));
 })();
 
 // ---------- Kachelleiste: Bereiche der Reise ----------
-const PANES = ['stays', 'flight', 'plan', 'ideas', 'notes', 'budget', 'pack', 'journal', 'collect', 'japan', 'info', 'settings'];
+const PANES = ['stays', 'flight', 'plan', 'ideas', 'notes', 'budget', 'pack', 'journal', 'collect', 'japan', 'info', 'help', 'settings'];
 let curPane = PANES.includes(localStorage.getItem('reiseplaner.pane')) ? localStorage.getItem('reiseplaner.pane') : 'plan';
 function showPane(p){
   if (!PANES.includes(p)) p = 'plan';
@@ -3970,7 +4059,7 @@ async function lookupAirport(code){
   apBusy.set(code, job);
   return job;
 }
-const apLangName = l => { try { return new Intl.DisplayNames(['de'], { type: 'language' }).of(l); } catch { return l; } };
+const apLangName = l => { try { return new Intl.DisplayNames([LANG], { type: 'language' }).of(l); } catch { return l; } };
 const apText = a => [a.de, a.local && `${apLangName(a.lang)}: ${a.local}`].filter(Boolean).join(' · ');
 const apClean = (k, a) => a && /^[A-Z]{3}$/.test(a.code) ? { [k]: { code: a.code, de: str(a.de, 120), local: str(a.local, 120), lang: str(a.lang, 8), city: str(a.city, 80), cc: str(a.cc, 2) } } : {};
 // Hinweis unter den Feldern im Formular
@@ -4164,7 +4253,7 @@ function renderNotes(){
     const el = document.createElement('div'); el.className = 'nt-item';
     const txt = noteText(n), pics = notePhotoIds(n.html).length;
     el.innerHTML = `${ti('notes')}<div class="tx"><b>${esc(n.title || 'Ohne Thema')}</b><small>${esc(txt.slice(0, 160)) || '<i>leer</i>'}${pics ? ` · ${ti('photo')} ${pics}` : ''}</small></div>
-      <span class="dt">${new Date(n.updated).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</span>`;
+      <span class="dt">${new Date(n.updated).toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' })}</span>`;
     el.onclick = () => openNoteEd(n);
     box.appendChild(el);
   });
@@ -4180,7 +4269,7 @@ function openNoteEd(n){
   $('#ntTitle').value = n.title || '';
   $('#ntBody').innerHTML = n.html || '';
   fillNoteImgs($('#ntBody'));
-  setNtState(n.updated ? `Gespeichert ${new Date(n.updated).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '', true);
+  setNtState(n.updated ? `Gespeichert ${new Date(n.updated).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '', true);
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
   setTimeout(() => (n.title ? $('#ntBody') : $('#ntTitle')).focus(), 50);
 }
@@ -4190,7 +4279,7 @@ function saveNote(manual){
   const html = cleanNoteHtml($('#ntBody').innerHTML), title = $('#ntTitle').value.trim().slice(0, 120);
   if (html !== ntEdit.html || title !== ntEdit.title) { ntEdit.html = html; ntEdit.title = title; ntEdit.updated = Date.now(); save(); updateRail(); }
   ntDirty = false;
-  setNtState(`Gespeichert ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`, true);
+  setNtState(`Gespeichert ${new Date().toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' })}`, true);
   if (manual) toast('Notiz gespeichert.');
 }
 const ntChanged = () => { ntDirty = true; setNtState('Ungespeichert …'); clearTimeout(ntTimer); ntTimer = setTimeout(() => saveNote(), 900); };
@@ -4247,7 +4336,7 @@ addEventListener('beforeunload', () => { if (ntDirty) saveNote(); });
 // JR-Pass (Stand 10/2023): 7 Tage ¥50.000, 14 Tage ¥80.000, 21 Tage ¥100.000 – Green Car ¥70.000 / ¥110.000 / ¥140.000
 const JR_PASS = { 7: [50000, 70000], 14: [80000, 110000], 21: [100000, 140000] };
 const jp = () => (state.japan ||= { fares: {}, extra: [], pass: '7', green: false, ic: { balance: 0, log: [] } });
-const yen = v => '¥ ' + Math.round(v).toLocaleString('de-DE');
+const yen = v => '¥ ' + Math.round(v).toLocaleString(LOC);
 const yenEur = v => rates?.rates?.JPY ? ` ≈ ${fmtEur(v / rates.rates.JPY)}` : '';
 // grobe Schätzung für eine einfache Fahrt (reservierter Shinkansen bzw. Regionalzug)
 const jrEstimate = km => km >= 100 ? Math.round((km * 25 + 1000) / 10) * 10 : Math.round((km * 20 + 200) / 10) * 10;
@@ -4486,7 +4575,7 @@ $('#colGps').onclick = () => {
   navigator.geolocation.getCurrentPosition(async p => {
     const lat = Math.round(p.coords.latitude * 1e6) / 1e6, lon = Math.round(p.coords.longitude * 1e6) / 1e6;
     let place = '';
-    try { const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=17&accept-language=de&lat=${lat}&lon=${lon}`)).json(); place = d.name || d.display_name?.split(',').slice(0, 2).join(',') || ''; } catch {}
+    try { const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=17&accept-language=${LANG}&lat=${lat}&lon=${lon}`)).json(); place = d.name || d.display_name?.split(',').slice(0, 2).join(',') || ''; } catch {}
     setColLoc({ lat, lon, place }, place ? `Hier: ${place}` : 'Dein aktueller Standort');
   }, () => { $('#colLocInfo').textContent = 'Standort nicht verfügbar – bitte erlauben oder Ort suchen.'; }, { enableHighAccuracy: true, timeout: 12000 });
 };
@@ -4495,7 +4584,7 @@ $('#colSearch').onsubmit = async e => {
   const q = $('#colQ').value.trim(); if (!q) return;
   const ul = $('#colRes'); ul.innerHTML = '<li>Suche …</li>';
   try {
-    const d = await (await fetch(`${NOM}/search?format=jsonv2&limit=5&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`)).json();
+    const d = await (await fetch(`${NOM}/search?format=jsonv2&limit=5&accept-language=${LANG}&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`)).json();
     if (!d.length) { ul.innerHTML = '<li>Nichts gefunden.</li>'; return; }
     ul.innerHTML = '';
     d.forEach(p => {
@@ -4587,7 +4676,7 @@ function renderToday(){
   const stay = i < n ? staysOn(date)[0] : null;
   const hn = next && hoursNow(next, w, m);
   box.hidden = false;
-  box.innerHTML = `<div class="td-h"><span class="td-k">${ti('sun')} Heute · Tag ${i}</span><span>${new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>${wx ? `<span class="td-wx">${wx.icon} ${wx.main}</span>` : ''}</div>
+  box.innerHTML = `<div class="td-h"><span class="td-k">${ti('sun')} Heute · Tag ${i}</span><span>${new Date(date + 'T12:00').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}</span>${wx ? `<span class="td-wx">${wx.icon} ${wx.main}</span>` : ''}</div>
     ${next ? `<div class="td-next" data-id="${next.id}">
       <div class="td-lbl">${done ? `${done} von ${stops.length} geschafft · ` : ''}Als Nächstes</div>
       <div class="td-name">${stopIcon(next) ? ti(stopIcon(next)) : ''}<b>${esc(next.name)}</b></div>
@@ -4598,7 +4687,7 @@ function renderToday(){
         <button type="button" class="td-show">${ti('focus-2', 'Karte')}</button>
       </div></div>`
     : `<div class="td-next"><div class="td-lbl">${stops.length ? `Alle ${stops.length} Stopps geschafft 🎉` : 'Für heute ist nichts geplant.'}</div></div>`}
-    ${(() => { const pl = p || next; if (!pl || pl.lat == null) return ''; const st = sunTimes(pl.lat, pl.lon, date), tz = tzFor(), f = d => d ? d.toLocaleTimeString('de-DE', { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit' }) : '–';
+    ${(() => { const pl = p || next; if (!pl || pl.lat == null) return ''; const st = sunTimes(pl.lat, pl.lon, date), tz = tzFor(), f = d => d ? d.toLocaleTimeString(LOC, { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit' }) : '–';
       const b = state.budget || {}, sp = (b.items || []).filter(x => x.date === date).reduce((a, x) => a + (x.eur || 0), 0);
       return `<div class="td-stay">${ti('sunrise')} ${f(st.rise)} · ${ti('sunset-2')} ${f(st.set)}${b.daily ? ` &nbsp;·&nbsp; ${ti('wallet')} heute ${fmtEur(sp)} von ${fmtEur(b.daily)}` : ''}</div>`; })()}
     ${stay ? `<div class="td-stay">${ti(stayIcon(stay))} Heute Nacht: <b>${esc(stay.name)}</b>${stay.lat != null ? ` <a target="_blank" rel="noopener" href="${navUrl(stay, 'walk')}">${ti('navigation')}</a>` : ''}</div>` : (i < n ? `<div class="td-stay no">${ti('alert-triangle')} Für heute Nacht ist noch keine Unterkunft eingetragen.</div>` : '')}
@@ -4755,7 +4844,7 @@ function renderSos(){
   for (const [id, k] of Object.entries(SOS_FIELDS)) if (document.activeElement !== $('#' + id)) $('#' + id).value = d[k] || '';
   if (document.activeElement !== $('#sosEmb')) $('#sosEmb').value = state.embassy?.name || '';
   if (document.activeElement !== $('#sosEmbTel')) $('#sosEmbTel').value = state.embassy?.tel || '';
-  $('#sosAA').href = `https://www.auswaertiges-amt.de/de/service/laenderinformationen?search=${encodeURIComponent(new Intl.DisplayNames(['de'], { type: 'region' }).of(state.country))}`;
+  $('#sosAA').href = `https://www.auswaertiges-amt.de/de/service/laenderinformationen?search=${encodeURIComponent(new Intl.DisplayNames([LANG], { type: 'region' }).of(state.country))}`;
 }
 Object.entries(SOS_FIELDS).forEach(([id, k]) => $('#' + id).addEventListener('change', e => { const d = sosData(); d[k] = e.target.value.trim(); localStorage.setItem(SOS_KEY, JSON.stringify(d)); renderSos(); }));
 ['sosEmb', 'sosEmbTel'].forEach(id => $('#' + id).addEventListener('change', () => { state.embassy = { name: $('#sosEmb').value.trim().slice(0, 80), tel: $('#sosEmbTel').value.trim().slice(0, 30) }; save(); renderSos(); }));
@@ -4993,7 +5082,7 @@ let recog = null, recogBtn = null;
 function dictate(btn, insert){
   if (!SpeechRec) { toast('Spracheingabe gibt es in Chrome (Handy und PC) – dieser Browser kann es leider nicht.', true); return; }
   if (recog) { const same = recogBtn === btn; recog.stop(); if (same) return; }
-  const r = new SpeechRec(); r.lang = 'de-DE'; r.continuous = true; r.interimResults = false;
+  const r = new SpeechRec(); r.lang = LOC; r.continuous = true; r.interimResults = false;
   r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) insert(e.results[i][0].transcript.trim()); };
   r.onerror = e => { if (e.error === 'not-allowed') toast('Bitte das Mikrofon für diese Seite erlauben.', true); };
   r.onend = () => { btn.classList.remove('mic-on'); if (recog === r) { recog = null; recogBtn = null; } };
@@ -5028,7 +5117,7 @@ function tzFor(t = state){
 }
 const tzOffset = (tz, d = new Date()) => { try { return Math.round((new Date(d.toLocaleString('en-US', { timeZone: tz })) - new Date(d.toLocaleString('en-US', { timeZone: 'UTC' }))) / 60000); } catch { return null; } };
 const homeTz = () => { let h = localStorage.getItem('reiseplaner.homeTz'); if (!h) { h = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin'; if (!trips.some(t => tripDayToday(t))) localStorage.setItem('reiseplaner.homeTz', h); } return h; };
-const clockIn = (tz, d = new Date()) => d.toLocaleTimeString('de-DE', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+const clockIn = (tz, d = new Date()) => d.toLocaleTimeString(LOC, { timeZone: tz, hour: '2-digit', minute: '2-digit' });
 const fmtDiff = m => { const s = m >= 0 ? '+' : '−', a = Math.abs(m); return `${s}${Math.floor(a / 60)}${a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''} h`; };
 function renderTime(){
   const el = $('#heroTime'), tz = state && tzFor();
@@ -5080,7 +5169,7 @@ function sunTimes(lat, lon, iso){
 function sunLine(i){
   const n = days().length, p = dayPlace(i, n), tz = tzFor(); if (!p || p.lat == null) return '';
   const st = sunTimes(p.lat, p.lon, addDaysIso(state.start, i - 1));
-  const f = d => d ? d.toLocaleTimeString('de-DE', { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit' }) : '–';
+  const f = d => d ? d.toLocaleTimeString(LOC, { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit' }) : '–';
   return `<div class="sun-line"><span>${ti('sunrise')} ${f(st.rise)}</span><span>${ti('sunset-2')} ${f(st.set)}</span></div>`;
 }
 
@@ -5242,8 +5331,8 @@ $('#calcBtn').onclick = async e => {
     menu.innerHTML = `<div class="wp-h">Geld umrechnen${local === 'EUR' ? ' (Euro-Land – hier Dollar)' : ''}</div>
       <div class="cr"><b>${cur}</b><input type="text" inputmode="decimal" class="c-loc" placeholder="0"></div>
       <div class="cr"><b>EUR</b><input type="text" inputmode="decimal" class="c-eur" placeholder="0"></div>
-      <div class="quick">${q.map(v => `<button type="button" data-v="${v}">${v.toLocaleString('de-DE')} ${cur}</button>`).join('')}</div>
-      <small>1 € = ${rate.toLocaleString('de-DE', { maximumFractionDigits: 3 })} ${cur} · Kurs vom ${rates.date ? dm(rates.date) : '?'} (EZB)${navigator.onLine ? '' : ' · offline'}</small>`;
+      <div class="quick">${q.map(v => `<button type="button" data-v="${v}">${v.toLocaleString(LOC)} ${cur}</button>`).join('')}</div>
+      <small>1 € = ${rate.toLocaleString(LOC, { maximumFractionDigits: 3 })} ${cur} · Kurs vom ${rates.date ? dm(rates.date) : '?'} (EZB)${navigator.onLine ? '' : ' · offline'}</small>`;
   }
   document.body.appendChild(menu);
   const r = btn.getBoundingClientRect();
@@ -5251,10 +5340,10 @@ $('#calcBtn').onclick = async e => {
   menu.style.top = (r.bottom + 6) + 'px';
   if (rate) {
     const L = menu.querySelector('.c-loc'), E = menu.querySelector('.c-eur');
-    const fmt = (v, d) => Number.isFinite(v) ? v.toLocaleString('de-DE', { maximumFractionDigits: d }) : '';
+    const fmt = (v, d) => Number.isFinite(v) ? v.toLocaleString(LOC, { maximumFractionDigits: d }) : '';
     L.oninput = () => { const v = parsePrice(L.value); E.value = v != null ? fmt(v / rate, 2) : ''; };
     E.oninput = () => { const v = parsePrice(E.value); L.value = v != null ? fmt(v * rate, ['JPY', 'KRW', 'VND', 'IDR'].includes(cur) ? 0 : 2) : ''; };
-    menu.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { L.value = (+b.dataset.v).toLocaleString('de-DE'); L.oninput(); });
+    menu.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { L.value = (+b.dataset.v).toLocaleString(LOC); L.oninput(); });
     setTimeout(() => L.focus(), 30);
   }
   setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
@@ -5360,21 +5449,21 @@ $('#phCard').onclick = async () => {
   let place = '';
   const near = ph.lat != null ? state.stops.slice().sort((a, b) => airDist(a, ph) - airDist(b, ph))[0] : (i >= 1 && i <= n ? dayPlace(i, n) : null);
   if (near) place = cityOf(near) || near.name;
-  postcardFlow(u, { place, date: new Date(it.date + 'T12:00').toLocaleDateString('de-DE') });
+  postcardFlow(u, { place, date: new Date(it.date + 'T12:00').toLocaleDateString(LOC) });
 };
 $('#colCard').onclick = async () => {
   const id = colPhotoNew ? null : colPhoto; let u = null;
   if (colPhotoNew) u = URL.createObjectURL(colPhotoNew.blob); else if (id) u = await photoUrl(id);
   if (!u) { toast('Zuerst ein Foto hinzufügen.', true); return; }
   const d = $('#colDate').value;
-  postcardFlow(u, { place: colLoc?.place || $('#colName').value.trim(), date: d ? new Date(d + 'T12:00').toLocaleDateString('de-DE') : '' });
+  postcardFlow(u, { place: colLoc?.place || $('#colName').value.trim(), date: d ? new Date(d + 'T12:00').toLocaleDateString(LOC) : '' });
 };
 
 // ---------- Fotobuch (Druck/PDF im Fotobuch-Layout) ----------
 async function buildPhotobook(t){
   const ds = days(), n = ds.length, route = routed(), cover = await tripImage(t.id), T = { km: Math.round(tripKm(t)) };
   const photosOf = async list => { const out = []; for (const p of list) { const u = await photoUrl(p.id); if (u) out.push({ u, cap: p.caption || '' }); } return out; };
-  let pages = `<section class="pb-cover">${cover ? `<img class="cv" src="${cover}" alt="">` : ''}<div class="cv-t"><div class="k">${esc(dn.of(t.country))}</div><h1>${esc(tripTitle(t))}</h1><p>${esc(rangeShort(t))}${n ? ` · ${n} Tage` : ''} · ${route.length} Orte · ${T.km.toLocaleString('de-DE')} km</p></div></section>`;
+  let pages = `<section class="pb-cover">${cover ? `<img class="cv" src="${cover}" alt="">` : ''}<div class="cv-t"><div class="k">${esc(dn.of(t.country))}</div><h1>${esc(tripTitle(t))}</h1><p>${esc(rangeShort(t))}${n ? ` · ${n} Tage` : ''} · ${route.length} Orte · ${T.km.toLocaleString(LOC)} km</p></div></section>`;
   if (route.length > 1) pages += `<section class="pb-page"><h2>Unsere Route</h2>${routeSketch(route, n)}<ol class="pb-route">${route.map(s => `<li>${esc(s.name)}${s.local || s.localMt ? ` <small>${esc(s.local || s.localMt)}</small>` : ''}</li>`).join('')}</ol></section>`;
   for (const d of ds) {
     const date = addDaysIso(t.start, d.i - 1), e = journal()[date] || {}, stops = route.filter(s => effDay(s, n) === d.i);
@@ -5382,7 +5471,7 @@ async function buildPhotobook(t){
     if (!ph.length && !e.text?.trim() && !cols.length) continue;
     const p = dayPlace(d.i, n), wxe = p && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
     const big = ph[0], rest = ph.slice(1, 7);
-    pages += `<section class="pb-page"><div class="pb-day"><span class="no">Tag ${d.i}</span><span>${new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>${w ? `<span>${w.icon} ${esc(w.main)}</span>` : ''} ${e.mood || ''}</div>
+    pages += `<section class="pb-page"><div class="pb-day"><span class="no">Tag ${d.i}</span><span>${new Date(date + 'T12:00').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>${w ? `<span>${w.icon} ${esc(w.main)}</span>` : ''} ${e.mood || ''}</div>
       ${stops.length ? `<h2>${esc(stops.map(s => s.name).slice(0, 4).join(' · '))}</h2>` : ''}
       ${big ? `<figure class="pb-big"><img src="${big.u}" alt="">${big.cap ? `<figcaption>${esc(big.cap)}</figcaption>` : ''}</figure>` : ''}
       ${e.text?.trim() ? `<div class="pb-text">${e.text.trim().split(/\n{2,}/).map(x => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('')}</div>` : ''}
@@ -5395,7 +5484,7 @@ async function buildPhotobook(t){
     const cards = await Promise.all(allCol.map(async c => { const u = c.photo ? await photoUrl(c.photo) : null; return `<div class="st">${u ? `<img src="${u}" alt="">` : `<div class="ph">✓</div>`}<span>${esc(c.name)}</span><small>${esc(COLLECT_KINDS[c.kind]?.label || '')}${c.date ? ' · ' + dm(c.date) : ''}</small></div>`; }));
     pages += `<section class="pb-page"><h2>Unser Stempelheft</h2><div class="pb-stamps big">${cards.join('')}</div></section>`;
   }
-  pages += `<section class="pb-page pb-end"><h2>${esc(tripTitle(t))}</h2><p>${n || '–'} Tage · ${route.length} Orte · ${T.km.toLocaleString('de-DE')} km · ${Object.values(t.journal || {}).reduce((a, e) => a + (e.photos?.length || 0), 0)} Fotos${allCol.length ? ` · ${allCol.length} gesammelt` : ''}</p><p class="small">Erstellt mit dem Reiseplaner</p></section>`;
+  pages += `<section class="pb-page pb-end"><h2>${esc(tripTitle(t))}</h2><p>${n || '–'} Tage · ${route.length} Orte · ${T.km.toLocaleString(LOC)} km · ${Object.values(t.journal || {}).reduce((a, e) => a + (e.photos?.length || 0), 0)} Fotos${allCol.length ? ` · ${allCol.length} gesammelt` : ''}</p><p class="small">Erstellt mit dem Reiseplaner</p></section>`;
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fotobuch – ${esc(tripTitle(t))}</title>
 <style>
 @page{size:A4;margin:0}
@@ -5512,7 +5601,7 @@ function tripChecks(){
   else add('ok', 'luggage', 'Alles gepackt', '', () => showPane('pack'));
   // Tagesplan
   const empty = days().filter(d => !state.stops.some(s => effDay(s, n) === d.i));
-  if (empty.length && empty.length < n) add('info', 'route', `${empty.length} ${empty.length === 1 ? 'Tag' : 'Tage'} noch ohne Programm`, empty.slice(0, 5).map(d => 'Tag ' + d.i).join(', '), () => showPane('plan'));
+  if (empty.length && empty.length < n) add('info', 'route', `${empty.length} ${empty.length === 1 ? 'Tag' : 'Tage'} noch ohne Programm`, empty.slice(0, 5).map(d => (LANG === 'en' ? 'Day ' : 'Tag ') + d.i).join(', '), () => showPane('plan'));
   // Budget
   const b = budgetOf(state), spent = budgetSpent();
   if (b.total && spent > b.total) add('warn', 'pig-money', 'Budget überschritten', `${fmtEur(spent)} von ${fmtEur(b.total)}`, () => showPane('budget'));
@@ -5705,7 +5794,7 @@ const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 
 async function bkLocate(y){
   for (const q of [y.addr, y.addr && y.name + ', ' + y.addr, y.name + ' ' + dn.of(state.country)].filter(Boolean)) {
     try {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q=${encodeURIComponent(q)}`).then(r => r.json());
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=${LANG}&q=${encodeURIComponent(q)}`).then(r => r.json());
       if (r[0]) { y.lat = +r[0].lat; y.lon = +r[0].lon; save(); render(); return; }
     } catch { return; }
   }
@@ -5845,6 +5934,214 @@ function renderPackWx(){
   box.querySelector('.pw-all')?.addEventListener('click', () => { open.forEach(s => addPackItem(s.text, s.cat)); save(); renderPack(); toast(`${open.length} Sachen auf die Packliste gesetzt.`); });
 }
 
+// ---------- Hilfe & Anleitung ----------
+// Artikel in beiden Sprachen (werden nicht über das Wörterbuch übersetzt). Suche über Titel, Text und Stichwörter.
+const L2 = (de, en) => LANG === 'en' ? en : de;
+const HELP = [
+  { id: 'start', cat: 'basics', icon: 'home', go: null,
+    t: ['Startbildschirm & neue Reise', 'Home screen & new trip'], k: 'anlegen erstellen kachel titelbild land zeitraum create tile cover country dates',
+    b: [`<p>Auf dem Startbildschirm siehst du alle Reisen als Kacheln. Mit <b>Neue Reise</b> legst du eine an: Name, Reiseland, Zeitraum und ein Titelbild (eigenes Foto oder eine Bildvorlage).</p><ul><li>Kachel antippen = Reise öffnen.</li><li>Über <b>Bearbeiten</b> in der Reise änderst du Name, Land, Zeitraum und Bild – dort kannst du eine Reise auch <b>kopieren</b> (mit neuem Startdatum) oder löschen.</li><li>Die Erdkugel zeigt deinen Wohnort und Flugbögen zu deinen Reisezielen. Antippen = Wohnort festlegen.</li></ul>`,
+        `<p>The home screen shows all your trips as tiles. Tap <b>New trip</b> to create one: name, country, dates and a cover picture (your own photo or a template).</p><ul><li>Tap a tile to open the trip.</li><li>Use <b>Edit</b> inside a trip to change name, country, dates and picture – there you can also <b>copy</b> a trip (with a new start date) or delete it.</li><li>The globe shows your home town and arcs to your destinations. Tap it to set your home.</li></ul>`] },
+  { id: 'plan', cat: 'basics', icon: 'map-2', go: 'plan',
+    t: ['Orte suchen und den Reiseplan bauen', 'Finding places and building the itinerary'], k: 'suche karte stopp tag verschieben ziehen reihenfolge route search map stop day drag order koordinaten tiktok google maps link',
+    b: [`<p>Im Reiter <b>Reiseplan</b> suchst du oben nach Orten – per Name, Koordinaten, Google-Maps-Link oder TikTok-Link. Du kannst auch lange auf die Karte tippen.</p><ul><li>Jeder Stopp bekommt einen <b>Tag</b>. Die Tage erscheinen in eigenen Farben auf der Karte.</li><li>Stopps lassen sich mit dem Griff links <b>verschieben</b>, ganze Tage tauschen.</li><li>Unter jedem Stopp: Verkehrsmittel, Uhrzeit, Notiz, Öffnungszeiten, Symbole, Reiseführer.</li><li><b>Route optimieren</b> sortiert die Stopps eines Tages nach kürzestem Weg.</li></ul>`,
+        `<p>In the <b>Itinerary</b> tab, search for places at the top – by name, coordinates, Google Maps link or TikTok link. You can also long-press on the map.</p><ul><li>Each stop gets a <b>day</b>. Days have their own colours on the map.</li><li>Drag stops with the handle on the left; you can also swap whole days.</li><li>Under each stop: transport, time, note, opening hours, icons, travel guide.</li><li><b>Optimise route</b> sorts a day's stops by the shortest way.</li></ul>`] },
+  { id: 'stays', cat: 'basics', icon: 'bed', go: 'stays',
+    t: ['Unterkünfte und Nächte', 'Accommodation and nights'], k: 'hotel nacht nächte rot grün gebucht booking airbnb storno unterkunft stay night booked cancel',
+    b: [`<p>Im Reiter <b>Nächte</b> siehst du jede Nacht der Reise als Kästchen:</p><ul><li><b>Rot</b> = noch keine Unterkunft, <b>grün gestrichelt</b> = eingetragen, aber nicht gebucht, <b>grün</b> = gebucht.</li><li>Für Lücken gibt es fertige Suchen bei Booking.com und Airbnb.</li><li>Eine Unterkunft hat von/bis, Adresse, Preis (landet im Budget), Link, Stornofrist (landet bei den Fristen) und ein Symbol.</li><li>Schneller: <b>Buchungsbestätigung einfügen</b> (siehe eigener Artikel).</li></ul>`,
+        `<p>The <b>Nights</b> tab shows every night of the trip as a box:</p><ul><li><b>Red</b> = no accommodation yet, <b>dashed green</b> = entered but not booked, <b>green</b> = booked.</li><li>For gaps there are ready-made searches on Booking.com and Airbnb.</li><li>A stay has from/to, address, price (goes into the budget), link, cancellation deadline (goes into deadlines) and an icon.</li><li>Faster: <b>paste a booking confirmation</b> (see separate article).</li></ul>`] },
+  { id: 'paste', cat: 'basics', icon: 'clipboard-text', go: 'flight',
+    t: ['Buchungsbestätigung einfügen', 'Pasting a booking confirmation'], k: 'mail email bestätigung erkennen flugnummer buchungscode hotel automatisch confirmation recognise flight number booking code',
+    b: [`<p>Kopiere den Text deiner Bestätigungs-Mail (Booking, Airbnb, Fluggesellschaft …) und tippe bei <b>Flug</b>, <b>Nächte</b> oder im <b>Reise-Check</b> auf <b>Buchungsbestätigung einfügen</b>.</p><ul><li><b>Erkennen</b> findet Flugnummer, Flughäfen, Zeiten, Datum, Buchungscode, Preis – bzw. Hotelname, Check-in/-out, Adresse, Buchungsnummer und Stornofrist.</li><li>Du siehst vorher alles zur Kontrolle und wählst mit Häkchen, was übernommen wird.</li><li>Der Text bleibt auf deinem Gerät.</li></ul>`,
+        `<p>Copy the text of your confirmation email (Booking, Airbnb, airline …) and tap <b>Paste booking confirmation</b> under <b>Flight</b>, <b>Nights</b> or in the <b>Trip check</b>.</p><ul><li><b>Recognise</b> finds flight number, airports, times, date, booking code and price – or hotel name, check-in/out, address, booking number and cancellation deadline.</li><li>You see everything first and tick what to add.</li><li>The text stays on your device.</li></ul>`] },
+  { id: 'flight', cat: 'basics', icon: 'plane', go: 'flight',
+    t: ['Flüge', 'Flights'], k: 'hinflug rückflug flughafen check-in flugnummer airport outbound return',
+    b: [`<p>Im Reiter <b>Flug</b> trägst du Hin-, Rück- und weitere Flüge ein: Flughäfen (mit IATA-Code wie FRA), Datum, Zeiten, Flugnummer, Airline, Buchungscode und Preis. Der Online-Check-in erscheint automatisch bei den Fristen.</p>`,
+        `<p>In the <b>Flight</b> tab you enter outbound, return and other flights: airports (with IATA code such as FRA), date, times, flight number, airline, booking code and price. Online check-in automatically appears in the deadlines.</p>`] },
+  { id: 'check', cat: 'before', icon: 'traffic-lights', go: 'info',
+    t: ['Reise-Check vor Abflug', 'Pre-departure trip check'], k: 'ampel fehlt pass reisepass ausweis gültig prüfen traffic light missing passport valid',
+    b: [`<p>Ganz oben im Reiter <b>Wichtiges</b> zeigt eine Ampel, was noch fehlt: Nächte ohne Unterkunft, ungebuchte Unterkünfte, Flüge ohne Zeit oder Code, Pass-Gültigkeit, Fristen, Packliste, Tage ohne Programm, Budget, Notfall-Angaben und Sicherung. Ein Tipp auf einen Punkt springt an die richtige Stelle.</p><p>Das Ablaufdatum deines Passes bleibt nur auf diesem Gerät.</p>`,
+        `<p>At the top of the <b>Essentials</b> tab a traffic light shows what is missing: nights without accommodation, unbooked stays, flights without time or code, passport validity, deadlines, packing list, days without plans, budget, emergency details and backup. Tap an item to jump to the right place.</p><p>Your passport expiry date stays on this device only.</p>`] },
+  { id: 'deadlines', cat: 'before', icon: 'alarm', go: 'info',
+    t: ['Fristen & Erinnerungen', 'Deadlines & reminders'], k: 'frist check-in esta visum storno kalender deadline reminder calendar visa',
+    b: [`<p>Unter <b>Wichtiges → Fristen</b> stehen automatisch Online-Check-in, Stornofristen, Einreise-Genehmigungen (z. B. ESTA), Pass prüfen und Packen. Eigene Fristen kannst du hinzufügen. Alles lässt sich als Kalender-Datei speichern oder in den Google Kalender übertragen.</p>`,
+        `<p>Under <b>Essentials → Deadlines</b> you automatically find online check-in, cancellation deadlines, entry permits (e.g. ESTA), passport check and packing. You can add your own. Everything can be saved as a calendar file or sent to Google Calendar.</p>`] },
+  { id: 'pack', cat: 'before', icon: 'luggage', go: 'pack',
+    t: ['Packliste, Vorlagen und Wetter', 'Packing list, templates and weather'], k: 'packen vorschläge vorlage kategorie wetter regen sonne kalt pack suggestions template category weather rain sun cold',
+    b: [`<p>Im Reiter <b>Packliste</b>:</p><ul><li><b>Vorschläge für diese Reise</b> passen zu Land, Dauer, Jahreszeit und Verkehrsmitteln.</li><li>Der Kasten <b>Wetter für die Reise</b> schlägt Dinge nach Vorhersage bzw. typischem Wetter vor – mit + übernehmen.</li><li><b>Vorlagen</b> speichern ganze Listen oder einzelne Kategorien (Diskettensymbol) und werden über Google Drive geteilt.</li><li>Abhaken = gepackt, Anzahl rechts eintragen.</li></ul>`,
+        `<p>In the <b>Packing list</b> tab:</p><ul><li><b>Suggestions for this trip</b> fit country, length, season and transport.</li><li>The <b>Weather for the trip</b> box suggests items from the forecast or typical weather – add them with +.</li><li><b>Templates</b> save whole lists or single categories (disk icon) and are shared via Google Drive.</li><li>Tick = packed; enter a quantity on the right.</li></ul>`] },
+  { id: 'budget', cat: 'before', icon: 'cash-banknote', go: 'budget',
+    t: ['Budget, Belege und Kosten teilen', 'Budget, receipts and splitting costs'], k: 'geld ausgaben währung kurs kassenzettel beleg foto mitreisende aufteilen tageslimit rechner money expenses currency receipt photo travellers split daily limit calculator',
+    b: [`<p>Im Reiter <b>Budget</b> trägst du Gesamtbudget und Ausgaben ein – auch in Landeswährung (wird zum EZB-Kurs in € umgerechnet). Preise von Unterkünften und Flügen kommen automatisch dazu.</p><ul><li><b>Kassenzettel:</b> Kamera-Symbol bei einer Ausgabe = Foto anheften; 🧾 vor dem Eintragen = Foto für die nächste Ausgabe.</li><li><b>Tageslimit:</b> zeigt unterwegs „heute X von Y €“.</li><li><b>Mitreisende:</b> wer hat bezahlt – die App rechnet aus, wer wem wie viel schuldet.</li><li>Der <b>Rechner</b> oben rechnet schnell zwischen Landeswährung und Euro.</li></ul>`,
+        `<p>In the <b>Budget</b> tab you enter a total budget and expenses – also in local currency (converted to € at the ECB rate). Prices of stays and flights are added automatically.</p><ul><li><b>Receipts:</b> camera icon on an expense = attach a photo; 🧾 before adding = photo for the next expense.</li><li><b>Daily limit:</b> shows "today X of Y €" while travelling.</li><li><b>Travellers:</b> who paid – the app works out who owes whom.</li><li>The <b>Calculator</b> at the top quickly converts between local currency and euros.</li></ul>`] },
+  { id: 'today', cat: 'during', icon: 'sun', go: 'plan',
+    t: ['Unterwegs: Heute, Nähe, Zeitplan', 'On the road: today, nearby, schedule'], k: 'heute nähe in meiner nähe zeitplan uhrzeit öffnungszeiten navigation google maps today nearby schedule opening hours',
+    b: [`<p>Während der Reise zeigt der Reiseplan oben die <b>Heute-Ansicht</b>: nächster Stopp, Wetter, Sonnenzeiten und Tagesbudget. <b>In meiner Nähe</b> (Knopf auf der Karte) zeigt Sehenswertes, Essen und Merklisten-Orte um dich herum. Mit Startzeit und Aufenthaltsdauer rechnet der <b>Zeitplan</b> die Ankunftszeiten aus und warnt bei Öffnungszeiten.</p>`,
+        `<p>During the trip the itinerary shows the <b>Today view</b> at the top: next stop, weather, sunrise/sunset and daily budget. <b>Near me</b> (button on the map) shows sights, food and wishlist places around you. With a start time and length of stay the <b>schedule</b> calculates arrival times and warns about opening hours.</p>`] },
+  { id: 'weather', cat: 'during', icon: 'cloud-sun', go: 'plan',
+    t: ['Wetter, Plan B und Feiertage', 'Weather, plan B and holidays'], k: 'wetter regen vorhersage typisch plan b indoor feiertag hochsaison golden week weather rain forecast holiday peak season',
+    b: [`<p>Bei jedem Tag steht das Wetter: für die nächsten 2 Wochen die Vorhersage, sonst das typische Wetter der letzten Jahre („Regen in 1 von 3 Jahren“). Bei Regen erscheint <b>☔ Plan B</b> mit Zielen für drinnen. Feiertage und Hochsaison stehen im Tageskopf und unter <b>Wichtiges</b>.</p>`,
+        `<p>Each day shows the weather: the forecast for the next 2 weeks, otherwise the typical weather of recent years ("rain in 1 of 3 years"). On rainy days <b>☔ Plan B</b> suggests indoor places. Public holidays and peak seasons appear in the day header and under <b>Essentials</b>.</p>`] },
+  { id: 'offline', cat: 'during', icon: 'wifi-off', go: 'settings',
+    t: ['Offline nutzen', 'Using it offline'], k: 'offline internet karte kacheln ohne netz roaming offline maps tiles no connection',
+    b: [`<p>Die App funktioniert nach dem ersten Öffnen auch ohne Internet. Kartenteile, die du dir angesehen hast, werden gemerkt. Unter <b>Einstellungen → Offline-Karten</b> siehst du, wie viel gespeichert ist. Tipp: vor der Reise die Gegenden einmal in der Karte durchzoomen.</p>`,
+        `<p>After opening it once, the app also works without internet. Map pieces you have looked at are remembered. Under <b>Settings → Offline maps</b> you see how much is stored. Tip: zoom through the areas on the map once before the trip.</p>`] },
+  { id: 'info', cat: 'during', icon: 'shield-check', go: 'info',
+    t: ['Notfall, Sprachführer, Landestipps, Doku-Safe', 'Emergency, phrase guide, country tips, document safe'], k: 'notruf botschaft versicherung allergie sprache sätze trinkgeld stecker safe pass kopie verschlüsselt emergency embassy insurance allergy phrases tipping plug encrypted',
+    b: [`<p>Im Reiter <b>Wichtiges</b>:</p><ul><li><b>Notfall:</b> Notrufnummern des Landes, Botschaft, Versicherung, Allergien (in Landessprache anzeigbar). Persönliche Angaben bleiben nur auf diesem Gerät.</li><li><b>Sprachführer</b> mit Aussprache und Vorlesen.</li><li><b>Landestipps:</b> Trinkgeld, Bargeld, Kleidung, Stecker, Leitungswasser. Dazu Ortszeit und Jetlag-Tipps.</li><li><b>Doku-Safe:</b> Fotos von Pass, Tickets usw. – mit Passwort verschlüsselt, nur auf dem Gerät.</li></ul>`,
+        `<p>In the <b>Essentials</b> tab:</p><ul><li><b>Emergency:</b> local emergency numbers, embassy, insurance, allergies (can be shown in the local language). Personal details stay on this device.</li><li><b>Phrase guide</b> with pronunciation and read-aloud.</li><li><b>Country tips:</b> tipping, cash, dress, plugs, tap water. Plus local time and jet-lag tips.</li><li><b>Document safe:</b> photos of passport, tickets etc. – encrypted with a password, only on the device.</li></ul>`] },
+  { id: 'journal', cat: 'memories', icon: 'book', go: 'journal',
+    t: ['Tagebuch: Text, Fotos, Videos, Sprachnotizen', 'Journal: text, photos, videos, voice notes'], k: 'tagebuch foto video sprachnotiz aufnahme mikrofon stimmung bildunterschrift journal photo video voice note recording microphone mood caption',
+    b: [`<p>Im Reiter <b>Tagebuch</b> hat jeder Reisetag einen Eintrag: Stimmung, Text (auch per Spracheingabe 🎤), Fotos, Videos und <b>Sprachnotizen</b>.</p><ul><li>Fotos landen anhand des Aufnahmedatums automatisch beim richtigen Tag; mit GPS erscheinen sie auf der Karte.</li><li>Foto antippen: Bildunterschrift, als Titelbild, <b>Postkarte erstellen</b>, speichern, löschen.</li><li>Sprachnotiz: einmal tippen = Aufnahme, nochmal = Stopp (max. 5 Minuten).</li><li>Videos und Sprachnotizen bleiben nur auf dem Gerät; Fotos werden über Google Drive abgeglichen.</li></ul>`,
+        `<p>In the <b>Journal</b> tab every travel day has an entry: mood, text (also by voice input 🎤), photos, videos and <b>voice notes</b>.</p><ul><li>Photos are placed on the right day by their capture date; with GPS they appear on the map.</li><li>Tap a photo: caption, use as cover, <b>create a postcard</b>, save, delete.</li><li>Voice note: tap once to record, again to stop (max. 5 minutes).</li><li>Videos and voice notes stay on the device; photos are synced via Google Drive.</li></ul>`] },
+  { id: 'collect', cat: 'memories', icon: 'rubber-stamp', go: 'collect',
+    t: ['Sammlung: Gullideckel, Stempel & Co.', 'Collection: manhole covers, stamps & more'], k: 'sammeln gullideckel manhole stempel eki stamp pokemon karte weltkarte collect',
+    b: [`<p>Im Reiter <b>Sammeln</b> hältst du fest, was du sammelst – z. B. japanische Gullideckel und Gullideckel-Karten, Eki-Stempel oder Münzen: mit Foto, Ort, Datum und Nummer. Offene Ziele kannst du vorab eintragen. Die <b>Weltkarte meiner Sammlung</b> zeigt alles aus allen Reisen.</p>`,
+        `<p>In the <b>Collect</b> tab you record what you collect – e.g. Japanese manhole covers and manhole cards, station stamps or coins: with photo, place, date and number. You can add open goals in advance. <b>World map of my collection</b> shows everything from all trips.</p>`] },
+  { id: 'film', cat: 'memories', icon: 'movie', go: 'plan',
+    t: ['Reisefilm, Fotobuch, Postkarte, Drucken', 'Trip film, photo book, postcard, printing'], k: 'film video animation musik fotobuch pdf drucken postkarte film music photo book print postcard',
+    b: [`<p><b>Film</b> (oben in der Reise) spielt die Route als Animation mit Fotos, Videos und Musik ab. Über <b>Menü → Drucken</b> druckst du eine Übersicht oder ein <b>Fotobuch</b> (eine Seite pro Tag) – im Druckfenster „Als PDF speichern“ wählen. Eine <b>Postkarte</b> erstellst du aus jedem Foto.</p>`,
+        `<p><b>Film</b> (at the top of a trip) plays the route as an animation with photos, videos and music. Via <b>Menu → Print</b> you print an overview or a <b>photo book</b> (one page per day) – choose "Save as PDF" in the print window. You can create a <b>postcard</b> from any photo.</p>`] },
+  { id: 'notes', cat: 'memories', icon: 'notes', go: 'notes',
+    t: ['Notizen und Merkliste', 'Notes and wishlist'], k: 'notiz merkliste idee später fett liste foto notes wishlist idea later bold list',
+    b: [`<p><b>Notizen</b> sind kleine Dokumente mit Fett, Kursiv, Listen, Schriftgröße und Fotos. Die <b>Merkliste</b> sammelt Ideen und Orte, die (noch) nicht im Reiseplan stehen – mit einem Tipp übernimmst du sie in die Route.</p>`,
+        `<p><b>Notes</b> are small documents with bold, italics, lists, font size and photos. The <b>Wishlist</b> collects ideas and places not (yet) in the itinerary – one tap moves them into the route.</p>`] },
+  { id: 'sync', cat: 'data', icon: 'cloud', go: null,
+    t: ['Google Drive, Sicherung und Geräte', 'Google Drive, backup and devices'], k: 'google drive abgleich sync sicherung backup wiederherstellen export import geräte handy pc restore devices',
+    b: [`<p>Über <b>Menü → Google-Drive-Abgleich</b> verbindest du die App mit deinem eigenen Google-Skript (Anleitung: ANLEITUNG-Google-Drive). Danach sind Reisen, Fotos, Belege und Vorlagen auf allen Geräten gleich. Unabhängig davon speichert <b>Menü → Sichern</b> alle Reisen samt Bildern als Datei; <b>Wiederherstellen</b> liest sie wieder ein.</p><p>Nur auf dem Gerät bleiben: Videos, Sprachnotizen, Doku-Safe, persönliche Notfall-Angaben und Pass-Datum.</p>`,
+        `<p>Via <b>Menu → Google Drive sync</b> you connect the app to your own Google script (guide: ANLEITUNG-Google-Drive). After that, trips, photos, receipts and templates are the same on all devices. Independently, <b>Menu → Back up</b> saves all trips including pictures as a file; <b>Restore</b> reads it back in.</p><p>Kept on the device only: videos, voice notes, document safe, personal emergency details and passport date.</p>`] },
+  { id: 'install', cat: 'data', icon: 'device-mobile', go: null,
+    t: ['Als App auf dem Handy, Schnellstart', 'As an app on your phone, shortcuts'], k: 'installieren startbildschirm app handy android iphone schnellstart kurzbefehle install home screen shortcuts',
+    b: [`<p>Öffne die Seite in Chrome (Android) bzw. Safari (iPhone) und wähle <b>Zum Startbildschirm hinzufügen</b>. Dann startet der Reiseplaner wie eine App. Lange auf das App-Symbol drücken zeigt <b>Schnellstart</b>: Heute, Neue Notiz, Ort merken, In meiner Nähe. Links aus Google Maps oder TikTok kannst du direkt an die App <b>teilen</b>.</p>`,
+        `<p>Open the page in Chrome (Android) or Safari (iPhone) and choose <b>Add to Home screen</b>. Then the planner starts like an app. Long-press the app icon for <b>shortcuts</b>: Today, New note, Save place, Near me. You can <b>share</b> links from Google Maps or TikTok straight to the app.</p>`] },
+  { id: 'settings', cat: 'data', icon: 'settings', go: null,
+    t: ['Einstellungen: Design, Sprache, Einführung', 'Settings: design, language, introduction'], k: 'design farbe hell dunkel sprache englisch deutsch einführung tour theme colour light dark language english german intro',
+    b: [`<p>Unter <b>Menü → Einstellungen</b> wählst du eines von 5 Designs, die <b>Sprache</b> (Deutsch/English), ob die <b>Einführung</b> beim Start gezeigt wird, und Exporte (Reise als Datei, Budget als Tabelle, Kalender, Route als GPX).</p>`,
+        `<p>Under <b>Menu → Settings</b> you choose one of 5 designs, the <b>language</b> (Deutsch/English), whether the <b>introduction</b> is shown at start-up, and exports (trip as file, budget as spreadsheet, calendar, route as GPX).</p>`] },
+  { id: 'japan', cat: 'memories', icon: 'torii', go: 'japan',
+    t: ['Japan-Extras', 'Japan extras'], k: 'japan jr pass suica ic karte shinkansen fahrpreis japan rail pass ic card fare',
+    b: [`<p>Bei Reisen nach Japan erscheint der Reiter <b>Japan</b>: Rechner, ob sich der JR Pass lohnt (mit Fahrpreisen der Strecken), IC-Karten-Guthaben (Suica/Pasmo) mit Buchungen und Japan-Tipps. Dazu passen die Sammel-Symbole für Gullideckel und Eki-Stempel.</p>`,
+        `<p>For trips to Japan the <b>Japan</b> tab appears: a calculator showing whether the JR Pass pays off (with fares for your legs), IC card balance (Suica/Pasmo) with top-ups and Japan tips. The collection icons for manhole covers and station stamps fit nicely.</p>`] }
+];
+const HELP_CATS = { basics: ['Grundlagen', 'Basics'], before: ['Vor der Reise', 'Before the trip'], during: ['Unterwegs', 'On the road'], memories: ['Erinnerungen', 'Memories'], data: ['Daten & Einstellungen', 'Data & settings'] };
+const hNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+function renderHelp(root, q = ''){
+  const words = hNorm(q).split(/\s+/).filter(w => w.length > 1);
+  const hit = a => !words.length || words.every(w => hNorm(L2(...a.t) + ' ' + L2(...a.b).replace(/<[^>]+>/g, ' ') + ' ' + a.k).includes(w));
+  const mark = html => { if (!words.length) return html; return html.replace(/>([^<]+)</g, (m, t) => '>' + t.replace(new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'), '<mark>$1</mark>') + '<'); };
+  const list = HELP.filter(hit);
+  root.querySelector('.help-res').innerHTML = !list.length
+    ? `<div class="help-none">${ti('mood-confuzed')} ${L2('Nichts gefunden. Versuch ein anderes Wort, z. B. „Foto“, „Budget“ oder „offline“.', 'Nothing found. Try another word, e.g. "photo", "budget" or "offline".')}</div>`
+    : Object.entries(HELP_CATS).map(([c, n]) => { const arts = list.filter(a => a.cat === c); return arts.length ? `<div class="help-cat">${L2(...n)}</div>` + arts.map(a =>
+      `<details class="help-art" data-id="${a.id}" ${words.length ? 'open' : ''}><summary>${ti(a.icon)}<span>${mark('>' + esc(L2(...a.t)) + '<').slice(1, -1)}</span>${ti('chevron-down')}</summary>
+        <div class="help-txt">${mark(L2(...a.b))}${a.go && state ? `<button type="button" class="help-go" data-go="${a.go}">${ti('arrow-right')} ${L2('Dorthin', 'Go there')}</button>` : ''}</div></details>`).join('') : ''; }).join('');
+  root.querySelectorAll('.help-go').forEach(b => b.onclick = () => { $('#helpDlg').hidden = true; showPane(b.dataset.go); });
+}
+function setupHelp(root){
+  root.innerHTML = `<div class="help-body"><div class="help-search">${ti('search')}<input type="search" placeholder="${L2('Hilfe durchsuchen, z. B. Tagebuch, Foto, offline …', 'Search help, e.g. journal, photo, offline …')}" aria-label="${L2('Hilfe durchsuchen', 'Search help')}"></div>
+    <div class="help-tools"><button type="button" class="help-tour">${ti('player-play')} ${L2('Einführung ansehen', 'Watch the introduction')}</button></div>
+    <div class="help-res"></div></div>`;
+  const inp = root.querySelector('input');
+  inp.oninput = () => renderHelp(root, inp.value);
+  root.querySelector('.help-tour').onclick = () => { $('#helpDlg').hidden = true; openTour(false); };
+  renderHelp(root);
+}
+function openHelp(q = ''){ const r = $('#helpBox'); setupHelp(r); if (q) { r.querySelector('input').value = q; renderHelp(r, q); } $('#helpDlg').hidden = false; setTimeout(() => r.querySelector('input').focus(), 60); }
+$('#helpClose').onclick = () => { $('#helpDlg').hidden = true; };
+$('#helpDlg').onclick = e => { if (e.target.id === 'helpDlg') $('#helpDlg').hidden = true; };
+setupHelp($('#helpPane'));
+
+// ---------- Einführung (Tour) & Ersteinrichtung ----------
+const TOUR_KEY = 'reiseplaner.tour';                // 'off' = beim Start nicht zeigen
+const SETUP_KEY = 'reiseplaner.setup';              // '1' = Sprache & Wohnort erledigt
+const TOUR = [
+  { icon: 'world', t: ['Willkommen beim Reiseplaner', 'Welcome to the travel planner'],
+    b: ['Plane Reisen auf der Karte, Tag für Tag – mit Unterkünften, Flügen, Packliste, Budget und Tagebuch. Alles bleibt bei dir: im Browser und auf Wunsch in deinem Google Drive.', 'Plan trips on the map, day by day – with stays, flights, packing list, budget and journal. Everything stays with you: in your browser and, if you like, in your own Google Drive.'] },
+  { icon: 'map-pin-plus', t: ['1. Reise anlegen & Orte planen', '1. Create a trip & plan places'],
+    b: ['Tippe auf <b>Neue Reise</b>: Land, Zeitraum, Titelbild. Im <b>Reiseplan</b> suchst du Orte (auch per Google-Maps- oder TikTok-Link) und verteilst sie auf die Tage. Ziehen = Reihenfolge ändern.', 'Tap <b>New trip</b>: country, dates, cover picture. In the <b>Itinerary</b> you search places (also via Google Maps or TikTok links) and spread them over the days. Drag to change the order.'] },
+  { icon: 'bed', t: ['2. Nächte & Flüge', '2. Nights & flights'],
+    b: ['Jede Nacht ist ein Kästchen: <b>rot</b> fehlt, <b>grün</b> gebucht. Kopiere einfach deine Buchungs-Mail in <b>Buchungsbestätigung einfügen</b> – Flüge und Hotels werden erkannt.', 'Every night is a box: <b>red</b> missing, <b>green</b> booked. Just copy your booking email into <b>Paste booking confirmation</b> – flights and hotels are recognised.'] },
+  { icon: 'traffic-lights', t: ['3. Vor der Reise', '3. Before the trip'],
+    b: ['Der <b>Reise-Check</b> zeigt mit einer Ampel, was noch fehlt. Dazu Fristen (Check-in, Storno), Packliste nach Wetter, Budget mit Belegen, Notfall-Infos und Sprachführer.', 'The <b>Trip check</b> shows with a traffic light what is still missing. Plus deadlines (check-in, cancellation), packing list by weather, budget with receipts, emergency info and phrase guide.'] },
+  { icon: 'sun', t: ['4. Unterwegs', '4. On the road'],
+    b: ['Die <b>Heute-Ansicht</b> zeigt den Tag, Wetter und Sonnenzeiten, <b>In meiner Nähe</b> findet Sehenswertes und Essen. Bei Regen hilft <b>Plan B</b>. Angesehene Karten funktionieren auch offline.', 'The <b>Today view</b> shows the day, weather and sunrise/sunset; <b>Near me</b> finds sights and food. When it rains, <b>Plan B</b> helps. Maps you have viewed also work offline.'] },
+  { icon: 'book', t: ['5. Erinnerungen', '5. Memories'],
+    b: ['Im <b>Tagebuch</b> sammelst du Text, Fotos, Videos und Sprachnotizen. Daraus werden <b>Reisefilm</b>, <b>Fotobuch</b> und <b>Postkarten</b>. Gullideckel & Stempel landen in der <b>Sammlung</b>.', 'In the <b>Journal</b> you collect text, photos, videos and voice notes. They turn into a <b>trip film</b>, <b>photo book</b> and <b>postcards</b>. Manhole covers & stamps go into the <b>Collection</b>.'] },
+  { icon: 'help-circle', t: ['Fragen? Die Hilfe weiß es', 'Questions? Help knows'],
+    b: ['Im Reiter <b>Hilfe</b> (und im Menü des Startbildschirms) findest du eine Anleitung zu jeder Funktion – mit Suche. Diese Einführung kannst du dort jederzeit wieder ansehen.', 'The <b>Help</b> tab (and the home-screen menu) has a guide to every feature – with search. You can watch this introduction again there at any time.'], last: true }
+];
+let tourK = 0, tourSetup = false;
+function openTour(setup){
+  tourSetup = !!setup; tourK = 0;
+  $('#tourDlg').hidden = false; renderTour();
+}
+function renderTour(){
+  const box = $('#tourBox');
+  if (tourSetup) {
+    box.innerHTML = `<div class="help-body tour-in"><div class="tour-ic">${ti('world')}</div>
+      <h2>Willkommen · Welcome</h2>
+      <p>${L2('Bitte wähle zuerst deine Sprache und deinen Wohnort.', 'Please choose your language and your home town first.')}</p>
+      <div class="tour-lang"><button type="button" data-l="de" class="${LANG === 'de' ? 'on' : ''}">🇩🇪 Deutsch</button><button type="button" data-l="en" class="${LANG === 'en' ? 'on' : ''}">🇬🇧 English</button></div>
+      <form class="tour-home" autocomplete="off"><label>${ti('home')} ${L2('Wohnort (für die Erdkugel)', 'Home town (for the globe)')}</label>
+        <div class="row"><input placeholder="${L2('z. B. Köln', 'e.g. Cologne')}" value="${esc(homePlace?.name || '')}"><button type="submit">${L2('Suchen', 'Search')}</button></div><ul class="results"></ul></form>
+      <div class="tour-bar"><button type="button" class="tour-skip">${L2('Später', 'Later')}</button><span class="sp"></span><button type="button" class="primary tour-next">${L2('Weiter', 'Next')} ${ti('arrow-right')}</button></div></div>`;
+    box.querySelectorAll('.tour-lang button').forEach(b => b.onclick = () => {
+      if (b.dataset.l === LANG) return;
+      localStorage.setItem('reiseplaner.lang', b.dataset.l); localStorage.setItem('reiseplaner.resumeSetup', '1'); location.reload();
+    });
+    const f = box.querySelector('.tour-home'), ul = f.querySelector('.results');
+    f.onsubmit = async e => {
+      e.preventDefault(); const q = f.querySelector('input').value.trim(); if (!q) return;
+      ul.innerHTML = `<li>${L2('Suche …', 'Searching …')}</li>`;
+      try {
+        const d = await (await fetch(`${NOM}/search?format=jsonv2&limit=4&accept-language=${LANG}&q=${encodeURIComponent(q)}`)).json();
+        ul.innerHTML = d.length ? '' : `<li>${L2('Nichts gefunden.', 'Nothing found.')}</li>`;
+        d.forEach(p => { const li = document.createElement('li'), name = p.name || p.display_name.split(',')[0];
+          li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b><small>${esc(p.display_name)}</small></span><button type="button">${ti('check')}</button>`;
+          li.onclick = () => { homePlace = { name, lat: +p.lat, lon: +p.lon }; localStorage.setItem(HOME_KEY, JSON.stringify(homePlace)); findHomeCountry(); renderGlobeHint(); if (globe.ready) rotateTo(homePlace);
+            f.querySelector('input').value = name; ul.innerHTML = `<li class="ok">${ti('circle-check')} ${esc(name)}</li>`; };
+          ul.appendChild(li); });
+      } catch { ul.innerHTML = `<li>${L2('Keine Internetverbindung.', 'No internet connection.')}</li>`; }
+    };
+    const done = () => { localStorage.setItem(SETUP_KEY, '1'); localStorage.removeItem('reiseplaner.resumeSetup'); };
+    box.querySelector('.tour-skip').onclick = () => { done(); closeTour(); };
+    box.querySelector('.tour-next').onclick = () => { done(); tourSetup = false; tourK = 0; renderTour(); };
+    return;
+  }
+  const s = TOUR[tourK], on = localStorage.getItem(TOUR_KEY) === 'on';
+  box.innerHTML = `<div class="help-body tour-in"><div class="tour-ic">${ti(s.icon)}</div><h2>${L2(...s.t)}</h2><p>${L2(...s.b)}</p>
+    <div class="tour-dots">${TOUR.map((_, k) => `<i class="${k === tourK ? 'on' : ''}"></i>`).join('')}</div>
+    ${s.last ? `<label class="check tour-again"><input type="checkbox" ${on ? 'checked' : ''}> ${L2('Einführung beim nächsten Start wieder zeigen', 'Show the introduction again at next start')}</label>` : ''}
+    <div class="tour-bar">${s.last ? '' : `<button type="button" class="tour-skip">${L2('Überspringen', 'Skip')}</button>`}<span class="sp"></span>
+      ${tourK ? `<button type="button" class="tour-back">${ti('arrow-left')} ${L2('Zurück', 'Back')}</button>` : ''}
+      <button type="button" class="primary tour-next">${s.last ? L2('Los geht’s', 'Let’s go') : L2('Weiter', 'Next') + ' ' + ti('arrow-right')}</button></div></div>`;
+  box.querySelector('.tour-back')?.addEventListener('click', () => { tourK--; renderTour(); });
+  box.querySelector('.tour-skip')?.addEventListener('click', () => { localStorage.setItem(TOUR_KEY, 'off'); closeTour(); toast(L2('Die Einführung findest du jederzeit unter Hilfe.', 'You can find the introduction any time under Help.')); });
+  box.querySelector('.tour-next').onclick = () => { if (s.last) { localStorage.setItem(TOUR_KEY, box.querySelector('.tour-again input').checked ? 'on' : 'off'); closeTour(); } else { tourK++; renderTour(); } };
+}
+function closeTour(){ $('#tourDlg').hidden = true; syncTourSetting(); }
+document.addEventListener('keydown', e => {
+  if ($('#tourDlg').hidden || tourSetup) return;
+  if (e.key === 'ArrowRight' && tourK < TOUR.length - 1) { tourK++; renderTour(); }
+  if (e.key === 'ArrowLeft' && tourK > 0) { tourK--; renderTour(); }
+  if (e.key === 'Escape') closeTour();
+});
+// Einstellungen: Sprache & Einführung
+function syncTourSetting(){ const c = $('#setTour'); if (c) c.checked = localStorage.getItem(TOUR_KEY) !== 'off'; }
+function setLang(l){ if (l === LANG) return; localStorage.setItem('reiseplaner.lang', l); location.reload(); }
+document.querySelectorAll('.lang-pick button').forEach(b => { b.classList.toggle('on', b.dataset.l === LANG); b.onclick = () => setLang(b.dataset.l); });
+$('#setTour').onchange = e => localStorage.setItem(TOUR_KEY, e.target.checked ? 'on' : 'off');
+$('#setTourNow').onclick = () => { $('#setDlg').hidden = true; openTour(false); };
+$('#hmHelp').onclick = () => { $('#homeMenu').hidden = true; openHelp(); };
+$('#hmLang').onclick = () => { $('#homeMenu').hidden = true; setLang(LANG === 'de' ? 'en' : 'de'); };
+syncTourSetting();
+// Beim Start: zuerst Ersteinrichtung (einmal), dann die Einführung (solange nicht abgeschaltet)
+setTimeout(() => {
+  if (new URLSearchParams(location.search).get('go')) return;              // Schnellstart vom App-Symbol: nicht stören
+  if (!localStorage.getItem(SETUP_KEY) || localStorage.getItem('reiseplaner.resumeSetup')) openTour(true);
+  else if (localStorage.getItem(TOUR_KEY) !== 'off') openTour(false);
+}, 700);
+
 // ---------- Reisebilanz & Abzeichen ----------
 function tripKm(t){
   const n = t.start && t.end ? nightsBetween(t.start, t.end) + 1 : 0;
@@ -5898,7 +6195,7 @@ function badgeGrid(list){
     <div class="bdg-ic">${ti(b.icon)}${b.tier ? `<em>${'★'.repeat(b.tier)}</em>` : ''}</div>
     <b>${esc(b.label)}</b><small>${b.tier ? TIER_NAMES[b.tier - 1] : 'noch nicht'}</small>
     <div class="bdg-bar"><i style="width:${b.next ? Math.min(100, b.val / b.next * 100) : 100}%"></i></div>
-    <small>${b.next ? `${b.val.toLocaleString('de-DE')} / ${b.next.toLocaleString('de-DE')} ${esc(b.unit)}` : `${b.val.toLocaleString('de-DE')} ${esc(b.unit)} – alles erreicht!`}</small></div>`).join('');
+    <small>${b.next ? `${b.val.toLocaleString(LOC)} / ${b.next.toLocaleString(LOC)} ${esc(b.unit)}` : `${b.val.toLocaleString(LOC)} ${esc(b.unit)} – alles erreicht!`}</small></div>`).join('');
 }
 // Neue Abzeichen melden (beim allerersten Mal still merken)
 const BADGE_KEY = 'reiseplaner.badges';
@@ -5917,13 +6214,13 @@ function renderHomeStats(){
   el.hidden = false;
   el.innerHTML = `<span>${ti('world')} <b>${T.countries.size}</b> ${T.countries.size === 1 ? 'Land' : 'Länder'}${T.planned.size ? ` <small>+${T.planned.size} geplant</small>` : ''}</span>
     <span>${ti('plane-departure')} <b>${T.trips}</b> ${T.trips === 1 ? 'Reise' : 'Reisen'}</span><span>${ti('calendar-event')} <b>${T.days}</b> Tage</span>
-    <span>${ti('route')} <b>${Math.round(T.km).toLocaleString('de-DE')}</b> km</span><span>${ti('award')} <b>${earned}</b> Abzeichen</span>${ti('chevron-right')}`;
+    <span>${ti('route')} <b>${Math.round(T.km).toLocaleString(LOC)}</b> km</span><span>${ti('award')} <b>${earned}</b> Abzeichen</span>${ti('chevron-right')}`;
 }
 function openStats(){
-  const T = totals(), dn2 = new Intl.DisplayNames(['de'], { type: 'region' });
+  const T = totals(), dn2 = new Intl.DisplayNames([LANG], { type: 'region' });
   const tile = (icon, val, lbl) => `<div class="st-t">${ti(icon)}<b>${val}</b><span>${lbl}</span></div>`;
   $('#stGrid').innerHTML = [tile('world', T.countries.size, 'Länder bereist'), tile('plane-departure', T.past, 'Reisen gemacht'), tile('calendar-event', T.days, 'Tage unterwegs'),
-    tile('route', Math.round(T.km).toLocaleString('de-DE'), 'km (Luftlinie)'), tile('map-pin', T.stops, 'Stopps geplant'), tile('map-pin-check', T.visited, 'Stopps besucht'),
+    tile('route', Math.round(T.km).toLocaleString(LOC), 'km (Luftlinie)'), tile('map-pin', T.stops, 'Stopps geplant'), tile('map-pin-check', T.visited, 'Stopps besucht'),
     tile('camera', T.photos, 'Fotos'), tile('movie', T.videos, 'Videos'), tile('book', T.entries, 'Tagebuchtage'), tile('rubber-stamp', T.colAll, 'gesammelt')].join('');
   $('#stCountries').innerHTML = [...T.countries].map(c => `<span class="cty">${ti('circle-check')} ${esc(dn2.of(c))}</span>`).join('') + [...T.planned].map(c => `<span class="cty plan">${ti('clock')} ${esc(dn2.of(c))}</span>`).join('') || '<span class="cty plan">Noch keine Reise abgeschlossen.</span>';
   $('#stBadges').innerHTML = badgeGrid(badgeState(T));
@@ -6519,7 +6816,7 @@ $('#prGo').onclick = async () => {
   if (!win) { $('#prErr').textContent = 'Der Browser hat das Druckfenster blockiert – bitte Pop-ups für diese Seite erlauben.'; return; }
   win.document.write('<p style="font:16px sans-serif;padding:30px">Druckansicht wird vorbereitet …</p>');
   $('#prDlg').hidden = true;
-  try { const html = await withTrip(t, () => book ? buildPhotobook(t) : buildPrint(t, parts, $('#prPhotos').checked)); win.document.open(); win.document.write(html); win.document.close(); }
+  try { const html = await withTrip(t, () => book ? buildPhotobook(t) : buildPrint(t, parts, $('#prPhotos').checked)); win.document.open(); win.document.write(trPage(html)); win.document.close(); }
   catch (e) { console.error(e); win.document.body.innerHTML = '<p style="font:16px sans-serif;padding:30px">Die Druckansicht konnte nicht erstellt werden.</p>'; }
 };
 
@@ -6571,7 +6868,7 @@ async function buildPrint(t, parts, withPhotos){
       const p = dayPlace(d.i, n), wxe = p && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
       const stay = d.i < n ? staysOn(date)[0] : null;
       const fl = (t.flights || []).filter(f => f.date === date);
-      inner += `<div class="day"><div class="dh"><span class="dot" style="background:${dayColor(d.i)}"></span><b>Tag ${d.i}</b> · ${new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${w ? `<span class="wx">${w.icon} ${esc(w.main)}</span>` : ''}</div>
+      inner += `<div class="day"><div class="dh"><span class="dot" style="background:${dayColor(d.i)}"></span><b>Tag ${d.i}</b> · ${new Date(date + 'T12:00').toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' })}${w ? `<span class="wx">${w.icon} ${esc(w.main)}</span>` : ''}</div>
         <ul>${fl.map(f => `<li>✈ ${esc(flightTitle(f))}${f.dep ? ` · ab ${f.dep}` : ''}${f.arr ? ` · an ${f.arr}` : ''}${f.no ? ` · ${esc(f.no)}` : ''}</li>`).join('')}
         ${stops.length ? stops.map(s => { const i = route.indexOf(s), m = i ? MODES[legMode(s)] : null; return `<li><span class="box"></span>${m ? `<small>${m.label} →</small> ` : ''}${stopIcons(s).map(k => pIc(STOP_ICONS[k])).join('')}<b>${esc(s.name)}</b>${s.hours?.days ? ` <small class="oh">${dayHoursText(s.hours.days[visitWeekday(s)])}</small>` : ''}${s.note ? ` – <i>${esc(s.note)}</i>` : ''}</li>`; }).join('') : '<li class="none">frei</li>'}</ul>
         ${d.i < n ? `<div class="night">🌙 ${stay ? `${pIc(STAY_KINDS[stay.kind])}${esc(stay.name)}${stay.addr ? `, ${esc(stay.addr)}` : ''}${stay.booked ? ' (gebucht)' : ' (noch nicht gebucht)'}` : '<b class="miss">noch keine Unterkunft</b>'}</div>` : ''}</div>`;
@@ -6678,7 +6975,7 @@ small.oh{color:#2f7d4a;font-size:11px}small.kind{color:#7a6d55;font-size:11px}
 .foot{margin-top:30px;font-size:10px;color:#9a8f7a;text-align:center}
 @media print{.bar{display:none}body{padding:0}}
 </style></head><body><div class="bar"><button onclick="close()">Schließen</button><button class="p" onclick="print()">Drucken / als PDF speichern</button></div>${body}
-<div class="foot">Erstellt mit dem Reiseplaner · ${new Date().toLocaleDateString('de-DE')}</div></body></html>`;
+<div class="foot">Erstellt mit dem Reiseplaner · ${new Date().toLocaleDateString(LOC)}</div></body></html>`;
 }
 
 // Zahler und Beteiligte einer Ausgabe/Unterkunft (nur IDs von Mitreisenden)
@@ -6885,7 +7182,7 @@ function renderBackupNote(){
     el.innerHTML = `${ti('cloud-check')} Automatisch in Google Drive gesichert.`;
     return;
   }
-  const when = last ? new Date(last).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+  const when = last ? new Date(last).toLocaleDateString(LOC, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
   if (!last) { el.innerHTML = `${ti('alert-triangle')} Noch nie gesichert – Reisen liegen nur in diesem Browser.`; el.classList.add('warn'); }
   else if (changed > last) { el.innerHTML = `${ti('alert-triangle')} Änderungen seit der letzten Sicherung (${when}).`; el.classList.add('warn'); }
   else el.innerHTML = `${ti('circle-check')} Gesichert am ${when}.`;
@@ -7056,7 +7353,7 @@ async function runSync(){
 
 function renderSyncState(mode, label){
   const b = $('#btnSync');
-  const time = sync.last ? new Date(sync.last).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+  const time = sync.last ? new Date(sync.last).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '';
   b.className = 'sync-chip';
   if (!sync.url) b.innerHTML = ti('brand-google-drive', 'Google Drive verbinden');
   else if (mode === 'running') { b.innerHTML = ti('refresh', label || 'Abgleich …'); b.classList.add('run'); }
@@ -7074,7 +7371,7 @@ function openSyncDlg(){
   $('#syncGo').innerHTML = on ? ti('refresh', 'Jetzt abgleichen') : 'Verbinden';
   $('#syncErr').textContent = on && sync.err ? 'Letzter Fehler: ' + sync.err : '';
   $('#syncInfo').innerHTML = on
-    ? `Verbunden mit deinem Google Drive (Ordner „Reiseplaner Sync“).<br>Letzter Abgleich: <b>${sync.last ? new Date(sync.last).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'noch keiner'}</b>.<br>Änderungen werden nach wenigen Sekunden automatisch übertragen.`
+    ? `Verbunden mit deinem Google Drive (Ordner „Reiseplaner Sync“).<br>Letzter Abgleich: <b>${sync.last ? new Date(sync.last).toLocaleString(LOC, { dateStyle: 'medium', timeStyle: 'short' }) : 'noch keiner'}</b>.<br>Änderungen werden nach wenigen Sekunden automatisch übertragen.`
       + (sync.photosOld ? `<br><span style="color:var(--gold2)">Tagebuchfotos werden noch nicht gesichert – bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Tagebuchfotos“).</span>` : '')
       + (sync.tplOld ? `<br><span style="color:var(--gold2)">Packlisten-Vorlagen werden noch nicht abgeglichen – bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Packlisten-Vorlagen“).</span>` : '')
     : 'Gleicht deine Reisen samt Titelbildern zwischen PC und Handy ab und sichert sie in deinem Google Drive. Einmalig brauchst du dafür ein eigenes Google-Skript – die Schritte stehen in <b>ANLEITUNG-Google-Drive.md</b> im Ordner Reiseplaner.';
@@ -7335,7 +7632,7 @@ $('#homeForm').onsubmit = async e => {
   const ul = $('#hpRes');
   ul.innerHTML = '<li>Suche …</li>'; $('#hpErr').textContent = '';
   try {
-    const r = await fetch(`${NOM}/search?format=jsonv2&limit=5&accept-language=de&q=${encodeURIComponent(q)}`);
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=5&accept-language=${LANG}&q=${encodeURIComponent(q)}`);
     const d = await r.json();
     ul.innerHTML = '';
     if (!d.length) { $('#hpErr').textContent = 'Nichts gefunden – versuch es mit dem Ortsnamen.'; return; }

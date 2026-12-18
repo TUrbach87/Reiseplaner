@@ -21,6 +21,11 @@
 // gewähltes Design sofort setzen (kein Aufblitzen des Standard-Designs)
 try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midnight') { document.documentElement.dataset.theme = t; if (t === 'sand' || t === 'clear') document.documentElement.dataset.light = ''; } } catch {}
 </script>
+<script>
+// Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js"><\/script>'); } } catch {}
+</script>
+<style>.i18n-wait body{visibility:hidden}</style>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -40,6 +45,7 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
     <button type="button" class="rt" data-pane="japan" id="rtJapanBtn" hidden><i class="ti ti-torii" aria-hidden="true"></i><span>Japan</span></button>
     <button type="button" class="rt" data-pane="collect"><i class="ti ti-rubber-stamp" aria-hidden="true"></i><span>Sammeln</span><em class="rt-n" id="rtCollect"></em></button>
     <button type="button" class="rt" data-pane="info"><i class="ti ti-shield-check" aria-hidden="true"></i><span>Wichtiges</span><em class="rt-n" id="rtInfo"></em></button>
+    <button type="button" class="rt" data-pane="help"><i class="ti ti-help-circle" aria-hidden="true"></i><span>Hilfe</span></button>
     <button type="button" class="rt" data-pane="settings"><i class="ti ti-settings" aria-hidden="true"></i><span>Einstellungen</span></button>
   </nav>
   <div class="pane-wrap">
@@ -66,6 +72,11 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
   </div>
 
   <div class="today" id="todayBox" hidden></div>
+
+  <section data-pane="help">
+    <div class="sec-title">Hilfe &amp; Anleitung</div>
+    <div id="helpPane"></div>
+  </section>
 
   <section data-pane="settings">
     <div class="sec-title">Reise</div>
@@ -425,6 +436,8 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
               <button type="button" role="menuitem" id="hmSync"><i class="ti ti-cloud" aria-hidden="true"></i><span>Google-Drive-Abgleich<small>Auf allen Geräten gleich</small></span></button>
               <hr>
               <button type="button" role="menuitem" id="hmPrint"><i class="ti ti-printer" aria-hidden="true"></i><span>Drucken<small>Reise wählen, Inhalte abhaken</small></span></button>
+              <button type="button" role="menuitem" id="hmHelp"><i class="ti ti-help-circle" aria-hidden="true"></i><span>Hilfe &amp; Anleitung<small>Anleitung zu allen Funktionen, mit Suche</small></span></button>
+              <button type="button" role="menuitem" id="hmLang"><i class="ti ti-language" aria-hidden="true"></i><span>Sprache / Language<small>Deutsch ⇄ English</small></span></button>
               <button type="button" role="menuitem" id="hmSettings"><i class="ti ti-settings" aria-hidden="true"></i><span>Einstellungen<small>Design, Export, Drucken</small></span></button>
             </div>
           </div>
@@ -450,6 +463,12 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
   <div class="dlg set-dlg">
     <div class="dlg-body">
       <h2><i class="ti ti-settings" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Einstellungen</h2>
+      <div class="set-h">Sprache / Language</div>
+      <div class="lang-pick"><button type="button" data-l="de">🇩🇪 Deutsch</button><button type="button" data-l="en">🇬🇧 English</button></div>
+      <div class="hint-small">Die App lädt nach dem Umschalten neu.</div>
+      <div class="set-h">Einführung</div>
+      <label class="check"><input type="checkbox" id="setTour"> Einführung beim Start zeigen</label>
+      <button type="button" id="setTourNow" style="margin-top:6px"><i class="ti ti-player-play" aria-hidden="true"></i>Einführung jetzt ansehen</button>
       <div class="set-h">Design</div>
       <div class="themes" id="themeList"></div>
       <div class="set-h">Export</div>
@@ -510,6 +529,22 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
 <!-- Große Anzeige (Sprachführer zeigen, Notfall-Karte) -->
 <div class="modal big-modal" id="bigDlg" hidden>
   <div class="big-box" id="bigBox"></div>
+</div>
+
+<!-- Hilfe (vom Startbildschirm aus) -->
+<div class="modal" id="helpDlg" hidden>
+  <div class="dlg help-dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-help-circle" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Hilfe &amp; Anleitung</h2>
+      <div id="helpBox"></div>
+      <div class="dlg-bar" style="margin-top:10px"><span class="sp"></span><button type="button" id="helpClose">Schließen</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Einführung / Ersteinrichtung -->
+<div class="modal tour-modal" id="tourDlg" hidden>
+  <div class="dlg tour-dlg"><div class="dlg-body" id="tourBox"></div></div>
 </div>
 
 <!-- Buchungsbestätigung einfügen -->

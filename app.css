@@ -265,7 +265,8 @@ aside{display:flex;align-items:flex-start}
 aside[data-pane] section[data-pane]{display:none}
 aside[data-pane="stays"] section[data-pane="stays"],aside[data-pane="flight"] section[data-pane="flight"],aside[data-pane="plan"] section[data-pane="plan"],
 aside[data-pane="ideas"] section[data-pane="ideas"],aside[data-pane="budget"] section[data-pane="budget"],aside[data-pane="pack"] section[data-pane="pack"],
-aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"],aside[data-pane="notes"] section[data-pane="notes"],aside[data-pane="japan"] section[data-pane="japan"],aside[data-pane="info"] section[data-pane="info"]{display:block}
+aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"],aside[data-pane="notes"] section[data-pane="notes"],aside[data-pane="japan"] section[data-pane="japan"],aside[data-pane="info"] section[data-pane="info"],aside[data-pane="help"] section[data-pane="help"]{display:block}
+:lang(en) .rt>span{text-transform:capitalize}
 aside section[data-pane]{border-top:1px solid var(--line)}
 #journalSec:not(.no-dates) #jEmpty{display:none}
 #journalSec.no-dates>:not(.sec-title):not(#jEmpty){display:none}
@@ -441,6 +442,34 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .nt-body ol,.nt-body ul{margin:4px 0;padding-left:24px}
 .nt-body img{max-width:100%;border-radius:8px;display:block;margin:6px 0}
 .nt-body p{margin:0 0 6px}
+/* Hilfe */
+.help-search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:2px 10px}
+.help-search .ti{color:var(--gold2);font-size:18px}.help-search input{border:0;background:none;flex:1;padding:9px 0;box-shadow:none}
+.help-tools{margin:8px 0 4px}.help-tools button{font-size:12.5px;padding:6px 12px}
+.help-cat{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:14px 0 4px}
+.help-art{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:6px;overflow:hidden}
+.help-art summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none;font-weight:600;color:var(--head)}
+.help-art summary::-webkit-details-marker{display:none}.help-art summary>.ti:first-child{color:var(--gold2);font-size:19px}
+.help-art summary span{flex:1}.help-art summary>.ti:last-child{color:var(--faint);transition:transform .2s}.help-art[open] summary>.ti:last-child{transform:rotate(180deg)}
+.help-txt{padding:0 14px 12px 41px;font-size:13.5px;line-height:1.6;color:var(--text)}.help-txt p{margin:0 0 8px}.help-txt ul{margin:0 0 8px;padding-left:18px}.help-txt li{margin:3px 0}
+.help-txt mark,.help-art mark{background:rgba(212,176,106,.35);color:inherit;border-radius:3px;padding:0 1px}
+.help-go{font-size:12px;padding:5px 12px;margin-top:4px}
+.help-none{color:var(--muted);font-size:13px;margin-top:12px}
+.help-dlg{width:min(680px,96vw)}#helpBox{max-height:min(66vh,620px);overflow:auto;padding-right:4px}
+/* Einführung */
+.tour-modal{z-index:4000}
+.tour-dlg{width:min(460px,94vw)}
+.tour-in{text-align:center}.tour-in h2{margin:6px 0 8px;font-family:var(--serif);font-weight:500;font-size:24px;color:var(--head)}
+.tour-in p{color:var(--muted);line-height:1.6;font-size:14.5px;margin:0 0 12px}
+.tour-ic{width:78px;height:78px;border-radius:50%;margin:4px auto 6px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,rgba(212,176,106,.35),rgba(212,176,106,.06));border:1px solid rgba(212,176,106,.45)}
+.tour-ic .ti{font-size:38px;color:var(--gold2)}
+.tour-dots{display:flex;justify-content:center;gap:6px;margin:6px 0 12px}.tour-dots i{width:7px;height:7px;border-radius:50%;background:var(--line2)}.tour-dots i.on{background:var(--gold);width:20px;border-radius:4px}
+.tour-bar{display:flex;gap:8px;align-items:center;margin-top:8px}.tour-skip{background:none;border:0;color:var(--faint)}
+.tour-again{justify-content:center;font-size:12.5px;color:var(--muted)}
+.tour-lang,.lang-pick{display:flex;gap:8px;justify-content:center;margin:8px 0 12px}.lang-pick{justify-content:flex-start;margin:6px 0 4px}
+.tour-lang button,.lang-pick button{padding:8px 16px;border-radius:999px}.tour-lang button.on,.lang-pick button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.tour-home{text-align:left}.tour-home label{display:flex;align-items:center;gap:6px;margin-bottom:4px}.tour-home .row{display:flex;gap:6px}.tour-home input{flex:1}
+.tour-home .results li{cursor:pointer}.tour-home .results li.ok{color:#22c55e;cursor:default}
 /* Reise-Check */
 .chk-head{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px}
 .chk-head b{display:block;font-size:15px;color:var(--head)}.chk-head small{color:var(--faint);font-size:12px}
