@@ -23,10 +23,10 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
 </script>
 <script>
 // Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
-try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=52"><\/script>'); } } catch {}
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=54"><\/script>'); } } catch {}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<link rel="stylesheet" href="app.css?v=52">
+<link rel="stylesheet" href="app.css?v=54">
 </head>
 <body>
 <div class="app">
@@ -237,6 +237,11 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </section>
 
   <!-- Wichtiges: Fristen, Notfall, Sprachführer, Doku-Safe -->
+  <section data-pane="info" id="infoNav">
+    <div class="sec-title"><span>Wichtiges</span></div>
+    <div class="info-tiles" id="infoTiles"></div>
+    <div class="info-back" id="infoBack" hidden><button type="button" id="infoBackBtn"><i class="ti ti-arrow-left" aria-hidden="true"></i>Übersicht</button><span id="infoBackT"></span></div>
+  </section>
   <section data-pane="info" id="chkSec">
     <div class="sec-title"><span>Reise-Check</span><span id="chkSum"></span></div>
     <div class="chk-head" id="chkHead"></div>
@@ -255,6 +260,23 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
     <div id="holList"></div>
     <div class="set-h">Schulferien</div>
     <div id="schoolList"></div>
+  </section>
+  <section data-pane="info" id="evSec">
+    <div class="sec-title"><span>Veranstaltungen &amp; Feste</span><span id="evSum"></span></div>
+    <div id="evList"></div>
+    <div class="ev-form" id="evForm" hidden>
+      <label for="evLink">Link (optional) – z. B. aus Google, Instagram oder der Event-Seite</label>
+      <input id="evLink" inputmode="url" placeholder="https://… – der Name wird übernommen, wenn möglich">
+      <label for="evName">Name</label>
+      <input id="evName" maxlength="120" placeholder="z. B. Tokyo Christmas Market">
+      <div class="grid2"><div><label for="evFrom">Von</label><input type="date" id="evFrom"></div><div><label for="evTo">Bis</label><input type="date" id="evTo"></div></div>
+      <label for="evPlace">Ort (optional – erscheint dann auf der Karte)</label>
+      <input id="evPlace" maxlength="120" placeholder="z. B. Shiba Park, Tokio">
+      <label for="evNote">Notiz</label>
+      <input id="evNote" maxlength="300" placeholder="z. B. Glühwein-Stand am Eingang, abends am schönsten">
+      <div class="dlg-bar" style="margin-top:10px"><button type="button" class="danger-btn" id="evDel"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button><span class="sp"></span><button type="button" id="evCancel">Abbrechen</button><button type="button" class="primary" id="evSave">Speichern</button></div>
+    </div>
+    <button type="button" class="add-line" id="evAdd"><i class="ti ti-calendar-plus" aria-hidden="true"></i>Veranstaltung eintragen</button>
   </section>
   <section data-pane="info" id="tzSec">
     <div class="sec-title"><span>Zeit &amp; Jetlag</span><span id="tzSum"></span></div>
@@ -932,6 +954,6 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
-<script defer src="app.js?v=52"></script>
+<script defer src="app.js?v=54"></script>
 </body>
 </html>

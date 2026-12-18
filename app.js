@@ -858,7 +858,7 @@ function render(){
       const nav = gmapsUrl(navList);
       box.innerHTML = `<div class="day-head">
           <button class="day-title" title="Als Ziel für neue Orte wählen"><span class="dot"></span><span class="dn">${esc(g.title)}</span><span class="dd">${esc(g.sub)}</span></button>
-          ${!g.ideas && state.start ? `<span class="hol" data-date="${addDaysIso(state.start, g.key - 1)}"></span>` : ''}
+          ${!g.ideas && state.start ? `<span class="hol" data-date="${addDaysIso(state.start, g.key - 1)}"></span><button type="button" class="evc" data-date="${addDaysIso(state.start, g.key - 1)}" hidden></button>` : ''}
           <span class="daystats" data-day="${g.key}">${g.stops.length ? g.stops.length + (g.stops.length === 1 ? ' Stopp' : ' Stopps') : ''}</span>
           ${!g.ideas && g.stops.length ? `<button class="dstart" type="button" data-day="${g.key}" title="Startzeit des Tages">${ti('sun')}<span>${dayStart(g.key)}</span></button>` : ''}
           ${!g.ideas && g.stops.length > 2 ? `<button class="opt-btn" type="button" title="Reihenfolge der Stopps dieses Tages optimieren (kürzester Weg)" aria-label="Route optimieren">${ti('route')}</button>` : ''}
@@ -972,6 +972,7 @@ const STOP_ICONS = {
   karaoke:    { g: 'fun',   label: 'Karaoke',          icon: 'microphone-2' },
   theater:    { g: 'fun',   label: 'Theater & Show',   icon: 'masks-theater' },
   concert:    { g: 'fun',   label: 'Konzert',          icon: 'music' },
+  festival:   { g: 'fun',   label: 'Fest & Veranstaltung', icon: 'confetti' },
   cinema:     { g: 'fun',   label: 'Kino',             icon: 'movie' },
   stadium:    { g: 'fun',   label: 'Stadion',          icon: 'ball-football' },
   planetarium:{ g: 'fun',   label: 'Planetarium',      icon: 'planet' },
@@ -3457,6 +3458,8 @@ function calEvents(opt){
       ev.push({ key: 'day' + d.i, title: `${title} · Tag ${d.i}: ${head}`, start: date, end: addDaysIso(date, 1), desc: lines.join('\n'), location: stops[0]?.name || '' });
     });
   }
+  if (opt.trip || opt.days) (t.events || []).forEach(e => ev.push({ key: 'ev-' + e.id, title: `🎉 ${e.name}`, start: e.from, end: addDaysIso(e.to || e.from, 1),
+    desc: [e.note, e.link, e.lat != null ? mapsLink(e) : ''].filter(Boolean).join('\n'), location: e.place || '' }));
   if (opt.stays) {
     (t.stays || []).forEach(y => {
       const k = nightsBetween(y.from, y.to);
@@ -4666,7 +4669,7 @@ $('#colFromPlan').onclick = () => {
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); renderDeadlines(); if (curPane === 'info') renderInfo(); renderTime(); renderBudgetDaily();
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); renderDeadlines(); if (curPane === 'info') renderInfo(); updateEventChips(); renderEventMarkers(); renderTime(); renderBudgetDaily();
       if (state.start && state.end) { const tr = state; Promise.all([...new Set([state.start.slice(0, 4), state.end.slice(0, 4)])].map(y => loadHolidays(state.country, y))).then(() => { if (state === tr) updateHolChips(); }); } setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
 }
 
@@ -5065,7 +5068,7 @@ async function renderSafe(){
   };
 }
 
-function renderInfo(){ if (!state) return; renderChecks(); renderDeadlines(); renderHolidays(); renderTz(); renderTips(); renderSos(); renderPhrases(); renderSafe(); }
+function renderInfo(){ if (!state) return; renderInfoNav(); applyInfoView(); renderChecks(); renderDeadlines(); renderHolidays(); renderEvents(); renderTz(); renderTips(); renderSos(); renderPhrases(); renderSafe(); }
 
 // ---------- Google-Maps-Links (teilen oder in die Suche einfügen) ----------
 // Lange Links enthalten Koordinaten/Ortsnamen; Kurzlinks (maps.app.goo.gl) lassen sich ohne Server nicht auflösen –
@@ -5608,15 +5611,15 @@ function tripChecks(){
   const idOk = ID_CARD.includes(state.country), exp = localStorage.getItem(PASS_KEY) || '';
   const need = idOk ? en : addDaysIso(en, 183);
   const doc = idOk ? 'Personalausweis oder Reisepass' : 'Reisepass';
-  if (!exp) add('warn', 'id', `${doc}: Ablaufdatum eintragen`, idOk ? 'Muss bis zur Rückkehr gültig sein' : 'Muss meist noch 6 Monate nach der Rückkehr gültig sein', () => $('#chkPass').focus());
-  else if (exp < en) add('bad', 'id', `${doc} läuft während der Reise ab`, `gültig bis ${dm(exp)}.${exp.slice(0, 4)} – rechtzeitig neu beantragen`, () => $('#chkPass').focus());
-  else if (exp < need) add('bad', 'id', 'Reisepass weniger als 6 Monate nach Rückkehr gültig', `gültig bis ${dm(exp)}.${exp.slice(0, 4)} – ${dn.of(state.country)} kann die Einreise verweigern`, () => $('#chkPass').focus());
-  else add('ok', 'id', `${doc} gültig`, `bis ${dm(exp)}.${exp.slice(0, 4)}`, () => $('#chkPass').focus());
+  if (!exp) add('warn', 'id', `${doc}: Ablaufdatum eintragen`, idOk ? 'Muss bis zur Rückkehr gültig sein' : 'Muss meist noch 6 Monate nach der Rückkehr gültig sein', () => showInfo('chkSec', '#chkPass'));
+  else if (exp < en) add('bad', 'id', `${doc} läuft während der Reise ab`, `gültig bis ${dm(exp)}.${exp.slice(0, 4)} – rechtzeitig neu beantragen`, () => showInfo('chkSec', '#chkPass'));
+  else if (exp < need) add('bad', 'id', 'Reisepass weniger als 6 Monate nach Rückkehr gültig', `gültig bis ${dm(exp)}.${exp.slice(0, 4)} – ${dn.of(state.country)} kann die Einreise verweigern`, () => showInfo('chkSec', '#chkPass'));
+  else add('ok', 'id', `${doc} gültig`, `bis ${dm(exp)}.${exp.slice(0, 4)}`, () => showInfo('chkSec', '#chkPass'));
   // Fristen
   const dl = deadlines().filter(x => !x.done), over = dl.filter(x => daysUntil(x.date) < 0), soon = dl.filter(x => daysUntil(x.date) >= 0 && daysUntil(x.date) <= 7);
-  if (over.length) add('bad', 'alarm', `${over.length} ${over.length === 1 ? 'Frist' : 'Fristen'} überfällig`, over.slice(0, 2).map(x => x.title).join(' · '), () => $('#dlSec').scrollIntoView({ behavior: 'smooth' }));
-  if (soon.length) add('warn', 'alarm', `${soon.length} ${soon.length === 1 ? 'Frist' : 'Fristen'} in den nächsten 7 Tagen`, soon.slice(0, 2).map(x => x.title).join(' · '), () => $('#dlSec').scrollIntoView({ behavior: 'smooth' }));
-  if (!over.length && !soon.length && deadlines().length) add('ok', 'alarm', 'Keine dringenden Fristen', `${dl.length} offen, alle mit Zeit`, () => $('#dlSec').scrollIntoView({ behavior: 'smooth' }));
+  if (over.length) add('bad', 'alarm', `${over.length} ${over.length === 1 ? 'Frist' : 'Fristen'} überfällig`, over.slice(0, 2).map(x => x.title).join(' · '), () => showInfo('dlSec'));
+  if (soon.length) add('warn', 'alarm', `${soon.length} ${soon.length === 1 ? 'Frist' : 'Fristen'} in den nächsten 7 Tagen`, soon.slice(0, 2).map(x => x.title).join(' · '), () => showInfo('dlSec'));
+  if (!over.length && !soon.length && deadlines().length) add('ok', 'alarm', 'Keine dringenden Fristen', `${dl.length} offen, alle mit Zeit`, () => showInfo('dlSec'));
   // Packliste
   const pk = state.packing || [], pOpen = pk.filter(p => !p.done).length, toGo = daysUntil(st);
   if (!pk.length) add(toGo <= 14 ? 'warn' : 'info', 'luggage', 'Packliste ist noch leer', 'Vorlagen machen das in Sekunden', () => showPane('pack'));
@@ -5630,7 +5633,7 @@ function tripChecks(){
   if (b.total && spent > b.total) add('warn', 'pig-money', 'Budget überschritten', `${fmtEur(spent)} von ${fmtEur(b.total)}`, () => showPane('budget'));
   // Notfall & Sicherung
   const sos = sosData();
-  if (!sos.ins && !sos.insTel) add('warn', 'first-aid-kit', 'Notfall-Angaben fehlen', 'Versicherung und Notfall-Kontakt eintragen – nur auf diesem Gerät', () => $('#sosSec').scrollIntoView({ behavior: 'smooth' }));
+  if (!sos.ins && !sos.insTel) add('warn', 'first-aid-kit', 'Notfall-Angaben fehlen', 'Versicherung und Notfall-Kontakt eintragen – nur auf diesem Gerät', () => showInfo('sosSec'));
   if (!sync.url) add('warn', 'cloud-off', 'Keine Sicherung bei Google Drive', 'Bei Verlust des Handys wären Plan und Fotos weg', () => toast('Google Drive verbindest du auf dem Startbildschirm über das Menü.'));
   return out;
 }
@@ -6695,6 +6698,223 @@ async function renderSchool(){
     : `<div class="pane-empty">${L2('Während deiner Reise sind dort keine Schulferien.', 'No school holidays there during your trip.')}</div>`);
 }
 
+// ---------- Veranstaltungen & Feste ----------
+// 1. Eigene Veranstaltungen (state.events) – auch per Link einfügen
+// 2. Such-Knöpfe pro Stadt und Zeitraum (Google, Time Out, Japan: GO TOKYO / Japan Travel)
+// 3. Bekannte, jährlich wiederkehrende Feste – Termine ungefähr („bitte prüfen“)
+// Format: [Land, lat, lon, Umkreis km (0 = ganzes Land), von MM-TT, bis MM-TT, Symbol, [Name de, en], [Hinweis de, en]]
+const EVENTS_KNOWN = [
+  ['JP', 35.68, 139.76, 45, '11-27', '12-25', 'christmas-tree', ['Tokyo Christmas Market', 'Tokyo Christmas Market'], ['Weihnachtsmärkte z. B. im Hibiya-, Shiba- und Shin-Toyosu-Park', 'Christmas markets e.g. in Hibiya, Shiba and Shin-Toyosu']],
+  ['JP', 35.68, 139.76, 45, '11-10', '12-25', 'sparkles', ['Lichterfeste & Illuminationen in Tokio', 'Tokyo winter illuminations'], ['Marunouchi, Roppongi, Omotesando, Sumida u. a. – abends beleuchtet', 'Marunouchi, Roppongi, Omotesando, Sumida and more – lit up at night']],
+  ['JP', 35.68, 139.76, 45, '03-24', '04-08', 'cherry', ['Kirschblüte in Tokio', 'Cherry blossoms in Tokyo'], ['Ueno, Chidorigafuchi, Meguro-Fluss – Hanami-Picknicks', 'Ueno, Chidorigafuchi, Meguro River – hanami picnics']],
+  ['JP', 35.01, 135.77, 40, '03-27', '04-10', 'cherry', ['Kirschblüte in Kyoto', 'Cherry blossoms in Kyoto'], ['Philosophenweg, Maruyama-Park', 'Philosopher’s Path, Maruyama Park']],
+  ['JP', 34.69, 135.50, 35, '03-27', '04-08', 'cherry', ['Kirschblüte in Osaka', 'Cherry blossoms in Osaka'], ['Osaka-Burg, Kema Sakuranomiya', 'Osaka Castle, Kema Sakuranomiya']],
+  ['JP', 43.06, 141.35, 60, '04-28', '05-10', 'cherry', ['Kirschblüte auf Hokkaido', 'Cherry blossoms in Hokkaido'], ['später als im Süden', 'later than in the south']],
+  ['JP', 35.01, 135.77, 40, '11-12', '12-05', 'leaf', ['Herbstlaub (Momiji) in Kyoto', 'Autumn leaves (momiji) in Kyoto'], ['Tofuku-ji, Eikando, Arashiyama – sehr voll', 'Tofuku-ji, Eikando, Arashiyama – very crowded']],
+  ['JP', 35.68, 139.76, 45, '11-20', '12-10', 'leaf', ['Herbstlaub in Tokio', 'Autumn leaves in Tokyo'], ['Ginkgo-Allee Jingu Gaien, Rikugien', 'Jingu Gaien ginkgo avenue, Rikugien']],
+  ['JP', 36.75, 139.60, 50, '10-10', '11-05', 'leaf', ['Herbstlaub in Nikko', 'Autumn leaves in Nikko'], ['', '']],
+  ['JP', 43.06, 141.35, 40, '02-04', '02-11', 'snowflake', ['Sapporo Schneefestival', 'Sapporo Snow Festival'], ['riesige Schnee- und Eisskulpturen', 'huge snow and ice sculptures']],
+  ['JP', 35.01, 135.77, 30, '07-01', '07-31', 'confetti', ['Gion Matsuri', 'Gion Matsuri'], ['Kyotos größtes Fest, Umzüge am 17. und 24. Juli', 'Kyoto’s biggest festival, parades on 17 and 24 July']],
+  ['JP', 35.71, 139.80, 25, '07-24', '07-31', 'sparkles', ['Sumida-Feuerwerk', 'Sumida River Fireworks'], ['letzter Samstag im Juli', 'last Saturday in July']],
+  ['JP', 35.71, 139.80, 20, '05-15', '05-21', 'confetti', ['Sanja Matsuri (Asakusa)', 'Sanja Matsuri (Asakusa)'], ['3. Wochenende im Mai', '3rd weekend of May']],
+  ['JP', 34.69, 135.50, 30, '07-24', '07-25', 'confetti', ['Tenjin Matsuri', 'Tenjin Matsuri'], ['Bootsprozession und Feuerwerk in Osaka', 'boat procession and fireworks in Osaka']],
+  ['JP', 34.07, 134.55, 40, '08-12', '08-15', 'music', ['Awa Odori (Tanzfest)', 'Awa Odori dance festival'], ['', '']],
+  ['JP', 40.82, 140.74, 40, '08-02', '08-07', 'lamp', ['Nebuta Matsuri', 'Nebuta Matsuri'], ['leuchtende Riesenfiguren in Aomori', 'giant illuminated floats in Aomori']],
+  ['JP', 33.59, 130.40, 30, '07-01', '07-15', 'confetti', ['Hakata Gion Yamakasa', 'Hakata Gion Yamakasa'], ['', '']],
+  ['JP', 36.14, 137.25, 30, '04-14', '04-15', 'confetti', ['Takayama-Frühlingsfest', 'Takayama Spring Festival'], ['', '']],
+  ['JP', 36.14, 137.25, 30, '10-09', '10-10', 'confetti', ['Takayama-Herbstfest', 'Takayama Autumn Festival'], ['', '']],
+  ['DE', null, null, 0, '11-24', '12-23', 'christmas-tree', ['Weihnachtsmärkte', 'Christmas markets'], ['in fast jeder Stadt – z. B. Nürnberg, Dresden, Köln', 'in almost every town – e.g. Nuremberg, Dresden, Cologne']],
+  ['DE', 48.14, 11.58, 30, '09-19', '10-04', 'beer', ['Oktoberfest', 'Oktoberfest'], ['München, Theresienwiese', 'Munich, Theresienwiese']],
+  ['DE', 48.79, 9.18, 25, '09-26', '10-11', 'beer', ['Cannstatter Wasen', 'Cannstatter Wasen'], ['Stuttgarter Volksfest', 'Stuttgart beer festival']],
+  ['DE', 50.94, 6.96, 30, '02-10', '02-17', 'mask', ['Kölner Karneval', 'Cologne Carnival'], ['Termin wechselt mit Ostern', 'date depends on Easter']],
+  ['AT', null, null, 0, '11-14', '12-24', 'christmas-tree', ['Christkindlmärkte', 'Christmas markets'], ['Wien, Salzburg, Innsbruck …', 'Vienna, Salzburg, Innsbruck …']],
+  ['CH', 47.38, 8.54, 20, '08-08', '08-09', 'music', ['Street Parade Zürich', 'Zurich Street Parade'], ['', '']],
+  ['CZ', 50.09, 14.42, 20, '11-29', '01-06', 'christmas-tree', ['Prager Weihnachtsmarkt', 'Prague Christmas market'], ['Altstädter Ring', 'Old Town Square']],
+  ['HU', 47.50, 19.04, 20, '11-14', '01-01', 'christmas-tree', ['Budapester Weihnachtsmarkt', 'Budapest Christmas market'], ['Vörösmarty tér', 'Vörösmarty tér']],
+  ['FR', 48.58, 7.75, 25, '11-27', '12-24', 'christmas-tree', ['Straßburger Weihnachtsmarkt', 'Strasbourg Christmas market'], ['', '']],
+  ['FR', 45.76, 4.84, 25, '12-05', '12-08', 'lamp', ['Fête des Lumières', 'Fête des Lumières'], ['Lichterfest in Lyon', 'festival of lights in Lyon']],
+  ['FR', 43.70, 7.27, 25, '02-14', '03-01', 'mask', ['Karneval von Nizza', 'Nice Carnival'], ['', '']],
+  ['IT', 45.44, 12.33, 30, '01-31', '02-17', 'mask', ['Karneval in Venedig', 'Venice Carnival'], ['Termin wechselt mit Ostern', 'date depends on Easter']],
+  ['IT', 43.32, 11.33, 25, '07-02', '07-02', 'confetti', ['Palio di Siena', 'Palio di Siena'], ['Pferderennen auf der Piazza del Campo', 'horse race on Piazza del Campo']],
+  ['IT', 43.32, 11.33, 25, '08-16', '08-16', 'confetti', ['Palio di Siena (August)', 'Palio di Siena (August)'], ['', '']],
+  ['IT', 45.44, 12.33, 30, '09-06', '09-06', 'confetti', ['Regata Storica Venedig', 'Venice Historical Regatta'], ['erster Sonntag im September', 'first Sunday in September']],
+  ['ES', 39.47, -0.38, 30, '03-15', '03-19', 'sparkles', ['Las Fallas', 'Las Fallas'], ['Valencia – Feuerwerk und brennende Figuren', 'Valencia – fireworks and burning figures']],
+  ['ES', 42.81, -1.64, 25, '07-06', '07-14', 'confetti', ['San Fermín', 'San Fermín'], ['Pamplona, Stiertreiben', 'Pamplona, running of the bulls']],
+  ['ES', 37.39, -5.98, 25, '04-20', '04-26', 'music', ['Feria de Abril', 'Seville April Fair'], ['Termin wechselt mit Ostern', 'date depends on Easter']],
+  ['ES', 39.42, -0.79, 30, '08-26', '08-26', 'confetti', ['La Tomatina', 'La Tomatina'], ['Buñol, letzter Mittwoch im August', 'Buñol, last Wednesday in August']],
+  ['GB', 55.95, -3.19, 25, '08-01', '08-25', 'masks-theater', ['Edinburgh Festival Fringe', 'Edinburgh Festival Fringe'], ['', '']],
+  ['GB', 55.95, -3.19, 25, '12-29', '01-01', 'sparkles', ['Hogmanay Edinburgh', 'Edinburgh Hogmanay'], ['Silvester-Fest', 'New Year festival']],
+  ['GB', 51.51, -0.20, 25, '08-23', '08-25', 'music', ['Notting Hill Carnival', 'Notting Hill Carnival'], ['', '']],
+  ['NL', 52.37, 4.90, 30, '04-27', '04-27', 'confetti', ['Königstag', 'King’s Day'], ['ganz Amsterdam in Orange', 'all of Amsterdam in orange']],
+  ['US', 40.76, -73.98, 30, '11-28', '01-07', 'christmas-tree', ['Weihnachtsbaum am Rockefeller Center', 'Rockefeller Center Christmas Tree'], ['', '']],
+  ['US', 40.76, -73.98, 30, '11-26', '11-26', 'balloon', ['Thanksgiving-Parade (Macy’s)', 'Macy’s Thanksgiving Parade'], ['4. Donnerstag im November', '4th Thursday in November']],
+  ['US', 30.27, -97.74, 30, '03-12', '03-20', 'music', ['SXSW', 'SXSW'], ['Austin', 'Austin']],
+  ['US', 33.68, -116.24, 40, '04-10', '04-19', 'music', ['Coachella', 'Coachella'], ['', '']],
+  ['TH', null, null, 0, '04-13', '04-15', 'droplet', ['Songkran (Wasserfest)', 'Songkran water festival'], ['thailändisches Neujahr – man wird nass!', 'Thai New Year – you will get wet!']],
+  ['TH', 18.79, 98.98, 40, '11-03', '11-06', 'lamp', ['Yi Peng / Loy Krathong', 'Yi Peng / Loy Krathong'], ['Laternenfest, Termin nach Mondkalender', 'lantern festival, lunar date']],
+  ['CN', 45.80, 126.53, 40, '01-05', '02-25', 'snowflake', ['Harbin Eis- und Schneefestival', 'Harbin Ice and Snow Festival'], ['', '']],
+  ['KR', 37.57, 126.98, 30, '11-01', '11-17', 'lamp', ['Seoul Lantern Festival', 'Seoul Lantern Festival'], ['Cheonggyecheon', 'Cheonggyecheon']],
+  ['KR', 35.15, 128.69, 30, '03-25', '04-03', 'cherry', ['Jinhae Kirschblütenfest', 'Jinhae Cherry Blossom Festival'], ['', '']],
+  ['AU', -33.87, 151.21, 30, '05-22', '06-13', 'lamp', ['Vivid Sydney', 'Vivid Sydney'], ['Lichtkunst am Hafen', 'light art around the harbour']],
+  ['AU', -33.87, 151.21, 30, '12-31', '12-31', 'sparkles', ['Silvesterfeuerwerk Sydney', 'Sydney New Year’s Eve fireworks'], ['', '']]
+];
+const md2iso = (y, md) => `${y}-${md}`;
+function knownEvents(t = state){
+  if (!t?.start || !t.end) return [];
+  const pts = [...(t.stops || []).filter(s => Number.isFinite(s.lat)), ...(t.stays || []).filter(y => y.lat != null)];
+  const out = [];
+  for (const [cc, lat, lon, km, a, b, icon, nm, note] of EVENTS_KNOWN) {
+    if (cc !== t.country) continue;
+    if (lat != null && pts.length && !pts.some(p => airDist(p, { lat, lon }) < km * 1000)) continue;
+    for (let y = +t.start.slice(0, 4) - 1; y <= +t.end.slice(0, 4); y++) {
+      const from = md2iso(y, a), to = b < a ? md2iso(y + 1, b) : md2iso(y, b);
+      if (to < t.start || from > t.end) continue;
+      out.push({ name: L2(...nm), note: L2(...note), from, to, icon, lat, lon });
+    }
+  }
+  return out.sort((x, y) => x.from.localeCompare(y.from));
+}
+const tripEvents = () => (state.events ||= []);
+const evIcon = e => e.icon && /^[a-z0-9-]{2,40}$/.test(e.icon) ? e.icon : 'confetti';
+const evRange = e => e.to && e.to !== e.from ? `${wd(e.from)} ${dm(e.from)} – ${wd(e.to)} ${dm(e.to)}` : `${wd(e.from)} ${dm(e.from)}`;
+let evEdit = null;
+function evCities(){
+  const n = days().length, seen = new Map();
+  for (const s of routed()) { const c = cityOf(s) || s.name; if (!seen.has(c)) seen.set(c, s); if (seen.size >= 5) break; }
+  if (!seen.size) seen.set(dn.of(state.country), null);
+  return [...seen.entries()];
+}
+function renderEvents(){
+  const box = $('#evList'); if (!box || !state) return;
+  if (!state.start || !state.end) { box.innerHTML = `<div class="pane-empty">${L2('Trag den Reisezeitraum ein – dann siehst du Veranstaltungen in dieser Zeit.', 'Enter the trip dates to see events during that time.')}</div>`; $('#evSum').textContent = ''; return; }
+  const own = tripEvents().slice().sort((a, b) => a.from.localeCompare(b.from));
+  const known = knownEvents().filter(k => !own.some(o => o.name.toLowerCase() === k.name.toLowerCase()));
+  $('#evSum').textContent = own.length ? `${own.length} ${L2('eingetragen', 'added')}` : '';
+  const ownHtml = own.map((e, k) => `<div class="ev-it" data-k="${k}">${ti(evIcon(e))}<div class="tx"><b>${esc(e.name)}</b><small>${evRange(e)}${e.place ? ' · ' + esc(e.place) : ''}</small>${e.note ? `<small>${esc(e.note)}</small>` : ''}</div>
+      <div class="ev-act">${e.link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(e.link)}" title="${L2('Link öffnen', 'Open link')}">${ti('external-link')}</a>` : ''}${e.lat != null ? `<button type="button" class="ev-map" title="${L2('Auf der Karte zeigen', 'Show on map')}">${ti('map-pin')}</button><button type="button" class="ev-mk" title="${L2('Auf die Merkliste', 'Add to wishlist')}">${ti('bookmark')}</button>` : ''}<button type="button" class="ev-ed" title="${L2('Bearbeiten', 'Edit')}">${ti('pencil')}</button></div></div>`).join('');
+  const knownHtml = known.length ? `<div class="set-h">${L2('Bekannte Feste in diesem Zeitraum', 'Known festivals during your trip')}</div>` + known.map((e, k) => `<div class="ev-it known">${ti(e.icon)}<div class="tx"><b>${esc(e.name)}</b><small>${L2('ca.', 'approx.')} ${dm(e.from)}${e.to !== e.from ? '–' + dm(e.to) : ''}${e.note ? ' · ' + esc(e.note) : ''}</small><small class="chk">${L2('Termin jährlich ähnlich – bitte prüfen', 'Similar dates every year – please check')}</small></div><button type="button" class="ev-take" data-k="${k}">${ti('plus')} ${L2('Übernehmen', 'Add')}</button></div>`).join('') : '';
+  const from = state.start, to = state.end, ym = new Date(from + 'T12:00').toLocaleDateString(LOC, { month: 'long', year: 'numeric' });
+  const cities = evCities();
+  const q = c => LANG === 'en' ? `events in ${c} ${ym}` : `Veranstaltungen ${c} ${ym}`;
+  const near = (s, lat, lon, km) => s && airDist(s, { lat, lon }) < km * 1000;
+  const links = cities.map(([c, s]) => `<div class="ev-city"><b>${ti('map-pin')} ${esc(c)}</b>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(q(c))}">${ti('brand-google')} ${L2('Events', 'Events')}</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('site:timeout.com ' + c + ' ' + ym)}">${ti('news')} Time Out</a>
+      ${near(s, 35.68, 139.76, 60) ? `<a class="btn" target="_blank" rel="noopener" href="https://www.gotokyo.org/${LANG === 'de' ? 'de' : 'en'}/event/index.html">${ti('calendar-event')} GO TOKYO</a>` : ''}
+      ${state.country === 'JP' ? `<a class="btn" target="_blank" rel="noopener" href="https://en.japantravel.com/events">${ti('calendar-event')} Japan Travel</a>` : ''}</div>`).join('');
+  box.innerHTML = (ownHtml || `<div class="pane-empty">${L2('Noch keine Veranstaltung eingetragen.', 'No events added yet.')}</div>`) + knownHtml
+    + `<div class="set-h">${L2('Veranstaltungen suchen', 'Find events')} · ${dm(from)}–${dm(to)}</div><div class="ev-links">${links}</div>`;
+  box.querySelectorAll('.ev-it[data-k]').forEach(el => {
+    const e = own[+el.dataset.k];
+    el.querySelector('.ev-ed').onclick = () => openEventForm(e);
+    el.querySelector('.ev-map')?.addEventListener('click', () => { map.flyTo([e.lat, e.lon], 15); if (matchMedia('(max-width:800px)').matches) document.documentElement.style.setProperty('--sheet', '35vh'); });
+    el.querySelector('.ev-mk')?.addEventListener('click', () => remember(e.name, e.lat, e.lon, evRange(e), 'festival'));
+  });
+  box.querySelectorAll('.ev-take').forEach(b => b.onclick = () => {
+    const k = known[+b.dataset.k];
+    tripEvents().push({ id: uid(), name: k.name, from: k.from < state.start ? state.start : k.from, to: k.to > state.end ? state.end : k.to, icon: k.icon, note: [k.note, L2('Termin bitte prüfen', 'please check dates')].filter(Boolean).join(' · '),
+      ...(k.lat != null ? { lat: k.lat, lon: k.lon } : {}) });
+    save(); renderEvents(); updateEventChips(); renderEventMarkers();
+    toast(L2(`„${k.name}“ übernommen.`, `"${k.name}" added.`));
+  });
+}
+function openEventForm(e){
+  evEdit = e || null;
+  $('#evForm').hidden = false; $('#evAdd').hidden = true;
+  $('#evName').value = e?.name || ''; $('#evFrom').value = e?.from || state.start || ''; $('#evTo').value = e?.to || e?.from || state.start || '';
+  $('#evPlace').value = e?.place || ''; $('#evLink').value = e?.link || ''; $('#evNote').value = e?.note || '';
+  $('#evDel').hidden = !e;
+  $('#evForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  setTimeout(() => (e ? $('#evName') : $('#evLink')).focus(), 60);
+}
+const closeEventForm = () => { evEdit = null; $('#evForm').hidden = true; $('#evAdd').hidden = false; };
+// Link einfügen: Google-Suchlink → Suchbegriff als Name (ohne Jahreszahl); sonst Name aus der Adresse
+function eventFromLink(url){
+  try {
+    const u = new URL(url.trim());
+    const q = u.searchParams.get('q') || u.searchParams.get('query');
+    if (q && /google\./.test(u.hostname)) return q.replace(/\s+(19|20)\d{2}\b/g, '').trim();
+    const seg = u.pathname.split('/').filter(Boolean).pop() || '';
+    const nm = decodeURIComponent(seg).replace(/\.(html?|php|aspx?)$/i, '').replace(/[-_]+/g, ' ').replace(/\b\d{4,}\b/g, '').trim();
+    return nm && !/^(index|event|events|detail)$/i.test(nm) ? nm.charAt(0).toUpperCase() + nm.slice(1) : '';
+  } catch { return ''; }
+}
+$('#evLink').addEventListener('input', () => { const n = eventFromLink($('#evLink').value); if (n && !$('#evName').value.trim()) $('#evName').value = n; });
+$('#evAdd').onclick = () => openEventForm(null);
+$('#evCancel').onclick = closeEventForm;
+$('#evDel').onclick = () => { if (!evEdit || !confirm(L2('Diese Veranstaltung löschen?', 'Delete this event?'))) return; state.events = tripEvents().filter(x => x !== evEdit); closeEventForm(); save(); renderEvents(); updateEventChips(); renderEventMarkers(); };
+$('#evSave').onclick = async () => {
+  const name = $('#evName').value.trim(), from = $('#evFrom').value, to = $('#evTo').value || from;
+  if (!name) { toast(L2('Bitte einen Namen eintragen.', 'Please enter a name.'), true); $('#evName').focus(); return; }
+  if (!from) { toast(L2('Bitte ein Datum eintragen.', 'Please enter a date.'), true); $('#evFrom').focus(); return; }
+  const link = $('#evLink').value.trim(), place = $('#evPlace').value.trim();
+  const e = evEdit || { id: uid() };
+  Object.assign(e, { name: name.slice(0, 120), from, to: to < from ? from : to, place: place.slice(0, 120), link: /^https?:\/\//i.test(link) ? link.slice(0, 1000) : '', note: $('#evNote').value.trim().slice(0, 300) });
+  if (place && place !== evEdit?.place) {
+    delete e.lat; delete e.lon;
+    try { const d = await (await fetch(`${NOM}/search?format=jsonv2&limit=1&accept-language=${LANG}&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(place)}`)).json(); if (d[0]) { e.lat = +d[0].lat; e.lon = +d[0].lon; } } catch {}
+    if (e.lat == null) toast(L2('Ort nicht auf der Karte gefunden – die Veranstaltung ist trotzdem gespeichert.', 'Place not found on the map – the event is saved anyway.'));
+  }
+  if (!place) { delete e.lat; delete e.lon; }
+  if (!evEdit) tripEvents().push(e);
+  closeEventForm(); save(); renderEvents(); updateEventChips(); renderEventMarkers();
+};
+// Tageskopf: Veranstaltungen des Tages
+function updateEventChips(){
+  if (!state) return;
+  document.querySelectorAll('.day-head .evc[data-date]').forEach(el => {
+    const d = el.dataset.date, l = (state.events || []).filter(e => e.from <= d && d <= (e.to || e.from));
+    el.hidden = !l.length;
+    el.innerHTML = l.length ? `${ti(evIcon(l[0]))}<span>${esc(l[0].name)}</span>${l.length > 1 ? `<em>+${l.length - 1}</em>` : ''}` : '';
+    el.title = l.map(e => e.name).join(' · ');
+    el.onclick = ev => { ev.stopPropagation(); showInfo('evSec'); };
+  });
+}
+// Karte: Veranstaltungen mit Ort
+const evLayer = L.layerGroup().addTo(map);
+function renderEventMarkers(){
+  evLayer.clearLayers(); if (!state) return;
+  (state.events || []).filter(e => e.lat != null).forEach(e => L.marker([e.lat, e.lon], { icon: L.divIcon({ className: '', iconSize: [28, 28], iconAnchor: [14, 14], html: `<div class="ev-pin">${ti(evIcon(e))}</div>` }) })
+    .bindTooltip(`${esc(e.name)} · ${evRange(e)}`, { direction: 'top' }).addTo(evLayer));
+}
+
+// ---------- Wichtiges: Kachel-Übersicht ----------
+// Oben 9 Kacheln mit Zählern; ein Tipp zeigt nur diesen Bereich, „← Übersicht“ führt zurück. Der zuletzt offene Bereich wird gemerkt.
+const INFO_TILES = [
+  ['chkSec', 'traffic-lights', ['Reise-Check', 'Trip check']], ['dlSec', 'alarm', ['Fristen', 'Deadlines']], ['holSec', 'flag', ['Feiertage & Ferien', 'Holidays']],
+  ['evSec', 'confetti', ['Events', 'Events']], ['tzSec', 'clock', ['Zeit & Jetlag', 'Time & jet lag']], ['tipSec', 'bulb', ['Landestipps', 'Country tips']],
+  ['sosSec', 'first-aid-kit', ['Notfall', 'Emergency']], ['phrSec', 'language', ['Sprachführer', 'Phrases']], ['safeSec', 'lock', ['Doku-Safe', 'Document safe']]];
+let infoView = localStorage.getItem('reiseplaner.infoView') || '';
+function applyInfoView(){
+  INFO_TILES.forEach(([id]) => $('#' + id)?.classList.toggle('iv-hide', infoView !== id));
+  $('#infoTiles').hidden = !!infoView; $('#infoBack').hidden = !infoView;
+  const t = INFO_TILES.find(x => x[0] === infoView);
+  $('#infoBackT').textContent = t ? L2(...t[2]) : '';
+}
+function showInfo(id, focus){
+  if (curPane !== 'info') showPane('info');
+  infoView = id || ''; localStorage.setItem('reiseplaner.infoView', infoView);
+  applyInfoView(); renderInfoNav();
+  ($('#pane-wrap') || $('#sheet'))?.scrollTo?.({ top: 0 });
+  document.querySelector('section[data-pane="info"]:not(.iv-hide)')?.scrollIntoView({ block: 'start' });
+  if (focus) setTimeout(() => $(focus)?.focus(), 80);
+}
+function renderInfoNav(){
+  if (!state || !$('#infoTiles')) return;
+  const chk = state.start && state.end ? tripChecks() : [], bad = chk.filter(x => x.lvl === 'bad').length, warn = chk.filter(x => x.lvl === 'warn').length;
+  const dl = deadlines().filter(x => !x.done), dlU = dl.filter(x => daysUntil(x.date) <= 7).length;
+  const hol = state.start ? tripHolidays().filter(x => x.kind === 'hol').length : 0, ev = (state.events || []).length;
+  const tz = (() => { try { const z = tzFor(); if (!z) return ''; const ref = state.start ? new Date(state.start + 'T12:00Z') : new Date(); const d = (tzOffset(z, ref) - tzOffset(homeTz(), ref)) / 60; return d ? (d > 0 ? '+' : '') + String(Math.round(d * 10) / 10).replace('.', ',') + ' h' : ''; } catch { return ''; } })();
+  const sos = sosData(), sosMiss = !sos.ins && !sos.insTel;
+  const badge = { chkSec: bad ? [bad, 'r'] : warn ? [warn, 'y'] : null, dlSec: dlU ? [dlU, 'r'] : dl.length ? [dl.length, 'g'] : null, holSec: hol ? [hol, 'g'] : null,
+    evSec: ev ? [ev, 'g'] : null, tzSec: tz ? [tz, 'g'] : null, sosSec: sosMiss ? ['!', 'y'] : null };
+  $('#infoTiles').innerHTML = INFO_TILES.map(([id, ic, nm]) => { const b = badge[id];
+    return `<button type="button" class="it-t" data-id="${id}">${ti(ic)}<span>${L2(...nm)}</span>${b ? `<em class="${b[1]}">${b[0]}</em>` : ''}</button>`; }).join('');
+  $('#infoTiles').querySelectorAll('.it-t').forEach(b => b.onclick = () => showInfo(b.dataset.id));
+}
+$('#infoBackBtn').onclick = () => showInfo('');
+applyInfoView();
+
 // ---------- Reisebilanz & Abzeichen ----------
 function tripKm(t){
   const n = t.start && t.end ? nightsBetween(t.start, t.end) + 1 : 0;
@@ -7599,6 +7819,12 @@ function cleanTrip(t){
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
+    events: (Array.isArray(t.events) ? t.events : []).slice(0, 200).map(e => {
+      const from = isDate(e?.from), name = str(e?.name, 120).trim(); if (!from || !name) return null;
+      const to = isDate(e.to) && e.to >= from ? e.to : from, lat = Number(e.lat), lon = Number(e.lon), has = e.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
+      return { id: str(e.id, 40) || uid(), name, from, to, place: str(e.place, 120), link: /^https?:\/\//i.test(e.link || '') ? str(e.link, 1000) : '', note: str(e.note, 300),
+        ...(has ? { lat, lon } : {}), ...(/^[a-z0-9-]{2,40}$/.test(e.icon || '') ? { icon: e.icon } : {}) };
+    }).filter(Boolean),
     deadlines: (Array.isArray(t.deadlines) ? t.deadlines : []).slice(0, 100).map(d => ({ id: str(d?.id, 40) || uid(), title: str(d?.title, 80).trim(), date: isDate(d?.date), done: !!d?.done })).filter(d => d.title && d.date),
     ...(t.dlDone && typeof t.dlDone === 'object' ? { dlDone: Object.fromEntries(Object.entries(t.dlDone).slice(0, 200).filter(([k, v]) => str(k, 60) && v === true)) } : {}),
     ...(t.embassy && typeof t.embassy === 'object' ? { embassy: { name: str(t.embassy.name, 80), tel: str(t.embassy.tel, 30) } } : {}),
