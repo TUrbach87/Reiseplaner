@@ -16,6 +16,10 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script>
+// gewähltes Design sofort setzen (kein Aufblitzen des Standard-Designs)
+try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midnight') { document.documentElement.dataset.theme = t; if (t === 'sand' || t === 'clear') document.documentElement.dataset.light = ''; } } catch {}
+</script>
 <style>
 :root{
   color-scheme:dark;
@@ -24,7 +28,7 @@
   --ink:#ffffff;--muted:#d3d8e3;--faint:#aeb6c8;--ph:#7f89a0;
   --gold:#d4b06a;--gold2:#ecd29a;--goldbg:rgba(212,176,106,.12);
   --danger:#ff8a8a;
-  --serif:'Playfair Display',Georgia,serif;
+  --head:#f6efdc;--hero:#121b31;--p1:#e2c07c;--p2:#c9a55c;--onp:#141007;--veil:14,22,40;  --serif:'Playfair Display',Georgia,serif;
   --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
@@ -37,10 +41,10 @@ aside{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line)
 .ti{font-size:16px;line-height:1;vertical-align:-2px}
 
 /* Kopf */
-.hero{padding:26px 22px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#121b31 0%,var(--panel) 100%)}
+.hero{padding:26px 22px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--hero) 0%,var(--panel) 100%)}
 .brand{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:8px}
 .brand::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold) 0%,transparent 100%);opacity:.4}
-.hero h1{font-family:var(--serif);font-weight:500;font-size:34px;margin:10px 0 2px;color:#f6efdc;letter-spacing:.01em}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:34px;margin:10px 0 2px;color:var(--head);letter-spacing:.01em}
 .hero .dates{color:var(--muted);font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
@@ -49,8 +53,8 @@ aside{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line)
 
 section{padding:14px 22px}
 section+section{border-top:1px solid var(--line)}
-.sec-title{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#ffffff;font-weight:600;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
-label{display:block;font-size:11px;color:#eef1f6;margin-bottom:5px;letter-spacing:.14em;text-transform:uppercase}
+.sec-title{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);font-weight:600;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+label{display:block;font-size:11px;color:var(--ink);margin-bottom:5px;letter-spacing:.14em;text-transform:uppercase}
 input,select,button{font:inherit;font-size:14px}
 input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
 input::placeholder{color:var(--ph)}
@@ -62,8 +66,8 @@ input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gol
 button,a.btn,label.btn{border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .1s}
 button:hover,a.btn:hover,label.btn:hover{border-color:var(--gold);color:var(--gold2)}
 button:active,a.btn:active{transform:scale(.98)}
-button.primary{background:linear-gradient(180deg,#e2c07c,#c9a55c);color:#141007;border-color:transparent;font-weight:600}
-button.primary:hover{color:#141007;filter:brightness(1.06)}
+button.primary{background:linear-gradient(180deg,var(--p1),var(--p2));color:var(--onp);border-color:transparent;font-weight:600}
+button.primary:hover{color:var(--onp);filter:brightness(1.06)}
 button:disabled{opacity:.6;cursor:default}
 
 /* Suche */
@@ -94,7 +98,7 @@ form.search input{padding-left:38px}
 .day-title{border:0;background:none;padding:0;display:flex;align-items:baseline;gap:10px;color:var(--ink);cursor:pointer}
 .day-title:hover{color:var(--ink)}
 .day-title .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);align-self:center}
-.day-title .dn{font-family:var(--serif);font-size:17px;font-weight:500;color:#f3ead3}
+.day-title .dn{font-family:var(--serif);font-size:17px;font-weight:500;color:var(--head)}
 .day-title .dd{font-size:12px;color:var(--muted)}
 .daystats{font-size:11px;color:var(--faint);flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .day-head a.btn{font-size:11px;padding:4px 9px;border-radius:999px}
@@ -172,6 +176,10 @@ body{font-variant-numeric:lining-nums}
 .leaflet-bar{border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden}
 .leaflet-control-attribution{background:rgba(11,17,32,.75)!important;color:var(--faint)!important}
 .leaflet-control-attribution a{color:var(--muted)!important}
+.leaflet-top .leaflet-control-attribution{border-radius:10px;margin-top:8px!important;max-width:calc(100vw - 80px);font-size:10.5px;padding:3px 8px}
+.leaflet-control-attribution.mini{width:26px;height:26px;padding:0!important;border-radius:50%!important;overflow:hidden;font-size:0!important;cursor:pointer;display:grid;place-items:center;border:1px solid var(--line2)}
+.leaflet-control-attribution.mini>*{display:none}
+.leaflet-control-attribution.mini::before{content:'i';font:italic 700 14px/1 Georgia,serif;color:#fff}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border:1px solid var(--line2);box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .leaflet-popup-content-wrapper{border-radius:14px}
 .leaflet-popup-content{margin:12px 14px;font-size:13px}
@@ -201,7 +209,7 @@ body{font-variant-numeric:lining-nums}
 /* Startbildschirm */
 .home{position:fixed;inset:0;z-index:2500;overflow-y:auto;background:radial-gradient(1100px 600px at 0% -10%,#1b2748 0%,transparent 60%),radial-gradient(900px 500px at 100% 110%,#1a1730 0%,transparent 60%),var(--bg)}
 .home-inner{max-width:min(1720px,94vw);margin:0 auto;padding:52px 32px 72px}
-.home-head h1{font-family:var(--serif);font-weight:500;font-size:46px;margin:16px 0 6px;color:#f6efdc;letter-spacing:.01em}
+.home-head h1{font-family:var(--serif);font-weight:500;font-size:46px;margin:16px 0 6px;color:var(--head);letter-spacing:.01em}
 .home-head p{color:var(--muted);margin:0;font-size:14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(360px,calc((100% - 56px) / 3)),1fr));gap:28px;margin-top:36px}
 .tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;color:var(--ink);padding:0;text-align:left;outline:none;transition:transform .25s,border-color .25s,box-shadow .25s}
@@ -220,14 +228,14 @@ body{font-variant-numeric:lining-nums}
 .tile:hover .edit,.tile:focus-within .edit{opacity:1}
 @media (hover:none){.tile .edit{opacity:1}}
 .tmeta{padding:18px 22px 22px}
-.tmeta h3{font-family:var(--serif);font-weight:500;font-size:27px;margin:0 0 7px;color:#f6efdc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmeta h3{font-family:var(--serif);font-weight:500;font-size:27px;margin:0 0 7px;color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tdates{color:var(--gold2);font-size:15px;display:flex;gap:7px;align-items:center}
 .tsub{color:var(--faint);font-size:13px;margin-top:5px}
-.tile.add{border:1px dashed var(--line2);background:#0f1729;align-items:center;justify-content:center;min-height:360px;gap:12px;text-align:center;white-space:normal}
+.tile.add{border:1px dashed var(--line2);background:var(--field);align-items:center;justify-content:center;min-height:360px;gap:12px;text-align:center;white-space:normal}
 .tile.add .plus{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);transition:background .2s}
 .tile.add:hover .plus{background:var(--goldbg)}
 .tile.add .plus .ti{font-size:26px}
-.tile.add b{font-family:var(--serif);font-weight:500;font-size:21px;color:#f3ead3}
+.tile.add b{font-family:var(--serif);font-weight:500;font-size:21px;color:var(--head)}
 .tile.add small{color:var(--muted);font-size:12px}
 
 /* Dialog */
@@ -249,10 +257,105 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .nights:empty{display:none}
 .night{width:38px;height:42px;border-radius:9px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;line-height:1.15;border:1px solid var(--line2);color:var(--muted);background:transparent}
 .night b{font-size:13px;font-weight:600}
-.night.ok{background:var(--goldbg);border-color:var(--gold);color:var(--gold2)}
-.night.plan{border-style:dashed;border-color:var(--gold);color:var(--gold2)}
-.night.miss{border-color:rgba(255,138,138,.55);color:var(--danger)}
-.night.dbl{border-color:#ff7aa2;color:#ff7aa2;background:rgba(255,122,162,.08)}
+/* Nächte: rot = fehlt, grün ausgefüllt = gebucht, grün gestrichelt = eingetragen, noch nicht gebucht */
+.night.ok,.nl.ok{background:#2f8a4e;border-color:#47b56c;color:#fff}
+.night.ok:hover{background:#36a05a;color:#fff;border-color:#5fd083}
+.night.plan,.nl.plan{background:rgba(47,138,78,.22);border:1px dashed #47b56c;color:#9fe6b4}
+.night.miss,.nl.miss{background:#8a2333;border-color:#c2465a;color:#ffe1e5}
+.night.miss:hover{background:#a02a3d;color:#fff;border-color:#e0607a}
+.night.dbl{border-color:#ff7aa2;color:#ff7aa2;background:rgba(255,122,162,.12)}
+:root[data-light] .night.plan{color:#1f6b3a}
+.night-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--faint);margin:-4px 0 12px}
+.nl{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid}
+
+/* Kachelleiste */
+.app{grid-template-columns:524px 1fr}
+aside{display:flex;align-items:flex-start}
+.rail{flex:none;width:84px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:7px;padding:14px 8px;background:var(--bg);border-right:1px solid var(--line);z-index:6}
+.rt{position:relative;flex-direction:column;justify-content:center;gap:5px;height:66px;padding:6px 2px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:10.5px;white-space:normal;line-height:1.1;text-align:center}
+.rt .ti{font-size:23px;color:var(--gold)}
+.rt:hover{border-color:var(--gold);color:var(--ink)}
+.rt.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold2);box-shadow:inset 3px 0 0 var(--gold)}
+.rt-n{position:absolute;top:4px;right:5px;font:600 10px/16px var(--sans);font-style:normal;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--line2);color:var(--ink)}
+.rt-n:empty{display:none}
+.rt-n.warn{background:#8a2333;color:#fff}
+.pane-wrap{flex:1;min-width:0}
+aside[data-pane] section[data-pane]{display:none}
+aside[data-pane="stays"] section[data-pane="stays"],aside[data-pane="flight"] section[data-pane="flight"],aside[data-pane="plan"] section[data-pane="plan"],
+aside[data-pane="ideas"] section[data-pane="ideas"],aside[data-pane="budget"] section[data-pane="budget"],aside[data-pane="pack"] section[data-pane="pack"],
+aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"]{display:block}
+aside section[data-pane]{border-top:1px solid var(--line)}
+#journalSec:not(.no-dates) #jEmpty{display:none}
+#journalSec.no-dates>:not(.sec-title):not(#jEmpty){display:none}
+/* Menü auf dem Startbildschirm */
+.hm-wrap{position:relative}
+.hm-btn{border-color:var(--gold);color:var(--gold2)}
+.hm-btn[aria-expanded="true"]{background:var(--goldbg)}
+.hm{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:270px;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+.hm>button,.hm>label.btn{width:100%;border:0;border-radius:10px;padding:9px 10px;justify-content:flex-start;gap:12px;text-align:left;white-space:normal;font-size:14px;color:var(--ink);margin:0}
+.hm>button:hover,.hm>label.btn:hover{background:var(--card2);color:var(--ink)}
+.hm .ti{font-size:20px;color:var(--gold);flex:none}
+.hm span small{display:block;font-size:11.5px;color:var(--faint);margin-top:1px}
+.hm hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+/* Einstellungen / Drucken */
+.set-dlg{width:min(560px,94vw)}
+.set-h{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);font-weight:600;margin:20px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.set-h:first-of-type{border-top:0;padding-top:0;margin-top:14px}
+.set-lbl{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.themes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.theme{flex-direction:column;align-items:stretch;gap:6px;padding:8px;border-radius:12px;white-space:normal;text-align:left;font-size:12.5px}
+.theme .prev{height:52px;border-radius:8px;position:relative;overflow:hidden;border:1px solid rgba(128,128,128,.25)}
+.theme .prev i{position:absolute;border-radius:4px}
+.theme.on{border:2px solid var(--gold);color:var(--gold2);padding:7px}
+.theme small{display:block;color:var(--faint);font-size:11px}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.set-grid button{justify-content:flex-start;gap:10px;text-align:left;white-space:normal;padding:10px 12px;font-size:13.5px}
+.set-grid .ti{font-size:20px;color:var(--gold);flex:none}
+.set-grid small{display:block;color:var(--faint);font-size:11.5px}
+.set-print{width:100%;justify-content:center;padding:11px}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pr-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-size:14px;color:var(--ink);text-transform:none;letter-spacing:0;margin:0}
+.pr-item:has(input:checked){border-color:var(--gold);background:var(--goldbg)}
+.pr-item input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
+.pr-item .ti{color:var(--gold);font-size:18px}
+.pr-item small{color:var(--faint);font-size:11px;margin-left:auto}
+.pr-quick{display:flex;gap:6px;align-items:center;margin-top:10px}
+.pr-quick button{font-size:12px;padding:5px 12px;border-radius:999px}
+@media (max-width:560px){.set-grid,.pr-grid{grid-template-columns:1fr}}
+.pane-empty{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line2);border-radius:12px;padding:14px;line-height:1.5}
+
+/* Flug */
+.fl-card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.fl-card:hover{border-color:var(--gold)}
+.fl-card .ic{width:38px;height:38px;border-radius:10px;background:var(--goldbg);color:var(--gold);display:grid;place-items:center;flex:none}
+.fl-card .ic .ti{font-size:20px}
+.fl-k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);font-weight:600}
+.fl-route{font-family:var(--serif);font-size:18px;color:var(--head);margin:3px 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fl-route small{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.fl-meta{font-size:12px;color:var(--faint);line-height:1.5}
+.fl-acts{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.fl-acts a.btn,.fl-acts button{font-size:11.5px;padding:4px 9px;border-radius:999px;border-color:var(--line);color:var(--muted)}
+.fl-form{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px}
+.fl-form .grid2:first-of-type{margin-top:4px}
+.fl-kind{display:flex;gap:6px;flex-wrap:wrap}
+.fl-kind button{font-size:12px;padding:6px 12px;border-radius:999px}
+.fl-kind button.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold2)}
+
+/* Merkliste */
+.idea{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-top:8px}
+.idea .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--goldbg);color:var(--gold)}
+.idea .tx{flex:1;min-width:0}
+.idea .tx b{display:block;font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idea .tx small{display:block;color:var(--faint);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idea.done .tx b{text-decoration:line-through;color:var(--faint)}
+.idea button{padding:5px 9px;font-size:12px;border-radius:999px}
+.idea .x{border:0;color:var(--faint);padding:6px}
+.idea .x:hover{color:var(--danger)}
+.idea input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);flex:none;margin:0}
+.results li .mk{padding:6px 8px}
+.results small.trl{color:var(--gold2);font-size:12.5px}
+.results small.trl .ti{font-size:13px}
 .stay{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
 .stay:hover{border-color:var(--gold)}
 .stay .ic{width:36px;height:36px;border-radius:10px;background:var(--goldbg);color:var(--gold);display:grid;place-items:center;flex:none}
@@ -272,7 +375,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .day-stay.miss{color:var(--danger)}
 .nightinfo{font-size:12px;color:var(--gold2);margin-top:-4px}
 .nightinfo:empty{display:none}
-.bedpin{width:30px;height:30px;border-radius:9px;background:#141d33;border:2px solid var(--gold);color:var(--gold2);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.bedpin{width:30px;height:30px;border-radius:9px;background:var(--card2);border:2px solid var(--gold);color:var(--gold2);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
@@ -283,7 +386,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .jday{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;border-left:4px solid var(--c)}
 .jday.empty{background:transparent;border-style:dashed;border-left-style:solid;padding:8px 12px;cursor:pointer}
 .jd-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.jd-h b{font-family:var(--serif);font-weight:500;font-size:16px;color:#f3ead3}
+.jd-h b{font-family:var(--serif);font-weight:500;font-size:16px;color:var(--head)}
 .jd-h .d{font-size:12px;color:var(--muted)}
 .jd-h .w{font-size:12px;color:var(--muted);margin-left:auto}
 .jday.empty .jd-h .w{display:none}
@@ -294,7 +397,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .jd-text{width:100%;min-height:70px;resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 11px;font:inherit;font-size:14px;line-height:1.55;outline:none}
 .jd-text:focus{border-color:var(--gold)}
 .jd-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:8px}
-.jd-photos .ph{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#1a2440;cursor:pointer;padding:0;border:0}
+.jd-photos .ph{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--card2);cursor:pointer;padding:0;border:0}
 .jd-photos .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .jd-photos .ph:hover img{transform:scale(1.06)}
 .jd-photos label.addph{aspect-ratio:1;border:1px dashed var(--line2);border-radius:9px;display:grid;place-items:center;color:var(--gold);cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:11px;text-align:center}
@@ -403,7 +506,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 
 /* Kostenaufteilung */
 .split{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
-.split-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600}
+.split-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);font-weight:600}
 .split-h .ti{color:var(--gold);font-size:17px}
 .trav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tchip{display:inline-flex;align-items:center;gap:2px;background:var(--goldbg);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:3px 4px 3px 11px;font-size:13px}
@@ -420,7 +523,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 .bal em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
 .bal em.pos{color:#6fd3a0}
 .bal em.neg{color:var(--danger)}
-.settle-h{font-size:12px;color:#fff;font-weight:600;margin-top:2px}
+.settle-h{font-size:12px;color:var(--ink);font-weight:600;margin-top:2px}
 .settle{display:flex;align-items:center;gap:10px;background:rgba(212,176,106,.06);border:1px solid rgba(212,176,106,.35);border-radius:10px;padding:8px 10px;font-size:13px}
 .settle span{flex:1}
 .settle b{font-weight:500;color:var(--gold2)}
@@ -461,7 +564,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 @media (min-width:801px){.offline-badge{left:calc(440px + (100vw - 440px) / 2)}}
 .off-sec{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .off-sec:first-of-type{border-top:0;padding-top:0}
-.off-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600}
+.off-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);font-weight:600}
 .off-h .ti{color:var(--gold);font-size:17px}
 .off-stat{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gold2);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .off-stat .linklike{font-size:12px}
@@ -485,14 +588,14 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 .guide-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;padding:0;justify-content:center;background:rgba(11,17,32,.7);backdrop-filter:blur(6px);z-index:2}
 .guide h2{font-size:27px!important;margin-top:-6px!important}
 .guide-desc{color:var(--gold2);font-size:13px;margin:-6px 0 2px}
-.guide-text{font-size:14px;line-height:1.65;color:#e4e7ee;margin:0}
+.guide-text{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
 .guide-text.muted{color:var(--muted)}
 .guide-link{display:inline-flex;align-items:center;gap:6px;color:var(--gold2);font-size:13px;text-decoration:none;align-self:flex-start}
 .guide-link:hover{text-decoration:underline}
 .guide-load{color:var(--muted);font-size:14px;display:flex;gap:8px;align-items:center}
 .guide-load .ti{animation:spin 1s linear infinite;color:var(--gold)}
 .guide-sec{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;display:flex;flex-direction:column;gap:10px}
-.guide-sec-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600}
+.guide-sec-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);font-weight:600}
 .guide-sec-h .ti{color:var(--gold);font-size:17px}
 .guide-sec-h small{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:400;color:var(--faint);font-size:11px}
 .guide-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -500,7 +603,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 .guide-chips a:hover{border-color:var(--gold);color:var(--gold2)}
 .guide-near{display:flex;flex-direction:column;gap:6px}
 .gn{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
-.gn img,.gn-ph{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;background:#1a2440;display:grid;place-items:center;color:var(--faint)}
+.gn img,.gn-ph{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;background:var(--card2);display:grid;place-items:center;color:var(--faint)}
 .gn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .gn-t a{color:var(--ink);text-decoration:none;font-weight:500;font-size:14px}
 .gn-t a:hover{color:var(--gold2)}
@@ -569,7 +672,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 .pack-tools .check{margin:0}
 .pack-tools button{font-size:13px;padding:7px 12px}
 .pack-cat{margin-top:10px}
-.pack-cat-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600;padding:6px 2px}
+.pack-cat-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);font-weight:600;padding:6px 2px}
 .pack-cat-h .ti{color:var(--gold);font-size:16px}
 .pack-cat-h small{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);font-size:12px}
 .pack-item{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;transition:background .15s}
@@ -598,7 +701,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 /* Titelbild-Vorlagen */
 .tpl{margin:12px 20px 0;padding:12px;border:1px solid var(--line2);border-radius:14px;background:rgba(255,255,255,.02)}
 .tpl-own{width:100%;justify-content:center;padding:10px}
-.tpl-head{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#fff;font-weight:600;margin:14px 0 8px}
+.tpl-head{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);font-weight:600;margin:14px 0 8px}
 .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .tpl-item{position:relative;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;aspect-ratio:4/3;background:var(--card);display:block}
 .tpl-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
@@ -696,7 +799,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:3500;background:var(--card2);color:var(--ink);border:1px solid var(--gold);border-radius:999px;padding:11px 20px;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.55);max-width:92vw;text-align:center}
 .toast.bad{border-color:var(--danger);color:var(--danger)}
 .dlg-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
-.dlg h2{font-family:var(--serif);font-weight:500;font-size:25px;margin:0 0 2px;color:#f6efdc}
+.dlg h2{font-family:var(--serif);font-weight:500;font-size:25px;margin:0 0 2px;color:var(--head)}
 .dlg-bar{display:flex;gap:8px;align-items:center;margin-top:6px}
 .dlg-bar .sp{flex:1}
 .danger-btn{color:var(--danger)!important;border-color:rgba(255,138,138,.35)!important}
@@ -720,13 +823,48 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
   .home-head h1{font-size:34px}
   .tiles{gap:16px;margin-top:24px;grid-template-columns:1fr}
   .hero.has-img h1{margin-top:56px}
+  /* Kachelleiste als waagerechte Reihe oben im Panel */
+  aside{display:block}
+  .rail{position:sticky;top:26px;width:auto;height:auto;flex-direction:row;overflow-x:auto;padding:4px 10px 10px;border-right:0;border-bottom:1px solid var(--line);background:var(--panel)}
+  .rt{flex:none;width:66px;height:58px;font-size:10px}
+  .rt .ti{font-size:20px}
+  .rt.on{box-shadow:inset 0 -3px 0 var(--gold)}
 }
-</style>
+/* Designs (Einstellungen → Design) */
+:root[data-theme="ocean"]{--bg:#061a22;--panel:#08222c;--card:#0d2f3b;--card2:#123b49;--field:#0a2833;--line:#164452;--line2:#1f5666;--gold:#3fd0c9;--gold2:#8ff0ea;--goldbg:rgba(63,208,201,.13);--head:#e6fbf8;--hero:#0c2c38;--p1:#5fe0d8;--p2:#2fb8b1;--onp:#04201f;--veil:8,34,44}
+:root[data-theme="forest"]{--bg:#0e1712;--panel:#111d16;--card:#17271e;--card2:#1e3226;--field:#132219;--line:#24392c;--line2:#30493a;--gold:#d99a5c;--gold2:#f0c08f;--goldbg:rgba(217,154,92,.14);--head:#f3ead9;--hero:#172a1f;--p1:#e6a868;--p2:#c78340;--onp:#1d0f04;--veil:17,29,22}
+:root[data-theme="sand"]{color-scheme:light;--bg:#f2eadc;--panel:#fbf6ee;--card:#ffffff;--card2:#f4ecdf;--field:#ffffff;--line:#e4d8c4;--line2:#d2c1a5;--ink:#2a2118;--muted:#54483b;--faint:#776a5b;--ph:#a3968a;--gold:#b5552f;--gold2:#9a4422;--goldbg:rgba(181,85,47,.1);--danger:#c0392b;--head:#3a2414;--hero:#efe3d0;--p1:#cf6a40;--p2:#ae4c27;--onp:#ffffff;--veil:251,246,238}
+:root[data-theme="clear"]{color-scheme:light;--bg:#eaeff6;--panel:#f8fafd;--card:#ffffff;--card2:#eef3fb;--field:#ffffff;--line:#dbe2ee;--line2:#c6d0e1;--ink:#1b2433;--muted:#435064;--faint:#647086;--ph:#9aa4b5;--gold:#2563eb;--gold2:#1d4ed8;--goldbg:rgba(37,99,235,.09);--danger:#c62828;--head:#111a2b;--hero:#e2eaf7;--p1:#3b82f6;--p2:#2563eb;--onp:#ffffff;--veil:248,250,253}
+:root[data-light] .home{background:var(--bg)}
+:root[data-light] .hero.has-img{background:linear-gradient(180deg,rgba(var(--veil),.05) 0%,rgba(var(--veil),.5) 45%,rgba(var(--veil),.92) 75%,var(--panel) 100%),var(--img) center/cover}
+:root[data-light] .hero.has-img h1{text-shadow:0 1px 12px rgba(255,255,255,.9)}
+:root[data-light] .hero.has-img .dates{color:var(--muted);text-shadow:0 1px 8px rgba(255,255,255,.9)}
+:root[data-light] .hero.has-img .stat{background:rgba(255,255,255,.85)}
+:root[data-light] .hero-top .back{background:rgba(255,255,255,.75)}
+:root[data-light] .hero-top .back:hover{background:#fff}
+:root[data-light] .cover{background:linear-gradient(135deg,var(--card2),var(--line))}
+:root[data-light] .dlg-cover{background:linear-gradient(135deg,var(--card2),var(--line))}
+:root[data-light] .modal{background:rgba(40,40,50,.55)}
+:root[data-light] .leaflet-container,:root[data-light] #map{background:#dfe5ec}
+:root[data-light] .stop input.name,:root[data-light] .stop .note{color:var(--ink)}
+:root[data-light] .rt-n{color:#fff;background:var(--faint)}</style>
 </head>
 <body>
 <div class="app">
 <aside id="sheet">
   <div class="grab" id="grab" title="Panel größer oder kleiner ziehen"></div>
+  <!-- Kachelleiste: links (PC) bzw. als Reihe oben (Handy) -->
+  <nav class="rail" id="rail" aria-label="Bereiche der Reise">
+    <button type="button" class="rt" data-pane="stays"><i class="ti ti-bed" aria-hidden="true"></i><span>Nächte</span><em class="rt-n" id="rtStays"></em></button>
+    <button type="button" class="rt" data-pane="flight"><i class="ti ti-plane" aria-hidden="true"></i><span>Flug</span><em class="rt-n" id="rtFlight"></em></button>
+    <button type="button" class="rt" data-pane="plan"><i class="ti ti-map-2" aria-hidden="true"></i><span>Reiseplan</span><em class="rt-n" id="rtPlan"></em></button>
+    <button type="button" class="rt" data-pane="ideas"><i class="ti ti-list-check" aria-hidden="true"></i><span>Merkliste</span><em class="rt-n" id="rtIdeas"></em></button>
+    <button type="button" class="rt" data-pane="budget"><i class="ti ti-cash-banknote" aria-hidden="true"></i><span>Budget</span></button>
+    <button type="button" class="rt" data-pane="pack"><i class="ti ti-luggage" aria-hidden="true"></i><span>Packliste</span><em class="rt-n" id="rtPack"></em></button>
+    <button type="button" class="rt" data-pane="journal"><i class="ti ti-book" aria-hidden="true"></i><span>Tagebuch</span></button>
+    <button type="button" class="rt" data-pane="settings"><i class="ti ti-settings" aria-hidden="true"></i><span>Einstellungen</span></button>
+  </nav>
+  <div class="pane-wrap">
   <div class="hero">
     <div class="hero-top">
       <button class="back" id="back"><i class="ti ti-arrow-left" aria-hidden="true"></i>Meine Reisen</button>
@@ -747,7 +885,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     </div>
   </div>
 
-  <section>
+  <section data-pane="settings">
     <div class="sec-title">Reise</div>
     <label for="country">Reiseland</label>
     <select id="country"></select>
@@ -757,7 +895,22 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     </div>
   </section>
 
-  <section>
+  <section data-pane="settings">
+    <div class="sec-title">Unterwegs</div>
+    <div class="mode-row">
+      <label for="defMode">Standard-Verkehrsmittel</label>
+      <select id="defMode"></select>
+    </div>
+    <label class="check"><input type="checkbox" id="roads"> Echte Routen berechnen (Straße und Fußweg)</label>
+    <div class="hint-small">Pro Wegstück unter jedem Stopp änderbar. Bus-, Bahn- und Flugzeiten sind Schätzungen – genaue Verbindungen über „Fahrplan“ bzw. „Flüge“.</div>
+    <div class="toolbar" style="margin-top:14px">
+      <button id="offBtn" title="Karten für unterwegs, ohne Internet"><i class="ti ti-wifi-off" aria-hidden="true"></i>Offline-Karten</button>
+      <button id="tripPrint" title="Diese Reise drucken"><i class="ti ti-printer" aria-hidden="true"></i>Drucken</button>
+      <button id="tripSettings" title="Design und Export"><i class="ti ti-palette" aria-hidden="true"></i>Design &amp; Export</button>
+    </div>
+  </section>
+
+  <section data-pane="plan">
     <div class="sec-title">Entdecken</div>
     <form class="search" id="searchForm">
       <i class="ti ti-search" aria-hidden="true"></i>
@@ -769,21 +922,76 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <div id="pending"></div>
   </section>
 
-  <section>
-    <div class="sec-title"><span>Unterkünfte</span><span id="staySum"></span></div>
+  <section data-pane="stays">
+    <div class="sec-title"><span>Übernachtungen</span><span id="staySum"></span></div>
     <div class="nights" id="nights"></div>
+    <div class="night-legend" id="nightLegend"><span><i class="nl ok"></i>gebucht</span><span><i class="nl plan"></i>eingetragen, noch nicht gebucht</span><span><i class="nl miss"></i>fehlt noch</span></div>
     <div id="stays"></div>
     <button type="button" class="add-line" id="addStay"><i class="ti ti-bed" aria-hidden="true"></i>Unterkunft hinzufügen</button>
   </section>
 
-  <section>
+  <section data-pane="plan">
     <div class="sec-title"><span>Reiseplan</span><span id="summary"></span></div>
     <div id="total"></div>
     <div id="plan"></div>
+    <div class="toolbar" style="margin-top:6px">
+      <button class="primary" id="gmaps"><i class="ti ti-navigation" aria-hidden="true"></i>Ganze Route in Google Maps</button>
+      <button id="fit" title="Alle Stopps zeigen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
+    </div>
   </section>
 
-  <section id="journalSec">
+  <!-- Flug -->
+  <section data-pane="flight" id="flightSec">
+    <div class="sec-title"><span>Flug</span><span id="flSum"></span></div>
+    <div id="flList"></div>
+    <div class="fl-form" id="flForm" hidden>
+      <div class="fl-kind" id="flKind">
+        <button type="button" data-k="out">Hinflug</button><button type="button" data-k="back">Rückflug</button><button type="button" data-k="other">Weiterer Flug</button>
+      </div>
+      <div class="grid2">
+        <div><label for="flFrom">Von (Flughafen)</label><input id="flFrom" placeholder="z. B. FRA Frankfurt" maxlength="60"></div>
+        <div><label for="flTo">Nach (Flughafen)</label><input id="flTo" placeholder="z. B. FCO Rom" maxlength="60"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="flDate">Datum</label><input type="date" id="flDate"></div>
+        <div class="grid2" style="margin:0"><div><label for="flDep">Ab</label><input type="time" id="flDep"></div><div><label for="flArr">An</label><input type="time" id="flArr"></div></div>
+      </div>
+      <div class="grid2">
+        <div><label for="flNo">Flugnummer</label><input id="flNo" placeholder="z. B. LH 232" maxlength="20"></div>
+        <div><label for="flAir">Fluggesellschaft</label><input id="flAir" placeholder="z. B. Lufthansa" maxlength="40"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="flCode">Buchungscode</label><input id="flCode" placeholder="z. B. ABC12X" maxlength="20"></div>
+        <div><label for="flPrice">Preis gesamt (€)</label><input id="flPrice" inputmode="decimal" placeholder="optional"></div>
+      </div>
+      <label for="flNote" style="margin-top:10px">Notiz</label>
+      <input id="flNote" placeholder="z. B. Gepäck 23 kg, Sitz 14A" maxlength="200">
+      <div class="dlg-bar" style="margin-top:12px">
+        <button type="button" class="danger-btn" id="flDel"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button>
+        <span class="sp"></span>
+        <button type="button" id="flCancel">Abbrechen</button>
+        <button type="button" class="primary" id="flSave">Speichern</button>
+      </div>
+    </div>
+    <button type="button" class="add-line" id="flAdd"><i class="ti ti-plane-departure" aria-hidden="true"></i>Flug hinzufügen</button>
+    <div class="hint-small">Preise kommen auf Wunsch automatisch ins Budget (Kategorie Anreise).</div>
+  </section>
+
+  <!-- Merkliste -->
+  <section data-pane="ideas" id="ideasSec">
+    <div class="sec-title"><span>Merkliste</span><span id="idSum"></span></div>
+    <p class="j-note" style="margin-top:0">Ideen, Orte und Notizen, die noch nicht im Reiseplan sind. Orte merkst du dir über die Suche mit <i class="ti ti-bookmark" aria-hidden="true"></i>.</p>
+    <form class="search" id="idForm" autocomplete="off">
+      <i class="ti ti-bookmark-plus" aria-hidden="true" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--faint)"></i>
+      <input id="idText" placeholder="Idee oder Notiz, z. B. Uffizien vorab buchen" maxlength="120" style="padding-left:38px">
+      <button class="primary" type="submit" aria-label="Merken"><i class="ti ti-plus" aria-hidden="true"></i></button>
+    </form>
+    <div id="idList"></div>
+  </section>
+
+  <section id="journalSec" data-pane="journal">
     <div class="sec-title"><span>Reisetagebuch</span><span id="jSum"></span></div>
+    <div class="pane-empty" id="jEmpty">Das Tagebuch hat für jeden Reisetag eine Seite. Trage dafür unter <b>Einstellungen</b> den Zeitraum der Reise ein.</div>
     <div class="j-tools">
       <label class="btn gold-btn"><input type="file" id="jAuto" accept="image/*" multiple hidden><i class="ti ti-photo-plus" aria-hidden="true"></i>Fotos hinzufügen</label>
       <button type="button" id="jView"><i class="ti ti-book" aria-hidden="true"></i>Tagebuch ansehen</button>
@@ -792,7 +1000,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <div id="jDays"></div>
   </section>
 
-  <section id="budgetSec">
+  <section id="budgetSec" data-pane="budget">
     <div class="sec-title"><span>Budget</span><span id="budSum"></span></div>
     <div class="bud-bar"><div id="budProg"></div></div>
     <div class="grid2" style="margin-top:0">
@@ -816,7 +1024,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <div class="split" id="splitBox"></div>
   </section>
 
-  <section id="packSec">
+  <section id="packSec" data-pane="pack">
     <div class="sec-title"><span>Packliste</span><span id="packSum"></span></div>
     <div class="pack-bar"><div id="packProg"></div></div>
     <div class="pack-tools">
@@ -832,19 +1040,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <button type="button" class="pack-reset" id="packReset"><i class="ti ti-refresh" aria-hidden="true"></i>Alle Häkchen entfernen</button>
   </section>
 
-  <section>
-    <div class="toolbar">
-      <button class="primary" id="gmaps"><i class="ti ti-navigation" aria-hidden="true"></i>Ganze Route in Google Maps</button>
-      <button id="fit" title="Alle Stopps zeigen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
-      <button id="offBtn" title="Karten für unterwegs, ohne Internet"><i class="ti ti-wifi-off" aria-hidden="true"></i>Offline</button>
-    </div>
-    <div class="mode-row">
-      <label for="defMode">Standard-Verkehrsmittel</label>
-      <select id="defMode"></select>
-    </div>
-    <label class="check"><input type="checkbox" id="roads"> Echte Routen berechnen (Straße und Fußweg)</label>
-    <div class="hint-small">Pro Wegstück unter jedem Stopp änderbar. Bus-, Bahn- und Flugzeiten sind Schätzungen – genaue Verbindungen über „Fahrplan“ bzw. „Flüge“.</div>
-  </section>
+  </div>
 </aside>
 <div id="map"></div>
 </div>
@@ -883,8 +1079,17 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
         </div>
         <div class="backup">
           <button id="btnSync" class="sync-chip" title="Abgleich mit Google Drive"></button>
-          <button id="btnExport" title="Alle Reisen samt Bildern als Datei speichern"><i class="ti ti-download" aria-hidden="true"></i>Sichern</button>
-          <label class="btn" title="Reisen aus einer Sicherungsdatei einlesen"><input type="file" id="fImport" accept=".json,application/json" hidden><i class="ti ti-upload" aria-hidden="true"></i>Wiederherstellen</label>
+          <div class="hm-wrap">
+            <button type="button" id="homeMenuBtn" class="hm-btn" aria-haspopup="true" aria-expanded="false"><i class="ti ti-menu-2" aria-hidden="true"></i>Menü</button>
+            <div class="hm" id="homeMenu" role="menu" hidden>
+              <button type="button" role="menuitem" id="btnExport" title="Alle Reisen samt Bildern als Datei speichern"><i class="ti ti-download" aria-hidden="true"></i><span>Sichern<small>Alle Reisen als Datei speichern</small></span></button>
+              <label class="btn" role="menuitem" title="Reisen aus einer Sicherungsdatei einlesen"><input type="file" id="fImport" accept=".json,application/json" hidden><i class="ti ti-upload" aria-hidden="true"></i><span>Wiederherstellen<small>Aus einer Sicherungsdatei einlesen</small></span></label>
+              <button type="button" role="menuitem" id="hmSync"><i class="ti ti-cloud" aria-hidden="true"></i><span>Google-Drive-Abgleich<small>Auf allen Geräten gleich</small></span></button>
+              <hr>
+              <button type="button" role="menuitem" id="hmPrint"><i class="ti ti-printer" aria-hidden="true"></i><span>Drucken<small>Reise wählen, Inhalte abhaken</small></span></button>
+              <button type="button" role="menuitem" id="hmSettings"><i class="ti ti-settings" aria-hidden="true"></i><span>Einstellungen<small>Design, Export, Drucken</small></span></button>
+            </div>
+          </div>
         </div>
       </div>
       <p class="backup-note" id="backupNote"></p>
@@ -896,6 +1101,45 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
   <div class="globe-wrap" id="globeWrap" hidden>
     <button type="button" class="globe-hint" id="globeHint"></button>
     <canvas id="globe" role="button" tabindex="0" aria-label="Erdkugel – antippen, um deinen Wohnort festzulegen"></canvas>
+  </div>
+</div>
+
+<!-- Dialog: Einstellungen -->
+<div class="modal" id="setDlg" hidden>
+  <div class="dlg set-dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-settings" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Einstellungen</h2>
+      <div class="set-h">Design</div>
+      <div class="themes" id="themeList"></div>
+      <div class="set-h">Export</div>
+      <label for="setTrip" class="set-lbl">Reise</label>
+      <select id="setTrip"></select>
+      <div class="set-grid">
+        <button type="button" id="exJson"><i class="ti ti-file-export" aria-hidden="true"></i><span>Reise als Datei<small>zum Weitergeben oder Sichern</small></span></button>
+        <button type="button" id="exCsv"><i class="ti ti-table-export" aria-hidden="true"></i><span>Budget als Tabelle<small>für Excel (CSV)</small></span></button>
+        <button type="button" id="exIcs"><i class="ti ti-calendar-plus" aria-hidden="true"></i><span>Kalender<small>Termine der Reise</small></span></button>
+        <button type="button" id="exGpx"><i class="ti ti-route" aria-hidden="true"></i><span>Route (GPX)<small>für Navi- und Offline-Apps</small></span></button>
+      </div>
+      <div class="set-h">Drucken</div>
+      <button type="button" class="gold-btn set-print" id="setPrint"><i class="ti ti-printer" aria-hidden="true"></i>Drucken …</button>
+      <div class="dlg-bar" style="margin-top:16px"><span class="sp"></span><button type="button" id="setClose">Schließen</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: Drucken -->
+<div class="modal" id="prDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-printer" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Drucken</h2>
+      <label for="prTrip" class="set-lbl" style="margin-top:8px">Welche Reise?</label>
+      <select id="prTrip"></select>
+      <div class="set-lbl" style="margin-top:14px">Was soll aufs Papier?</div>
+      <div class="pr-grid" id="prParts"></div>
+      <div class="pr-quick"><button type="button" id="prAll">Alle</button><button type="button" id="prNone">Keine</button><span class="sp"></span><label class="check" style="margin:0"><input type="checkbox" id="prPhotos" checked> Fotos mitdrucken</label></div>
+      <div class="dlg-err" id="prErr"></div>
+      <div class="dlg-bar" style="margin-top:14px"><button type="button" id="prClose">Abbrechen</button><span class="sp"></span><button type="button" class="primary" id="prGo"><i class="ti ti-printer" aria-hidden="true"></i>Drucken / als PDF</button></div>
+    </div>
   </div>
 </div>
 
@@ -1301,6 +1545,29 @@ const layerCtl = L.control.layers(MAP_STYLES, null, { position: 'topright', coll
 const tgl = layerCtl.getContainer().querySelector('.leaflet-control-layers-toggle');
 tgl.innerHTML = ti('stack-2'); tgl.title = 'Kartenansicht wählen';
 map.on('baselayerchange', e => localStorage.setItem(MAP_KEY, e.name));   // Auswahl merken
+// Kartennachweis: ohne „Leaflet“-Zusatz. Auf dem Handy oben rechts unter dem Kartenumschalter, nach kurzer Zeit
+// zu einem kleinen i-Knopf eingeklappt (antippen = ausklappen). Der OSM-Nachweis bleibt so erreichbar, wie OSM es verlangt.
+map.attributionControl.setPrefix(false);
+(() => {
+  const mq = matchMedia('(max-width:800px)'), ac = map.attributionControl;
+  let timer = null;
+  const el = () => ac.getContainer();
+  const fold = () => { clearTimeout(timer); if (mq.matches) el().classList.add('mini'); };
+  const place = () => {
+    ac.setPosition(mq.matches ? 'topright' : 'bottomright');
+    el().classList.remove('mini');
+    if (mq.matches) { clearTimeout(timer); timer = setTimeout(fold, 5000); }
+  };
+  place();
+  mq.addEventListener?.('change', place);
+  map.on('movestart', () => { if (mq.matches && !el().classList.contains('mini')) timer = setTimeout(fold, 1200); });
+  // Klick-Handler am Element selbst (Leaflet ersetzt das Element beim Umsetzen nicht)
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.leaflet-control-attribution');
+    if (!a || !mq.matches) return;
+    if (a.classList.contains('mini')) { e.preventDefault(); a.classList.remove('mini'); clearTimeout(timer); timer = setTimeout(fold, 6000); }
+  }, true);
+})();
 const markerLayer = L.layerGroup().addTo(map);
 const searchLayer = L.layerGroup().addTo(map);
 const routeLayer = L.layerGroup().addTo(map);
@@ -1440,18 +1707,25 @@ $('#searchForm').onsubmit = async e => {
   ul.innerHTML = '<li>Suche …</li>';
   searchLayer.clearLayers();
   try {
-    const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&namedetails=1&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
     const d = await r.json();
     if (!d.length) { ul.innerHTML = `<li>Nichts gefunden in ${esc(dn.of(state.country))}.</li>`; return; }
     ul.innerHTML = '';
     d.forEach(p => {
       const name = p.name || p.display_name.split(',')[0];
+      // Übersetzung: deutscher Name + Name in Landessprache (bzw. umgekehrt, wenn es keinen deutschen gibt)
+      const nd = p.namedetails || {}, local = (nd.name || '').trim(), de = (nd['name:de'] || '').trim();
+      const other = local && local.toLowerCase() !== name.toLowerCase() ? local : (de && de.toLowerCase() !== name.toLowerCase() ? de : '');
+      const same = x => [name, other, local, de].some(v => v && v.toLowerCase() === x.toLowerCase());
+      const where = p.display_name.split(',').map(x => x.trim()).filter(x => x && !same(x)).slice(0, 3).join(', ');
       const ll = [+p.lat, +p.lon];
-      L.circleMarker(ll, { radius: 7, color: '#ff7aa2', fillColor: '#ff7aa2', fillOpacity: .35, weight: 2 }).addTo(searchLayer).bindTooltip(name);
+      L.circleMarker(ll, { radius: 7, color: '#ff7aa2', fillColor: '#ff7aa2', fillOpacity: .35, weight: 2 }).addTo(searchLayer).bindTooltip(name + (other ? ` (${other})` : ''));
       const li = document.createElement('li');
-      li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b><small>${esc(p.display_name)}</small></span><button>${ti('plus', esc(targetLabel()))}</button>`;
+      li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b>${other ? `<small class="trl">${ti('language')} ${esc(other)}</small>` : ''}<small>${esc(where || p.display_name)}</small></span>
+        <button type="button" class="mk" title="Auf die Merkliste" aria-label="Auf die Merkliste">${ti('bookmark')}</button><button type="button" class="add">${ti('plus', esc(targetLabel()))}</button>`;
       li.querySelector('span').onclick = () => map.flyTo(ll, 15);
-      li.querySelector('button').onclick = () => {
+      li.querySelector('.mk').onclick = () => remember(name, ll[0], ll[1], [other, where.split(',')[0]].filter(Boolean).join(' · '));
+      li.querySelector('.add').onclick = () => {
         addStop(name, ll[0], ll[1]);
         ul.innerHTML = ''; searchLayer.clearLayers(); $('#q').value = '';
       };
@@ -2163,7 +2437,8 @@ const budgetOf = t => (t.budget ||= { total: null, people: 1, items: [] });
 function budgetItems(t = state){
   const b = budgetOf(t);
   const auto = (t.stays || []).filter(y => y.price != null).map(y => ({ auto: true, stay: y, id: 'stay-' + y.id, text: y.name, cat: 'stay', eur: y.price, note: `${dm(y.from)} – ${dm(y.to)} · aus Unterkünfte` }));
-  return auto.concat(b.items);
+  const fl = (t.flights || []).filter(f => f.price != null).map(f => ({ auto: true, flight: f, id: 'fl-' + f.id, text: flightTitle(f), cat: 'travel', eur: f.price, note: (f.date ? dm(f.date) + ' · ' : '') + 'aus Flug' }));
+  return auto.concat(fl, b.items);
 }
 const budgetSpent = (t = state) => budgetItems(t).reduce((s, i) => s + (i.eur || 0), 0);
 
@@ -2199,13 +2474,13 @@ function renderBudget(){
     const row = document.createElement('div');
     row.className = 'bud-item' + (i.auto ? ' auto' : '');
     const orig = i.cur && i.cur !== 'EUR' ? `<small>${fmtCur(i.amt, i.cur)}</small>` : '';
-    const src = i.auto ? i.stay : i;                         // Zahler steht bei Unterkünften an der Unterkunft
+    const src = i.auto ? (i.stay || i.flight) : i;                         // Zahler steht bei Unterkünften an der Unterkunft
     const who = travelers().length > 1 ? `<button type="button" class="who${src.paidBy ? '' : ' open'}">${esc(whoText(src))}${ti('chevron-down')}</button>` : '';
     row.innerHTML = `${ti(BUD_CATS[i.cat]?.icon || 'dots')}<div class="bt">${esc(i.text)}<small>${esc(i.note || BUD_CATS[i.cat]?.label || '')}</small>${who}</div>
       <div class="ba">${fmtEur(i.eur)}${orig}</div>${i.auto ? '' : `<button type="button" class="pd" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`}`;
     const wb = row.querySelector('.who');
     if (wb) wb.onclick = e => { e.stopPropagation(); openWhoPicker(wb, src); };
-    if (i.auto) { row.title = 'Preis kommt aus „Unterkünfte“ – dort ändern'; row.style.cursor = 'pointer'; row.onclick = e => { if (!e.target.closest('.who')) openStay(i.stay); }; }
+    if (i.auto) { row.title = i.flight ? 'Preis kommt aus „Flug“ – dort ändern' : 'Preis kommt aus „Unterkünfte“ – dort ändern'; row.style.cursor = 'pointer'; row.onclick = e => { if (!e.target.closest('.who')) { if (i.flight) { showPane('flight'); openFlight(i.flight); } else openStay(i.stay); } }; }
     else row.querySelector('.pd').onclick = () => { b.items = b.items.filter(x => x !== i); save(); renderBudget(); };
     list.appendChild(row);
   });
@@ -2321,8 +2596,8 @@ $('#jAuto').onchange = e => { const f = e.target.files; addPhotos(f); e.target.v
 const openJDays = new Set();                         // leere Tage, die gerade aufgeklappt sind
 function renderJournal(){
   const ds = days(), n = ds.length, box = $('#jDays');
-  $('#journalSec').hidden = !n;
-  if (!n) return;
+  $('#journalSec').classList.toggle('no-dates', !n);
+  if (!n) { $('#jSum').textContent = ''; return; }
   let texts = 0, photos = 0;
   Object.values(journal()).forEach(e => { if (e.text?.trim()) texts++; photos += e.photos?.length || 0; });
   $('#jSum').textContent = texts || photos ? `${texts} ${texts === 1 ? 'Eintrag' : 'Einträge'} · ${photos} ${photos === 1 ? 'Foto' : 'Fotos'}` : '';
@@ -2984,7 +3259,7 @@ function balances(){
   const b = Object.fromEntries(travelers().map(t => [t.id, { paid: 0, share: 0 }]));
   let open = 0;
   budgetItems().forEach(i => {
-    const src = i.auto ? i.stay : i;
+    const src = i.auto ? (i.stay || i.flight) : i;
     if (!src.paidBy || !b[src.paidBy]) { open++; return; }
     b[src.paidBy].paid += i.eur;
     const a = amongOf(src); a.forEach(id => b[id].share += i.eur / a.length);
@@ -3047,7 +3322,7 @@ function renderSplit(){
   $('#travNew').onblur = () => { if ($('#travNew').value.trim()) add(); };
   box.querySelectorAll('.tchip button').forEach(btn => btn.onclick = () => {
     const t = tv.find(x => x.id === btn.dataset.id);
-    const used = budgetItems().some(i => { const s = i.auto ? i.stay : i; return s.paidBy === t.id || (s.among || []).includes(t.id); }) || (state.settles || []).some(s => s.from === t.id || s.to === t.id);
+    const used = budgetItems().some(i => { const s = i.auto ? (i.stay || i.flight) : i; return s.paidBy === t.id || (s.among || []).includes(t.id); }) || (state.settles || []).some(s => s.from === t.id || s.to === t.id);
     if (used && !confirm(`${t.name} entfernen? Ausgaben, die ${t.name} bezahlt hat, haben dann keinen Zahler mehr.`)) return;
     state.travelers = tv.filter(x => x !== t); save(); renderBudget();
   });
@@ -3855,12 +4130,161 @@ sel.addEventListener('change', () => renderHero(days().length));
   });
 })();
 
+// ---------- Kachelleiste: Bereiche der Reise ----------
+const PANES = ['stays', 'flight', 'plan', 'ideas', 'budget', 'pack', 'journal', 'settings'];
+let curPane = PANES.includes(localStorage.getItem('reiseplaner.pane')) ? localStorage.getItem('reiseplaner.pane') : 'plan';
+function showPane(p){
+  if (!PANES.includes(p)) p = 'plan';
+  const changed = p !== curPane;
+  curPane = p; localStorage.setItem('reiseplaner.pane', p);
+  $('#sheet').dataset.pane = p;
+  document.querySelectorAll('.rt').forEach(b => { b.classList.toggle('on', b.dataset.pane === p); b.setAttribute('aria-current', b.dataset.pane === p ? 'page' : 'false'); });
+  if (changed) {
+    // war man weit unten im alten Bereich: zum Anfang des neuen Bereichs (direkt unter dem Kopf) springen
+    const sh = $('#sheet'), mob = matchMedia('(max-width:800px)').matches;
+    const start = $('.hero').offsetTop + $('.hero').offsetHeight - (mob ? $('#rail').offsetHeight + 26 : 0);
+    if (sh.scrollTop > start) sh.scrollTop = start;
+    const rb = $(`.rt[data-pane="${p}"]`), rail = $('#rail');
+    if (rb && mob) rail.scrollLeft = Math.max(0, rb.offsetLeft - rail.clientWidth / 2 + rb.offsetWidth / 2);
+  }
+}
+document.querySelectorAll('.rt').forEach(b => b.onclick = () => {
+  showPane(b.dataset.pane);
+  // Handy: Panel mindestens halb öffnen, damit man den Bereich sieht
+  if (matchMedia('(max-width:800px)').matches && $('#sheet').getBoundingClientRect().height < innerHeight * .3) document.documentElement.style.setProperty('--sheet', '50vh');
+});
+showPane(curPane);
+// kleine Zahlen an den Kacheln
+function updateRail(){
+  if (!state) return;
+  const nl = nightList(), miss = nl.filter(n => !n.stays.length).length;
+  const rs = $('#rtStays'); rs.textContent = miss || ''; rs.classList.toggle('warn', !!miss); rs.title = miss ? `${miss} Nächte ohne Unterkunft` : '';
+  $('#rtFlight').textContent = (state.flights || []).length || '';
+  $('#rtPlan').textContent = state.stops.length || '';
+  $('#rtIdeas').textContent = (state.ideas || []).filter(i => !i.done).length || '';
+  const pk = state.packing || [], open = pk.filter(p => !p.done).length;
+  $('#rtPack').textContent = pk.length ? open || '✓' : '';
+}
+
+// ---------- Flug ----------
+const FL_KIND = { out: 'Hinflug', back: 'Rückflug', other: 'Flug' };
+const flightTitle = f => [FL_KIND[f.kind] || 'Flug', f.from && f.to ? `${f.from} → ${f.to}` : f.from || f.to].filter(Boolean).join(' · ');
+const flSort = (a, b) => (a.date || '9999') .localeCompare(b.date || '9999') || (a.dep || '').localeCompare(b.dep || '');
+let flEdit = null, flKind = 'out';
+function renderFlights(){
+  const fl = (state.flights ||= []).slice().sort(flSort), box = $('#flList');
+  $('#flSum').textContent = fl.length ? `${fl.length} ${fl.length === 1 ? 'Flug' : 'Flüge'}` : '';
+  box.innerHTML = fl.length ? '' : `<div class="pane-empty">Trage hier Hin- und Rückflug ein – mit Zeiten, Flugnummer und Buchungscode. So hast du alles an einem Ort, auch offline.</div>`;
+  fl.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'fl-card';
+    const ap = s => esc((s || '').trim());
+    const status = f.no ? `https://www.google.com/search?q=${encodeURIComponent('Flugstatus ' + f.no.replace(/\s+/g, ''))}` : null;
+    el.innerHTML = `<div class="ic">${ti(f.kind === 'back' ? 'plane-arrival' : 'plane-departure')}</div><div style="flex:1;min-width:0">
+      <div class="fl-k">${FL_KIND[f.kind] || 'Flug'}${f.date ? ` · ${wd(f.date)} ${dm(f.date)}` : ''}</div>
+      <div class="fl-route">${ap(f.from) || '?'} <small>${f.dep || ''}</small> ${ti('arrow-right')} ${ap(f.to) || '?'} <small>${f.arr || ''}</small></div>
+      <div class="fl-meta">${[f.no && esc(f.no), f.air && esc(f.air), f.code && `Buchungscode <b style="color:var(--gold2)">${esc(f.code)}</b>`, f.price != null && fmtEur(f.price)].filter(Boolean).join(' · ')}${f.note ? `<br>${esc(f.note)}` : ''}</div>
+      <div class="fl-acts">${status ? `<a class="btn" href="${status}" target="_blank" rel="noopener">${ti('radar-2', 'Flugstatus')}</a>` : ''}${f.code ? `<button type="button" class="cp">${ti('copy', 'Code kopieren')}</button>` : ''}</div></div>`;
+    el.onclick = e => { if (!e.target.closest('a,button')) openFlight(f); };
+    el.querySelector('.cp')?.addEventListener('click', () => navigator.clipboard?.writeText(f.code).then(() => toast('Buchungscode kopiert.')));
+    box.appendChild(el);
+  });
+}
+function setFlKind(k){ flKind = k; document.querySelectorAll('#flKind button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
+document.querySelectorAll('#flKind button').forEach(b => b.onclick = () => {
+  setFlKind(b.dataset.k);
+  if (!flEdit && !$('#flDate').value && state.start) $('#flDate').value = b.dataset.k === 'back' ? (state.end || state.start) : state.start;
+});
+function openFlight(f){
+  flEdit = f || null;
+  const has = (state.flights || []).length;
+  const k = f?.kind || (!has ? 'out' : (state.flights.some(x => x.kind === 'back') ? 'other' : 'back'));
+  setFlKind(k);
+  $('#flFrom').value = f?.from || ''; $('#flTo').value = f?.to || '';
+  $('#flDate').value = f?.date || (k === 'back' ? state.end || '' : k === 'out' ? state.start || '' : '');
+  $('#flDep').value = f?.dep || ''; $('#flArr').value = f?.arr || '';
+  $('#flNo').value = f?.no || ''; $('#flAir').value = f?.air || ''; $('#flCode').value = f?.code || '';
+  $('#flPrice').value = f?.price != null ? String(f.price).replace('.', ',') : ''; $('#flNote').value = f?.note || '';
+  if (!f && k === 'back') { const o = state.flights.find(x => x.kind === 'out'); if (o) { $('#flFrom').value = o.to || ''; $('#flTo').value = o.from || ''; $('#flAir').value = o.air || ''; $('#flCode').value = o.code || ''; } }
+  $('#flDel').hidden = !f;
+  $('#flForm').hidden = false; $('#flAdd').hidden = true;
+  $('#flForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  setTimeout(() => $('#flFrom').focus(), 60);
+}
+function closeFlight(){ flEdit = null; $('#flForm').hidden = true; $('#flAdd').hidden = false; }
+$('#flAdd').onclick = () => openFlight(null);
+$('#flCancel').onclick = closeFlight;
+$('#flSave').onclick = () => {
+  const v = id => $(id).value.trim();
+  if (!v('#flFrom') && !v('#flTo') && !v('#flNo')) { toast('Bitte mindestens Abflug- und Zielflughafen eintragen.', true); $('#flFrom').focus(); return; }
+  const price = parsePrice(v('#flPrice'));
+  const data = { kind: flKind, from: v('#flFrom'), to: v('#flTo'), date: v('#flDate'), dep: v('#flDep'), arr: v('#flArr'), no: v('#flNo').toUpperCase(), air: v('#flAir'), code: v('#flCode').toUpperCase(), price: price != null && price > 0 ? price : null, note: v('#flNote') };
+  if (flEdit) Object.assign(flEdit, data); else state.flights.push({ id: uid(), ...data });
+  closeFlight(); save(); renderFlights(); renderBudget(); updateRail();
+  toast(data.price != null ? 'Flug gespeichert – der Preis steht jetzt auch im Budget.' : 'Flug gespeichert.');
+};
+$('#flDel').onclick = () => {
+  if (!flEdit || !confirm('Diesen Flug löschen?')) return;
+  state.flights = state.flights.filter(x => x !== flEdit);
+  closeFlight(); save(); renderFlights(); renderBudget(); updateRail();
+};
+
+// ---------- Merkliste ----------
+function renderIdeas(){
+  const list = (state.ideas ||= []), box = $('#idList');
+  const open = list.filter(i => !i.done).length;
+  $('#idSum').textContent = list.length ? `${open} offen` : '';
+  box.innerHTML = list.length ? '' : `<div class="pane-empty" style="margin-top:10px">Noch nichts gemerkt. Tipp: Bei der Ortssuche unter <b>Reiseplan</b> legt ${ti('bookmark')} einen Ort hier ab, statt ihn gleich in die Route zu nehmen.</div>`;
+  list.forEach(i => {
+    const el = document.createElement('div');
+    el.className = 'idea' + (i.done ? ' done' : '');
+    const place = i.lat != null;
+    el.innerHTML = `<input type="checkbox" ${i.done ? 'checked' : ''} title="Erledigt" aria-label="Erledigt">
+      <div class="ic">${ti(place ? 'map-pin' : 'bulb')}</div>
+      <div class="tx"><b>${esc(i.name)}</b>${i.note ? `<small>${esc(i.note)}</small>` : ''}</div>
+      ${place ? `<button type="button" class="go" title="In den Reiseplan übernehmen">${ti('plus', 'in Route')}</button>` : ''}
+      <button type="button" class="x" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`;
+    el.querySelector('input').onchange = e => { i.done = e.target.checked; save(); renderIdeas(); updateRail(); };
+    el.querySelector('.x').onclick = () => { state.ideas = state.ideas.filter(x => x !== i); save(); renderIdeas(); updateRail(); };
+    if (place) {
+      el.querySelector('.tx').style.cursor = 'pointer';
+      el.querySelector('.tx').onclick = () => map.flyTo([i.lat, i.lon], 15);
+      el.querySelector('.go').onclick = () => {
+        state.ideas = state.ideas.filter(x => x !== i);
+        addStop(i.name, i.lat, i.lon);
+        renderIdeas(); updateRail();
+        toast(`„${i.name}“ ist jetzt im Reiseplan.`, false, { label: 'Ansehen', fn: () => showPane('plan') });
+      };
+    }
+    box.appendChild(el);
+  });
+}
+function remember(name, lat, lon, note){
+  (state.ideas ||= []);
+  if (lat != null && state.ideas.some(i => i.lat != null && Math.abs(i.lat - lat) < 1e-5 && Math.abs(i.lon - lon) < 1e-5)) { toast('Steht schon auf der Merkliste.'); return; }
+  state.ideas.unshift({ id: uid(), name, note: note || '', ...(lat != null ? { lat, lon } : {}), done: false });
+  save(); renderIdeas(); updateRail();
+  toast(`„${name}“ gemerkt.`, false, { label: 'Merkliste', fn: () => showPane('ideas') });
+}
+$('#idForm').onsubmit = e => {
+  e.preventDefault();
+  const t = $('#idText').value.trim(); if (!t) { $('#idText').focus(); return; }
+  remember(t); $('#idText').value = '';
+};
+
+// Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
+{
+  const _render = render;
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); updateRail(); } catch (e) { console.warn(e); } return r; };
+}
+
 // ---------- Reise öffnen / Startbildschirm ----------
 function openTrip(id, push = true){
   state = trips.find(t => t.id === id);
   if (!state) return showHome(false);
   state.stops ||= []; state.stays ||= []; state.packing ||= []; state.journal ||= {}; state.roads ??= true;
-  openJDays.clear();
+  state.flights ||= []; state.ideas ||= [];
+  openJDays.clear(); closeFlight();
   upgradeTrip();
   applyTripToUi();
   loadRates().then(() => { if (state && $('#home').hidden) renderBudgetCurrencies(); });   // Tageskurse im Hintergrund
@@ -4264,6 +4688,295 @@ $('#dlgExport').onclick = async () => {
   if (r) toast(`„${tripTitle(dlgTrip)}“ ${savedText(r)}`);
 };
 
+// ---------- Menü auf dem Startbildschirm ----------
+function toggleHomeMenu(open){
+  const m = $('#homeMenu'), b = $('#homeMenuBtn');
+  open ??= m.hidden;
+  m.hidden = !open; b.setAttribute('aria-expanded', open);
+}
+$('#homeMenuBtn').onclick = e => { e.stopPropagation(); toggleHomeMenu(); };
+document.addEventListener('click', e => { if (!$('#homeMenu').hidden && !e.target.closest('.hm-wrap')) toggleHomeMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#homeMenu').hidden) toggleHomeMenu(false); });
+$('#homeMenu').addEventListener('click', e => { if (e.target.closest('button,label')) setTimeout(() => toggleHomeMenu(false), 0); });
+$('#hmSync').onclick = () => $('#btnSync').click();
+$('#hmSettings').onclick = () => openSettings();
+$('#hmPrint').onclick = () => openPrint();
+
+// ---------- Designs ----------
+const THEMES = {
+  midnight: { label: 'Midnight Atlas', sub: 'Dunkelblau & Gold', c: ['#0b1120', '#141d33', '#d4b06a'] },
+  ocean:    { label: 'Ozean',          sub: 'Petrol & Türkis',  c: ['#061a22', '#0d2f3b', '#3fd0c9'] },
+  forest:   { label: 'Wald',           sub: 'Tannengrün & Kupfer', c: ['#0e1712', '#17271e', '#d99a5c'] },
+  sand:     { label: 'Sand',           sub: 'hell & warm',      c: ['#f2eadc', '#ffffff', '#b5552f'], light: true },
+  clear:    { label: 'Klar',           sub: 'hell & frisch',    c: ['#eaeff6', '#ffffff', '#2563eb'], light: true }
+};
+function applyTheme(k){
+  if (!THEMES[k]) k = 'midnight';
+  const r = document.documentElement;
+  if (k === 'midnight') delete r.dataset.theme; else r.dataset.theme = k;
+  if (THEMES[k].light) r.dataset.light = ''; else delete r.dataset.light;
+  localStorage.setItem('reiseplaner.theme', k);
+  $('meta[name="theme-color"]')?.setAttribute('content', THEMES[k].c[0]);
+  renderThemes();
+}
+function renderThemes(){
+  const cur = THEMES[localStorage.getItem('reiseplaner.theme')] ? localStorage.getItem('reiseplaner.theme') : 'midnight';
+  $('#themeList').innerHTML = Object.entries(THEMES).map(([k, t]) => `<button type="button" class="theme${k === cur ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cur}">
+    <span class="prev" style="background:${t.c[0]}"><i style="left:8px;top:8px;width:26px;bottom:8px;background:${t.c[1]}"></i><i style="left:40px;top:12px;right:10px;height:7px;background:${t.c[2]}"></i><i style="left:40px;top:25px;right:26px;height:5px;background:${t.c[1]}"></i><i style="left:40px;top:35px;right:34px;height:5px;background:${t.c[1]}"></i></span>
+    <span>${t.label}<small>${k === cur ? 'aktiv' : t.sub}</small></span></button>`).join('');
+  $('#themeList').querySelectorAll('.theme').forEach(b => b.onclick = () => { applyTheme(b.dataset.k); toast(`Design „${THEMES[b.dataset.k].label}“ aktiv.`); });
+}
+applyTheme(localStorage.getItem('reiseplaner.theme') || 'midnight');
+
+// Reise-Auswahl (Einstellungen und Drucken)
+function fillTripSelect(sel){
+  const list = trips.slice().sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+  sel.innerHTML = list.map(t => `<option value="${t.id}">${esc(tripTitle(t))} · ${esc(rangeShort(t))}</option>`).join('');
+  sel.value = state && trips.includes(state) ? state.id : (list.find(t => t.end && t.end >= today()) || list[0])?.id || '';
+  return list.length;
+}
+// Hilfsfunktionen der App arbeiten mit „state“: für eine andere Reise kurz umschalten
+async function withTrip(t, fn){
+  const prev = state; state = t;
+  t.stops ||= []; t.stays ||= []; t.packing ||= []; t.journal ||= {}; t.flights ||= []; t.ideas ||= [];
+  try { return await fn(); } finally { state = prev; }
+}
+const pickedTrip = id => trips.find(t => t.id === $(id).value);
+
+// ---------- Einstellungen ----------
+function openSettings(){
+  renderThemes();
+  const n = fillTripSelect($('#setTrip'));
+  ['#exJson', '#exCsv', '#exIcs', '#exGpx', '#setPrint'].forEach(s => $(s).disabled = !n);
+  $('#setDlg').hidden = false;
+}
+$('#tripSettings').onclick = openSettings;
+$('#setClose').onclick = () => { $('#setDlg').hidden = true; };
+$('#setDlg').onclick = e => { if (e.target.id === 'setDlg') $('#setDlg').hidden = true; };
+$('#setPrint').onclick = () => { const id = $('#setTrip').value; $('#setDlg').hidden = true; openPrint(id); };
+$('#exJson').onclick = async () => {
+  const t = pickedTrip('#setTrip'); if (!t) return;
+  let r; try { r = await exportTrips([t], `${fileName(tripTitle(t))}.json`); } catch { toast('Die Datei konnte nicht gespeichert werden.', true); return; }
+  if (r) toast(`„${tripTitle(t)}“ ${savedText(r)}`);
+};
+async function saveText(text, name, mime, desc, ext){
+  const blob = new Blob([text], { type: mime });
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await showSaveFilePicker({ suggestedName: name, id: 'reiseplaner-export', types: [{ description: desc, accept: { [mime]: [ext] } }] });
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+      return `als „${h.name}“ gespeichert.`;
+    } catch (e) { if (e.name === 'AbortError') return null; }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return 'gespeichert – die Datei liegt in deinen Downloads.';
+}
+$('#exCsv').onclick = async () => {
+  const t = pickedTrip('#setTrip'); if (!t) return;
+  const rows = await withTrip(t, () => budgetItems(t).map(i => [i.date || i.stay?.from || i.flight?.date || '', BUD_CATS[i.cat]?.label || '', i.text, i.amt != null && i.cur && i.cur !== 'EUR' ? `${String(i.amt).replace('.', ',')} ${i.cur}` : '', String(Math.round((i.eur || 0) * 100) / 100).replace('.', ',')]));
+  if (!rows.length) { toast('Diese Reise hat noch keine Ausgaben.', true); return; }
+  const b = t.budget || {}, sum = rows.reduce((s, r) => s + parseFloat(r[4].replace(',', '.')), 0);
+  const q = v => /[;"\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  const lines = [['Datum', 'Kategorie', 'Beschreibung', 'Betrag (Fremdwährung)', 'Betrag (EUR)'], ...rows, [], ['', '', 'Summe', '', String(Math.round(sum * 100) / 100).replace('.', ',')]];
+  if (b.total) lines.push(['', '', 'Budget', '', String(b.total).replace('.', ',')], ['', '', 'Übrig', '', String(Math.round((b.total - sum) * 100) / 100).replace('.', ',')]);
+  const res = await saveText('\ufeff' + lines.map(r => r.map(q).join(';')).join('\r\n'), `${fileName(tripTitle(t))}-Budget.csv`, 'text/csv', 'Tabelle (CSV)', '.csv');
+  if (res) toast(`Budget ${res}`);
+};
+$('#exGpx').onclick = async () => {
+  const t = pickedTrip('#setTrip'); if (!t) return;
+  if (!t.stops?.length && !(t.stays || []).some(y => y.lat != null)) { toast('Diese Reise hat noch keine Orte.', true); return; }
+  const gpx = await withTrip(t, () => buildGpx());
+  const res = await saveText(gpx, fileName(tripTitle(t)) + '.gpx', 'application/gpx+xml', 'GPX-Datei', '.gpx');
+  if (res) toast(`Route ${res}`);
+};
+$('#exIcs').onclick = () => {
+  const t = pickedTrip('#setTrip'); if (!t) return;
+  $('#setDlg').hidden = true;
+  if (state !== t || !$('#home').hidden) openTrip(t.id);
+  openCalDlg();
+};
+
+// ---------- Drucken ----------
+const PRINT_PARTS = {
+  plan:    { label: 'Reiseplan',     icon: 'map-2' },
+  days:    { label: 'Tagesplan',     icon: 'calendar-event' },
+  stays:   { label: 'Unterkünfte',   icon: 'bed' },
+  pack:    { label: 'Packliste',     icon: 'luggage' },
+  budget:  { label: 'Budget',        icon: 'cash-banknote' },
+  flight:  { label: 'Flug',          icon: 'plane' },
+  ideas:   { label: 'Merkliste',     icon: 'list-check' },
+  journal: { label: 'Reisetagebuch', icon: 'book' }
+};
+function prCounts(t){
+  return { plan: t.stops?.length, days: t.start && t.end ? nightsBetween(t.start, t.end) + 1 : 0, stays: t.stays?.length, pack: t.packing?.length,
+    budget: (t.budget?.items?.length || 0) + (t.stays || []).filter(y => y.price != null).length + (t.flights || []).filter(f => f.price != null).length,
+    flight: t.flights?.length, ideas: t.ideas?.length, journal: Object.values(t.journal || {}).filter(jHasContent).length };
+}
+function renderPrintParts(){
+  const t = pickedTrip('#prTrip'); if (!t) return;
+  const saved = JSON.parse(localStorage.getItem('reiseplaner.printParts') || 'null') || ['plan', 'days', 'stays', 'flight', 'pack'];
+  const c = prCounts(t);
+  $('#prParts').innerHTML = Object.entries(PRINT_PARTS).map(([k, p]) => `<label class="pr-item"><input type="checkbox" value="${k}" ${saved.includes(k) ? 'checked' : ''}>${ti(p.icon)}${p.label}<small>${c[k] ? c[k] : 'leer'}</small></label>`).join('');
+  $('#prErr').textContent = '';
+}
+function openPrint(id){
+  if (!fillTripSelect($('#prTrip'))) { toast('Es gibt noch keine Reise zum Drucken.'); return; }
+  if (id) $('#prTrip').value = id;
+  renderPrintParts();
+  $('#prDlg').hidden = false;
+}
+$('#tripPrint').onclick = () => openPrint(state?.id);
+$('#prTrip').onchange = renderPrintParts;
+$('#prAll').onclick = () => $('#prParts').querySelectorAll('input').forEach(i => i.checked = true);
+$('#prNone').onclick = () => $('#prParts').querySelectorAll('input').forEach(i => i.checked = false);
+$('#prClose').onclick = () => { $('#prDlg').hidden = true; };
+$('#prDlg').onclick = e => { if (e.target.id === 'prDlg') $('#prDlg').hidden = true; };
+$('#prGo').onclick = async () => {
+  const t = pickedTrip('#prTrip');
+  const parts = [...$('#prParts').querySelectorAll('input:checked')].map(i => i.value);
+  if (!parts.length) { $('#prErr').textContent = 'Bitte mindestens einen Haken setzen.'; return; }
+  localStorage.setItem('reiseplaner.printParts', JSON.stringify(parts));
+  const win = window.open('', '_blank');
+  if (!win) { $('#prErr').textContent = 'Der Browser hat das Druckfenster blockiert – bitte Pop-ups für diese Seite erlauben.'; return; }
+  win.document.write('<p style="font:16px sans-serif;padding:30px">Druckansicht wird vorbereitet …</p>');
+  $('#prDlg').hidden = true;
+  try { const html = await withTrip(t, () => buildPrint(t, parts, $('#prPhotos').checked)); win.document.open(); win.document.write(html); win.document.close(); }
+  catch (e) { console.error(e); win.document.body.innerHTML = '<p style="font:16px sans-serif;padding:30px">Die Druckansicht konnte nicht erstellt werden.</p>'; }
+};
+
+// Kleine Routenskizze als SVG (ohne Kartenkacheln – druckt überall sauber)
+function routeSketch(route, n){
+  if (route.length < 1) return '';
+  const W = 640, H = 300, pad = 28;
+  const xs = route.map(s => s.lon), ys = route.map(s => Math.log(Math.tan(Math.PI / 4 + s.lat * Math.PI / 360)));
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const sx = (maxX - minX) * Math.PI / 180 || 1e-3, sy = maxY - minY || 1e-3, k = Math.min((W - 2 * pad) / sx, (H - 2 * pad) / sy);
+  const P = route.map((s, i) => [pad + ((xs[i] - minX) * Math.PI / 180) * k + ((W - 2 * pad) - sx * k) / 2, H - pad - (ys[i] - minY) * k - ((H - 2 * pad) - sy * k) / 2]);
+  const col = s => n ? dayColor(effDay(s, n)) : COLORS[0];
+  let svg = `<svg class="sketch" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" rx="12" fill="#f4f1ea"/>`;
+  for (let i = 1; i < P.length; i++) {
+    const m = legMode(route[i]);
+    svg += `<line x1="${P[i - 1][0].toFixed(1)}" y1="${P[i - 1][1].toFixed(1)}" x2="${P[i][0].toFixed(1)}" y2="${P[i][1].toFixed(1)}" stroke="${col(route[i])}" stroke-width="3" ${m === 'plane' ? 'stroke-dasharray="2 6"' : m === 'walk' ? 'stroke-dasharray="1 5" stroke-linecap="round"' : m === 'train' ? 'stroke-dasharray="10 4 2 4"' : ''}/>`;
+  }
+  P.forEach((p, i) => { svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="10" fill="${col(route[i])}" stroke="#222" stroke-width="1.2"/><text x="${p[0].toFixed(1)}" y="${(p[1] + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" font-family="Arial" fill="#111">${i + 1}</text>`; });
+  return svg + '</svg>';
+}
+const kmBetween = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon); return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2)); };
+
+async function buildPrint(t, parts, withPhotos){
+  const ds = days(), n = ds.length, route = routed(), on = k => parts.includes(k);
+  const cover = await tripImage(t.id);
+  const h2 = (k, extra = '') => `<h2><span class="ic">${PRINT_PARTS[k].label}</span>${extra}</h2>`;
+  const box = (k, inner, extra) => `<section class="part part-${k}">${h2(k, extra ? `<small>${extra}</small>` : '')}${inner}</section>`;
+  const empty = txt => `<p class="none">${txt}</p>`;
+  let body = `<header class="head">${cover && withPhotos ? `<img class="cover" src="${cover}" alt="">` : ''}<div class="k">Reiseplaner</div><h1>${esc(tripTitle(t))}</h1>
+    <p class="sub">${esc(dn.of(t.country))} · ${esc(rangeShort(t))}${n ? ` · ${n} Tage` : ''} · ${route.length} Stopps</p></header>`;
+
+  if (on('plan')) {
+    const rows = route.map((s, i) => {
+      const d = n ? effDay(s, n) : null, m = i ? MODES[legMode(s)] : null;
+      return `<tr><td class="no" style="--c:${n ? dayColor(d) : COLORS[0]}"><b>${i + 1}</b></td><td><b>${esc(s.name)}</b>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}</td>
+        <td>${d ? `Tag ${d}<br><small>${esc(ds[d - 1]?.date || '')}</small>` : '<small>ohne Tag</small>'}</td><td>${m ? `${m.label}<br><small>ca. ${Math.round(kmBetween(route[i - 1], s))} km Luftlinie</small>` : '<small>Start</small>'}</td></tr>`;
+    }).join('');
+    const ideasOnly = t.stops.filter(s => !route.includes(s));
+    body += box('plan', route.length ? `${routeSketch(route, n)}<table><thead><tr><th></th><th>Ort</th><th>Tag</th><th>Anreise</th></tr></thead><tbody>${rows}</tbody></table>
+      ${ideasOnly.length ? `<p class="small">Noch ohne Tag: ${ideasOnly.map(s => esc(s.name)).join(', ')}</p>` : ''}` : empty('Noch keine Stopps eingetragen.'));
+  }
+  if (on('days')) {
+    let inner = '';
+    if (!n) inner = empty('Für einen Tagesplan bitte den Reisezeitraum eintragen.');
+    for (const d of ds) {
+      const date = addDaysIso(t.start, d.i - 1), stops = route.filter(s => effDay(s, n) === d.i);
+      const p = dayPlace(d.i, n), wxe = p && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
+      const stay = d.i < n ? staysOn(date)[0] : null;
+      const fl = (t.flights || []).filter(f => f.date === date);
+      inner += `<div class="day"><div class="dh"><span class="dot" style="background:${dayColor(d.i)}"></span><b>Tag ${d.i}</b> · ${new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${w ? `<span class="wx">${w.icon} ${esc(w.main)}</span>` : ''}</div>
+        <ul>${fl.map(f => `<li>✈ ${esc(flightTitle(f))}${f.dep ? ` · ab ${f.dep}` : ''}${f.arr ? ` · an ${f.arr}` : ''}${f.no ? ` · ${esc(f.no)}` : ''}</li>`).join('')}
+        ${stops.length ? stops.map(s => { const i = route.indexOf(s), m = i ? MODES[legMode(s)] : null; return `<li><span class="box"></span>${m ? `<small>${m.label} →</small> ` : ''}<b>${esc(s.name)}</b>${s.note ? ` – <i>${esc(s.note)}</i>` : ''}</li>`; }).join('') : '<li class="none">frei</li>'}</ul>
+        ${d.i < n ? `<div class="night">🌙 ${stay ? `${esc(stay.name)}${stay.addr ? `, ${esc(stay.addr)}` : ''}${stay.booked ? ' (gebucht)' : ' (noch nicht gebucht)'}` : '<b class="miss">noch keine Unterkunft</b>'}</div>` : ''}</div>`;
+    }
+    body += box('days', inner);
+  }
+  if (on('stays')) {
+    const list = (t.stays || []).slice().sort((a, b) => a.from.localeCompare(b.from));
+    const nl = nightList(), miss = nl.filter(x => !x.stays.length);
+    body += box('stays', list.length ? `<table><thead><tr><th>Unterkunft</th><th>Zeitraum</th><th>Nächte</th><th>Status</th><th class="r">Preis</th></tr></thead><tbody>${list.map(y => `<tr><td><b>${esc(y.name)}</b>${y.addr ? `<div class="note">${esc(y.addr)}</div>` : ''}${y.note ? `<div class="note">${esc(y.note)}</div>` : ''}${y.link ? `<div class="note link">${esc(y.link)}</div>` : ''}</td>
+      <td>${wd(y.from)} ${dm(y.from)} –<br>${wd(y.to)} ${dm(y.to)}</td><td>${nightsBetween(y.from, y.to)}</td><td>${y.booked ? '✔ gebucht' : 'offen'}</td><td class="r">${y.price != null ? fmtEur(y.price) : ''}</td></tr>`).join('')}</tbody></table>
+      ${miss.length ? `<p class="warn">Ohne Unterkunft: ${miss.map(x => `${wd(x.date)} ${dm(x.date)}`).join(', ')}</p>` : ''}` : empty('Noch keine Unterkunft eingetragen.'), nl.length ? `${nl.length - miss.length} von ${nl.length} Nächten` : '');
+  }
+  if (on('flight')) {
+    const fl = (t.flights || []).slice().sort(flSort);
+    body += box('flight', fl.length ? fl.map(f => `<div class="fl"><div class="fk">${FL_KIND[f.kind] || 'Flug'}${f.date ? ` · ${wd(f.date)} ${dm(f.date)}` : ''}</div>
+      <div class="fr">${esc(f.from || '?')} <small>${f.dep || ''}</small> → ${esc(f.to || '?')} <small>${f.arr || ''}</small></div>
+      <div class="note">${[f.no && `Flug ${esc(f.no)}`, f.air && esc(f.air), f.code && `Buchungscode <b>${esc(f.code)}</b>`, f.price != null && fmtEur(f.price)].filter(Boolean).join(' · ')}${f.note ? `<br>${esc(f.note)}` : ''}</div></div>`).join('') : empty('Noch kein Flug eingetragen.'));
+  }
+  if (on('pack')) {
+    const pk = t.packing || [];
+    const cats = Object.entries(PACK_CATS).map(([k, c]) => [c.label, pk.filter(p => (PACK_CATS[p.cat] ? p.cat : 'misc') === k)]).filter(([, l]) => l.length);
+    const rest = pk.filter(p => !PACK_CATS[p.cat] && !PACK_CATS.misc);
+    if (rest.length) cats.push(['Sonstiges', rest]);
+    body += box('pack', pk.length ? `<div class="cols">${cats.map(([lab, l]) => `<div class="pc"><h3>${esc(lab)}</h3><ul class="chk">${l.map(p => `<li><span class="box${p.done ? ' x' : ''}"></span>${esc(p.text)}${p.qty > 1 ? ` <small>×${p.qty}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</div>` : empty('Die Packliste ist leer.'), pk.length ? `${pk.filter(p => p.done).length} von ${pk.length} gepackt` : '');
+  }
+  if (on('budget')) {
+    const items = budgetItems(t), spent = items.reduce((s, i) => s + (i.eur || 0), 0), tot = t.budget?.total;
+    const byCat = Object.entries(BUD_CATS).map(([k, c]) => [c.label, items.filter(i => i.cat === k).reduce((s, i) => s + (i.eur || 0), 0)]).filter(([, v]) => v);
+    body += box('budget', items.length ? `<div class="kpi"><div><b>${fmtEur(spent)}</b>ausgegeben</div>${tot ? `<div><b>${fmtEur(tot)}</b>Budget</div><div><b class="${tot - spent < 0 ? 'neg' : ''}">${fmtEur(tot - spent)}</b>übrig</div>` : ''}${peopleCount() > 1 ? `<div><b>${fmtEur(spent / peopleCount())}</b>pro Person</div>` : ''}</div>
+      <table class="cats"><tbody>${byCat.map(([l, v]) => `<tr><td>${esc(l)}</td><td class="r">${fmtEur(v)}</td></tr>`).join('')}</tbody></table>
+      <table><thead><tr><th>Posten</th><th>Kategorie</th><th class="r">Betrag</th></tr></thead><tbody>${items.map(i => `<tr><td>${esc(i.text)}${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}</td><td>${esc(BUD_CATS[i.cat]?.label || '')}</td><td class="r">${fmtEur(i.eur || 0)}${i.cur && i.cur !== 'EUR' && i.amt != null ? `<div class="note">${fmtCur(i.amt, i.cur)}</div>` : ''}</td></tr>`).join('')}</tbody></table>` : empty('Noch keine Ausgaben.'));
+  }
+  if (on('ideas')) {
+    const l = t.ideas || [];
+    body += box('ideas', l.length ? `<ul class="chk">${l.map(i => `<li><span class="box${i.done ? ' x' : ''}"></span><b>${esc(i.name)}</b>${i.note ? ` <small>· ${esc(i.note)}</small>` : ''}</li>`).join('')}</ul>` : empty('Die Merkliste ist leer.'));
+  }
+  if (on('journal')) {
+    let inner = '';
+    for (const d of ds) {
+      const date = addDaysIso(t.start, d.i - 1), e = journal()[date];
+      if (!jHasContent(e)) continue;
+      const imgs = [];
+      if (withPhotos) for (const ph of e.photos || []) { const u = await photoUrl(ph.id); if (u) imgs.push(`<figure><img src="${u}" alt="">${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`); }
+      inner += `<div class="jd"><h3>Tag ${d.i} <small>${esc(d.date)}</small> ${e.mood || ''}</h3>${e.text?.trim() ? e.text.trim().split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, '<br>')}</p>`).join('') : ''}${imgs.length ? `<div class="photos">${imgs.join('')}</div>` : ''}</div>`;
+    }
+    body += box('journal', inner || empty('Noch keine Tagebucheinträge.'));
+  }
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(tripTitle(t))} – Druckansicht</title>
+<style>
+@page{size:A4;margin:14mm}
+body{font-family:'Segoe UI',Arial,sans-serif;max-width:860px;margin:0 auto;padding:20px 22px 60px;color:#222;line-height:1.45;background:#fff;font-size:13.5px}
+.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:8px;justify-content:flex-end;border-bottom:1px solid #eee;z-index:2}
+.bar button{font:inherit;padding:8px 16px;border-radius:999px;border:1px solid #c9a55c;background:#fff;cursor:pointer}.bar button.p{background:#c9a55c;color:#fff}
+.head .k{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#a8823c;margin-top:10px}
+h1{font-family:Georgia,serif;font-weight:500;font-size:34px;margin:4px 0 2px}.sub{color:#6d6250;margin:0 0 6px}
+.cover{width:100%;max-height:250px;object-fit:cover;border-radius:10px;display:block;margin-top:8px}
+section.part{margin-top:22px;break-inside:auto}section.part+section.part{break-before:auto}
+h2{font-family:Georgia,serif;font-weight:500;font-size:22px;border-bottom:2px solid #c9a55c;padding-bottom:4px;margin:0 0 10px;display:flex;align-items:baseline;justify-content:space-between}
+h2 small{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#7a6d55}
+h3{font-size:14px;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;margin:6px 0}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#7a6d55;border-bottom:1px solid #ddd;padding:5px 6px}
+td{border-bottom:1px solid #eee;padding:6px;vertical-align:top}tr{break-inside:avoid}.r{text-align:right;white-space:nowrap}
+td.no b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#111;font-size:11px;border:1px solid #333}
+.note{color:#6d6250;font-size:12px}.link{word-break:break-all}.small{font-size:12px;color:#6d6250}.none{color:#9a8f7a;font-style:italic}
+.warn,.miss{color:#b3261e}.sketch{width:100%;height:auto;margin-bottom:8px}
+.day{border:1px solid #e6e0d4;border-radius:10px;padding:8px 12px;margin-bottom:8px;break-inside:avoid}
+.dh{font-size:14px;display:flex;align-items:center;gap:8px}.dot{width:10px;height:10px;border-radius:50%;border:1px solid #333}.wx{margin-left:auto;color:#6d6250;font-size:12px}
+.day ul{margin:6px 0 4px;padding-left:4px;list-style:none}.day li{margin:3px 0;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+.night{font-size:12px;color:#4d4434;border-top:1px dashed #e0d8c8;padding-top:5px}
+.box{display:inline-block;width:12px;height:12px;border:1.5px solid #555;border-radius:3px;flex:none;position:relative;top:1px}.box.x::after{content:'✓';position:absolute;left:1px;top:-4px;font-size:12px;font-weight:700}
+ul.chk{list-style:none;padding:0;margin:0}ul.chk li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px dotted #e4dccc}
+.cols{columns:2 230px;column-gap:24px}.pc{break-inside:avoid;margin-bottom:12px}
+.fl{border:1px solid #e6e0d4;border-radius:10px;padding:8px 12px;margin-bottom:8px;break-inside:avoid}.fk{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#a8823c;font-weight:600}.fr{font-family:Georgia,serif;font-size:19px}.fr small{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#6d6250}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}.kpi div{border:1px solid #e6e0d4;border-radius:10px;padding:8px 12px;font-size:11px;color:#7a6d55;text-transform:uppercase;letter-spacing:.06em}.kpi b{display:block;font-size:18px;color:#222;text-transform:none;letter-spacing:0}.kpi b.neg{color:#b3261e}
+table.cats{width:auto;min-width:50%}
+.jd{break-inside:avoid-page;margin-bottom:14px}.jd p{margin:4px 0}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:6px}
+figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:6px;display:block}figcaption{font-size:11px;color:#6d6250}
+.foot{margin-top:30px;font-size:10px;color:#9a8f7a;text-align:center}
+@media print{.bar{display:none}body{padding:0}}
+</style></head><body><div class="bar"><button onclick="close()">Schließen</button><button class="p" onclick="print()">Drucken / als PDF speichern</button></div>${body}
+<div class="foot">Erstellt mit dem Reiseplaner · ${new Date().toLocaleDateString('de-DE')}</div></body></html>`;
+}
+
 // Zahler und Beteiligte einer Ausgabe/Unterkunft (nur IDs von Mitreisenden)
 const whoClean = x => ({
   ...(str(x?.paidBy, 40) ? { paidBy: str(x.paidBy, 40) } : {}),
@@ -4306,6 +5019,18 @@ function cleanTrip(t){
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
     ...(str(t.musicName, 60).trim() ? { musicName: str(t.musicName, 60).trim() } : {}),
+    flights: (Array.isArray(t.flights) ? t.flights : []).slice(0, 50).map(f => {
+      const price = f?.price == null || f.price === '' ? null : Number(f.price);
+      const tm = v => /^\d{2}:\d{2}$/.test(v) ? v : '';
+      return { id: str(f?.id, 40) || uid(), kind: FL_KIND[f?.kind] ? f.kind : 'other', from: str(f?.from, 60), to: str(f?.to, 60), date: isDate(f?.date),
+        dep: tm(f?.dep), arr: tm(f?.arr), no: str(f?.no, 20), air: str(f?.air, 40), code: str(f?.code, 20),
+        price: Number.isFinite(price) && price > 0 ? Math.round(price * 100) / 100 : null, note: str(f?.note, 200), ...whoClean(f || {}) };
+    }),
+    ideas: (Array.isArray(t.ideas) ? t.ideas : []).slice(0, 300).map(i => {
+      const lat = Number(i?.lat), lon = Number(i?.lon), has = i?.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
+      const name = str(i?.name, 120).trim(); if (!name) return null;
+      return { id: str(i.id, 40) || uid(), name, note: str(i.note, 200), ...(has ? { lat, lon } : {}), done: !!i.done };
+    }).filter(Boolean),
     packing: (Array.isArray(t.packing) ? t.packing : []).slice(0, 500).map(p => {
       const text = str(p?.text, 80).trim(); if (!text) return null;
       const qty = Number.isInteger(p.qty) && p.qty > 0 && p.qty < 100 ? p.qty : null;
