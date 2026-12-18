@@ -276,6 +276,40 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .bedpin .ti{font-size:17px}
 .bedpin.plan{border-style:dashed}
 
+/* Reisetagebuch */
+.j-tools{display:flex;gap:8px;flex-wrap:wrap}
+.j-tools .btn,.j-tools button{font-size:13px;padding:8px 12px}
+.j-note{font-size:12px;color:var(--faint);margin:8px 0 10px}
+.jday{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;border-left:4px solid var(--c)}
+.jday.empty{background:transparent;border-style:dashed;border-left-style:solid;padding:8px 12px;cursor:pointer}
+.jd-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.jd-h b{font-family:var(--serif);font-weight:500;font-size:16px;color:#f3ead3}
+.jd-h .d{font-size:12px;color:var(--muted)}
+.jd-h .w{font-size:12px;color:var(--muted);margin-left:auto}
+.jday.empty .jd-h .w{display:none}
+.jd-empty{font-size:12px;color:var(--faint);margin-left:auto}
+.moods{display:flex;gap:4px;margin:8px 0 6px}
+.moods button{border:1px solid transparent;background:none;padding:2px 5px;font-size:18px;border-radius:8px;filter:grayscale(1);opacity:.5}
+.moods button.on{filter:none;opacity:1;border-color:var(--gold);background:var(--goldbg)}
+.jd-text{width:100%;min-height:70px;resize:vertical;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 11px;font:inherit;font-size:14px;line-height:1.55;outline:none}
+.jd-text:focus{border-color:var(--gold)}
+.jd-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:8px}
+.jd-photos .ph{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#1a2440;cursor:pointer;padding:0;border:0}
+.jd-photos .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.jd-photos .ph:hover img{transform:scale(1.06)}
+.jd-photos label.addph{aspect-ratio:1;border:1px dashed var(--line2);border-radius:9px;display:grid;place-items:center;color:var(--gold);cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:11px;text-align:center}
+.jd-photos label.addph .ti{font-size:22px;display:block}
+.photo-view{background:rgba(3,6,14,.94)!important}
+.ph-box{position:relative;width:min(96vw,1100px);height:min(92vh,820px);display:flex;flex-direction:column;gap:10px}
+.ph-box img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:10px}
+.ph-nav{position:absolute;top:calc(50% - 40px);width:46px;height:46px;border-radius:50%;padding:0;justify-content:center;background:rgba(11,17,32,.7)}
+.ph-nav.prev{left:8px}.ph-nav.next{right:8px}
+.ph-nav .ti{font-size:22px}
+.ph-bar{display:flex;gap:6px;align-items:center}
+.ph-bar input{flex:1;min-width:0;padding:8px 10px;font-size:14px}
+.ph-bar button,.ph-bar a.btn{padding:8px 10px}
+#phPos{font-size:12px;color:var(--muted);white-space:nowrap}
+
 /* Kostenaufteilung */
 .split{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .split-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600}
@@ -656,6 +690,16 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
     <div id="plan"></div>
   </section>
 
+  <section id="journalSec">
+    <div class="sec-title"><span>Reisetagebuch</span><span id="jSum"></span></div>
+    <div class="j-tools">
+      <label class="btn gold-btn"><input type="file" id="jAuto" accept="image/*" multiple hidden><i class="ti ti-photo-plus" aria-hidden="true"></i>Fotos hinzufügen</label>
+      <button type="button" id="jView"><i class="ti ti-book" aria-hidden="true"></i>Tagebuch ansehen</button>
+    </div>
+    <p class="j-note">Fotos landen anhand ihres Aufnahmedatums automatisch beim richtigen Tag.</p>
+    <div id="jDays"></div>
+  </section>
+
   <section id="budgetSec">
     <div class="sec-title"><span>Budget</span><span id="budSum"></span></div>
     <div class="bud-bar"><div id="budProg"></div></div>
@@ -859,6 +903,23 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
   </div>
 </div>
 
+<!-- Fotoansicht (Tagebuch) -->
+<div class="modal photo-view" id="phDlg" hidden>
+  <div class="ph-box">
+    <img id="phImg" alt="">
+    <button type="button" class="ph-nav prev" id="phPrev" aria-label="Vorheriges Foto"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+    <button type="button" class="ph-nav next" id="phNext" aria-label="Nächstes Foto"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+    <div class="ph-bar">
+      <input id="phCap" placeholder="Bildunterschrift …" maxlength="200">
+      <span id="phPos"></span>
+      <button type="button" id="phCover" title="Als Titelbild der Reise verwenden"><i class="ti ti-photo-star" aria-hidden="true"></i></button>
+      <a class="btn" id="phSave" title="Foto speichern"><i class="ti ti-download" aria-hidden="true"></i></a>
+      <button type="button" class="danger-btn" id="phDel" title="Foto löschen"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      <button type="button" id="phClose" title="Schließen"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
 <!-- Reiseführer zu einem Stopp -->
 <div class="modal" id="guideDlg" hidden>
   <div class="dlg guide">
@@ -1019,7 +1080,8 @@ const idb = (() => {
       t.onerror = () => rej(t.error);
     });
   };
-  return { get: k => run('readonly', s => s.get(k)), set: (k, v) => run('readwrite', s => s.put(v, k)), del: k => run('readwrite', s => s.delete(k)) };
+  return { get: k => run('readonly', s => s.get(k)), set: (k, v) => run('readwrite', s => s.put(v, k)), del: k => run('readwrite', s => s.delete(k)),
+    keys: () => run('readonly', s => s.getAllKeys()) };
 })();
 const imgCache = {};
 async function tripImage(id){
@@ -1342,6 +1404,7 @@ function render(){
       .on('click', () => openStay(y));
   });
   renderStays();
+  renderJournal();
   renderBudget();
   renderPack();
 
@@ -2056,6 +2119,207 @@ $('#budAdd').onclick = async () => {
 };
 ['budText', 'budAmt'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#budAdd').click(); }));
 
+// ---------- Reisetagebuch ----------
+// Einträge hängen am Kalenderdatum (nicht an „Tag 3“) – so bleiben sie richtig, auch wenn Tage getauscht werden.
+// Fotos liegen verkleinert in IndexedDB („ph-<id>“) und werden über Google Drive abgeglichen.
+const MOODS = ['😍', '🙂', '😐', '😕', '😫'];
+const journal = () => (state.journal ||= {});
+const jEntry = date => (journal()[date] ||= { text: '', mood: '', photos: [] });
+const jHasContent = e => e && (e.text?.trim() || e.mood || e.photos?.length);
+const photoUrls = {};
+async function photoUrl(id){
+  if (photoUrls[id]) return photoUrls[id];
+  let b = null; try { b = await idb.get('ph-' + id); } catch {}
+  return b ? (photoUrls[id] = URL.createObjectURL(b)) : null;
+}
+
+// Aufnahmedatum aus den EXIF-Daten eines JPEG-Fotos lesen (Handykamera) – ohne Zusatzbibliothek
+async function exifDate(file){
+  try {
+    const v = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    for (let o = 2; o < v.byteLength - 10;) {
+      const marker = v.getUint16(o), len = v.getUint16(o + 2);
+      if (marker === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949;
+        const g16 = p => v.getUint16(p, le), g32 = p => v.getUint32(p, le);
+        const text = e => { const cnt = g32(e + 4), off = g32(e + 8); let s = ''; for (let k = 0; k < cnt - 1 && t + off + k < v.byteLength; k++) s += String.fromCharCode(v.getUint8(t + off + k)); return s; };
+        const ifd = (start, want) => { const n = g16(t + start); for (let i = 0; i < n; i++) { const e = t + start + 2 + i * 12; want[g16(e)]?.(e); } };
+        let sub = 0, date = '';
+        ifd(g32(t + 4), { 0x8769: e => sub = g32(e + 8), 0x0132: e => date = date || text(e) });
+        if (sub) ifd(sub, { 0x9003: e => date = text(e) });                  // DateTimeOriginal = Aufnahmezeit
+        const m = /^(\d{4}):(\d{2}):(\d{2})/.exec(date);
+        return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+      }
+      if ((marker & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch {}
+  return null;
+}
+
+// Fotos hinzufügen – entweder fest zu einem Tag (date) oder automatisch nach Aufnahmedatum
+async function addPhotos(files, date){
+  const list = [...files].filter(f => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+  if (!list.length) return;
+  let added = 0, outside = 0, failed = 0;
+  toast(`${list.length} ${list.length === 1 ? 'Foto wird' : 'Fotos werden'} hinzugefügt …`);
+  for (const f of list) {
+    let d = date;
+    if (!d) {
+      d = await exifDate(f) || isoOf(new Date(f.lastModified));
+      if (!state.start || d < state.start || d > state.end) { outside++; continue; }
+    }
+    try {
+      const blob = await shrinkImage(f);
+      const id = uid();
+      await idb.set('ph-' + id, blob);
+      jEntry(d).photos.push({ id, ts: Date.now() });
+      added++;
+    } catch { failed++; }
+  }
+  save(); renderJournal(); renderHomeIfVisible();
+  const parts = [`${added} ${added === 1 ? 'Foto' : 'Fotos'} hinzugefügt`];
+  if (outside) parts.push(`${outside} außerhalb des Reisezeitraums übersprungen`);
+  if (failed) parts.push(`${failed} ließen sich nicht öffnen (z. B. HEIC – in der Kamera „Kompatibel/JPEG“ wählen)`);
+  toast(parts.join(' · ') + '.', !added);
+}
+$('#jAuto').onchange = e => { const f = e.target.files; addPhotos(f); e.target.value = ''; };
+
+const openJDays = new Set();                         // leere Tage, die gerade aufgeklappt sind
+function renderJournal(){
+  const ds = days(), n = ds.length, box = $('#jDays');
+  $('#journalSec').hidden = !n;
+  if (!n) return;
+  let texts = 0, photos = 0;
+  Object.values(journal()).forEach(e => { if (e.text?.trim()) texts++; photos += e.photos?.length || 0; });
+  $('#jSum').textContent = texts || photos ? `${texts} ${texts === 1 ? 'Eintrag' : 'Einträge'} · ${photos} ${photos === 1 ? 'Foto' : 'Fotos'}` : '';
+  box.innerHTML = '';
+  ds.forEach(d => {
+    const date = addDaysIso(state.start, d.i - 1), e = journal()[date];
+    const card = document.createElement('div');
+    const full = jHasContent(e) || openJDays.has(date);
+    card.className = 'jday' + (full ? '' : ' empty');
+    card.style.setProperty('--c', dayColor(d.i));
+    const p = dayPlace(d.i, n), wxe = p && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
+    const places = state.stops.filter(s => effDay(s, n) === d.i).map(s => s.name);
+    card.innerHTML = `<div class="jd-h"><b>Tag ${d.i}</b><span class="d">${esc(d.date)}${places.length ? ' · ' + esc(places.slice(0, 3).join(', ')) : ''}</span>
+      ${w ? `<span class="w">${w.icon} ${w.main}</span>` : ''}${full ? '' : `<span class="jd-empty">${ti('pencil')} Schreiben</span>`}</div>`;
+    if (!full) { card.onclick = () => { openJDays.add(date); renderJournal(); card.isConnected && setTimeout(() => $(`.jday[data-date="${date}"] textarea`)?.focus(), 30); }; }
+    else {
+      const en = jEntry(date);
+      card.insertAdjacentHTML('beforeend', `<div class="moods">${MOODS.map(m => `<button type="button" class="${en.mood === m ? 'on' : ''}">${m}</button>`).join('')}</div>
+        <textarea class="jd-text" placeholder="Wie war der Tag? Was habt ihr erlebt, gegessen, entdeckt …">${esc(en.text)}</textarea>
+        <div class="jd-photos"></div>`);
+      card.querySelectorAll('.moods button').forEach(b => b.onclick = () => { en.mood = en.mood === b.textContent ? '' : b.textContent; save(); renderJournal(); });
+      let tm;
+      card.querySelector('textarea').oninput = ev => { en.text = ev.target.value.slice(0, 5000); clearTimeout(tm); tm = setTimeout(() => { save(); }, 600); };
+      card.querySelector('textarea').onblur = () => { clearTimeout(tm); save(); renderJSum(); };
+      const grid = card.querySelector('.jd-photos');
+      en.photos.forEach((ph, k) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ph'; b.title = ph.caption || '';
+        b.innerHTML = '<img alt="" loading="lazy">';
+        photoUrl(ph.id).then(u => { if (u) b.querySelector('img').src = u; else b.innerHTML = `<span style="color:var(--faint);font-size:11px">${navigator.onLine ? 'lädt …' : 'offline'}</span>`; });
+        b.onclick = () => openPhoto(date, k);
+        grid.appendChild(b);
+      });
+      grid.insertAdjacentHTML('beforeend', `<label class="addph"><input type="file" accept="image/*" multiple hidden><span>${ti('camera-plus')}Fotos</span></label>`);
+      grid.querySelector('.addph input').onchange = ev => { addPhotos(ev.target.files, date); ev.target.value = ''; };
+    }
+    card.dataset.date = date;
+    box.appendChild(card);
+  });
+}
+const renderJSum = () => { const n = days().length; if (n) { let t = 0, p = 0; Object.values(journal()).forEach(e => { if (e.text?.trim()) t++; p += e.photos?.length || 0; }); $('#jSum').textContent = t || p ? `${t} ${t === 1 ? 'Eintrag' : 'Einträge'} · ${p} ${p === 1 ? 'Foto' : 'Fotos'}` : ''; } };
+
+// Fotoansicht
+let phView = null;                                   // { date, k }
+async function openPhoto(date, k){
+  const list = jEntry(date).photos;
+  if (!list.length) { $('#phDlg').hidden = true; return; }
+  k = (k + list.length) % list.length;
+  phView = { date, k };
+  const ph = list[k], url = await photoUrl(ph.id);
+  $('#phImg').src = url || '';
+  $('#phCap').value = ph.caption || '';
+  $('#phPos').textContent = `${k + 1} / ${list.length}`;
+  $('#phSave').href = url || '#'; $('#phSave').download = `${fileName(tripTitle(state))}-${date}-${k + 1}.jpg`;
+  $('#phPrev').hidden = $('#phNext').hidden = list.length < 2;
+  $('#phDlg').hidden = false;
+}
+const closePhoto = () => { $('#phDlg').hidden = true; phView = null; renderJournal(); };
+$('#phClose').onclick = closePhoto;
+$('#phDlg').onclick = e => { if (e.target.id === 'phDlg') closePhoto(); };
+$('#phPrev').onclick = () => openPhoto(phView.date, phView.k - 1);
+$('#phNext').onclick = () => openPhoto(phView.date, phView.k + 1);
+document.addEventListener('keydown', e => {
+  if ($('#phDlg').hidden || e.target.id === 'phCap') return;
+  if (e.key === 'Escape') closePhoto();
+  if (e.key === 'ArrowLeft') $('#phPrev').click();
+  if (e.key === 'ArrowRight') $('#phNext').click();
+});
+$('#phCap').onchange = e => { const ph = jEntry(phView.date).photos[phView.k]; ph.caption = e.target.value.trim().slice(0, 200) || undefined; save(); };
+$('#phDel').onclick = async () => {
+  if (!confirm('Dieses Foto aus dem Tagebuch löschen?')) return;
+  const list = jEntry(phView.date).photos, [ph] = list.splice(phView.k, 1);
+  try { await idb.del('ph-' + ph.id); } catch {}
+  if (photoUrls[ph.id]) { URL.revokeObjectURL(photoUrls[ph.id]); delete photoUrls[ph.id]; }
+  save();
+  list.length ? openPhoto(phView.date, Math.min(phView.k, list.length - 1)) : closePhoto();
+};
+$('#phCover').onclick = async () => {
+  const ph = jEntry(phView.date).photos[phView.k];
+  const blob = await idb.get('ph-' + ph.id); if (!blob) return;
+  await setTripImage(state.id, blob);
+  state.img = Date.now(); state.imgCredit = null; setImgHave(state.id, state.img);
+  save(); renderHero(days().length); renderHomeIfVisible();
+  toast('Als Titelbild der Reise übernommen.');
+};
+
+// Tagebuch als schöne Seite (zum Lesen, Teilen als PDF oder Drucken)
+$('#jView').onclick = async () => {
+  const ds = days(), n = ds.length, t = state;
+  const win = window.open('', '_blank');
+  if (!win) { toast('Bitte Pop-ups für diese Seite erlauben.', true); return; }
+  const cover = await tripImage(t.id);
+  let body = `<header>${cover ? `<img class="cover" src="${cover}" alt="">` : ''}<h1>${esc(tripTitle(t))}</h1><p class="sub">${esc(dn.of(t.country))} · ${esc(rangeShort(t))}</p></header>`;
+  let any = false;
+  for (const d of ds) {
+    const date = addDaysIso(t.start, d.i - 1), e = journal()[date];
+    if (!jHasContent(e)) continue;
+    any = true;
+    const p = dayPlace(d.i, n), wxe = p && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
+    const places = t.stops.filter(s => effDay(s, n) === d.i).map(s => s.name);
+    const imgs = [];
+    for (const ph of e.photos || []) { const u = await photoUrl(ph.id); if (u) imgs.push(`<figure><img src="${u}" alt="">${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`); }
+    body += `<section><h2>Tag ${d.i} <small>${esc(d.date)}</small> ${e.mood || ''}</h2>
+      <p class="meta">${places.length ? esc(places.join(' · ')) : ''}${w ? ` &nbsp;${w.icon} ${w.main}` : ''}</p>
+      ${e.text?.trim() ? e.text.trim().split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, '<br>')}</p>`).join('') : ''}
+      ${imgs.length ? `<div class="photos">${imgs.join('')}</div>` : ''}</section>`;
+  }
+  if (!any) body += '<p class="sub">Noch keine Tagebucheinträge.</p>';
+  win.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tagebuch – ${esc(tripTitle(t))}</title>
+    <style>body{font-family:Georgia,'Playfair Display',serif;max-width:820px;margin:0 auto;padding:28px 22px 60px;color:#222;line-height:1.65;background:#fbf8f2}
+    h1{font-size:40px;margin:18px 0 4px;font-weight:500}h2{font-size:24px;font-weight:500;margin:0}h2 small{font-size:15px;color:#8a7a5a;font-weight:400}
+    .sub{color:#8a7a5a;margin:0}.meta{color:#8a7a5a;font-size:14px;margin:2px 0 10px}
+    .cover{width:100%;max-height:420px;object-fit:cover;border-radius:12px}
+    section{border-top:1px solid #e3d9c6;padding-top:22px;margin-top:26px;break-inside:avoid-page}
+    .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+    figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:8px;display:block}figcaption{font-size:13px;color:#6b5f48;margin-top:4px}
+    .bar{position:sticky;top:0;background:#fbf8f2;padding:8px 0;text-align:right}.bar button{font:inherit;padding:7px 14px;border-radius:999px;border:1px solid #c9a55c;background:#fff;cursor:pointer}
+    @media print{.bar{display:none}body{background:#fff}}</style></head>
+    <body><div class="bar"><button onclick="print()">Drucken / als PDF speichern</button></div>${body}</body></html>`);
+  win.document.close();
+};
+
+// Fotos aufräumen, die zu keiner Reise mehr gehören (z. B. nach dem Löschen einer Reise)
+async function cleanupPhotos(){
+  const used = new Set();
+  trips.forEach(t => Object.values(t.journal || {}).forEach(e => (e.photos || []).forEach(p => used.add(p.id))));
+  try { for (const k of await idb.keys()) if (String(k).startsWith('ph-') && !used.has(k.slice(3))) await idb.del(k); } catch {}
+}
+
 // ---------- Kostenaufteilung zwischen Mitreisenden ----------
 // Jede Ausgabe (und jede Unterkunft) kann einen Zahler und die Beteiligten haben (Standard: alle).
 // Saldo je Person = bezahlt − eigener Anteil. Daraus werden möglichst wenige Ausgleichszahlungen berechnet.
@@ -2380,7 +2644,10 @@ async function loadWeather(){
     }
     saveWxCache();
   } catch { /* offline: dann eben nur, was schon gespeichert ist */ }
-  if (token === wxToken) renderWeather();
+  if (token === wxToken) {
+    renderWeather();
+    if (!document.activeElement?.closest?.('#journalSec')) renderJournal();   // Wetter auch im Tagebuch – aber nicht beim Schreiben stören
+  }
 }
 
 function wxText(e){
@@ -2944,7 +3211,8 @@ sel.addEventListener('change', () => renderHero(days().length));
 function openTrip(id, push = true){
   state = trips.find(t => t.id === id);
   if (!state) return showHome(false);
-  state.stops ||= []; state.stays ||= []; state.packing ||= []; state.roads ??= true;
+  state.stops ||= []; state.stays ||= []; state.packing ||= []; state.journal ||= {}; state.roads ??= true;
+  openJDays.clear();
   upgradeTrip();
   applyTripToUi();
   loadRates().then(() => { if (state && $('#home').hidden) renderBudgetCurrencies(); });   // Tageskurse im Hintergrund
@@ -3277,6 +3545,7 @@ $('#dlgDelete').onclick = async () => {
   save(null);
   try { await setTripImage(t.id, null); } catch {}
   setImgHave(t.id, 0);
+  cleanupPhotos();                               // Tagebuchfotos der gelöschten Reise wegräumen
   closeDialog();
   if (state === t) { state = null; showHome(); } else renderHome();
 };
@@ -3308,7 +3577,12 @@ async function exportTrips(list, name){
   for (const t of list) {
     try { const b = await idb.get(t.id); if (b) images[t.id] = await blobToDataUrl(b); } catch {}
   }
-  const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images };
+  // Tagebuchfotos mit in die Datei (sie sind das Wertvollste) – die Datei wird dadurch größer
+  const photos = {};
+  for (const t of list) for (const e of Object.values(t.journal || {})) for (const p of e.photos || []) {
+    try { const b = await idb.get('ph-' + p.id); if (b) photos[p.id] = await blobToDataUrl(b); } catch {}
+  }
+  const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images, photos };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   if (handle) {
     const w = await handle.createWritable();
@@ -3388,6 +3662,11 @@ function cleanTrip(t){
       return { id: str(p.id, 40) || uid(), text, cat: PACK_CATS[p.cat] ? p.cat : 'misc', done: !!p.done, qty };
     }).filter(Boolean),
     packHide: !!t.packHide,
+    journal: Object.fromEntries(Object.entries(t.journal && typeof t.journal === 'object' ? t.journal : {}).slice(0, 400).map(([date, e]) => [isDate(date), {
+      text: str(e?.text, 5000), mood: MOODS.includes(e?.mood) ? e.mood : '',
+      photos: (Array.isArray(e?.photos) ? e.photos : []).slice(0, 100).map(p => ({ id: /^[\w-]{1,40}$/.test(p?.id) ? p.id : '', ts: Number.isFinite(p?.ts) ? p.ts : 0,
+        ...(str(p?.caption, 200).trim() ? { caption: str(p.caption, 200).trim() } : {}) })).filter(p => p.id)
+    }]).filter(([date, e]) => date && (e.text || e.mood || e.photos.length))),
     travelers: (Array.isArray(t.travelers) ? t.travelers : []).slice(0, 20).map(p => ({ id: str(p?.id, 40), name: str(p?.name, 30).trim() })).filter(p => p.id && p.name),
     settles: (Array.isArray(t.settles) ? t.settles : []).slice(0, 200).map(s => ({ from: str(s?.from, 40), to: str(s?.to, 40), amount: Math.round(+s?.amount * 100) / 100, at: Number.isFinite(s?.at) ? s.at : Date.now() }))
       .filter(s => s.from && s.to && s.amount > 0),
@@ -3443,6 +3722,11 @@ $('#fImport').onchange = async e => {
       } else if (i >= 0) await setTripImage(t.id, null);
     } catch {}
     setImgHave(t.id, t.img);
+  }
+  // Tagebuchfotos aus der Datei übernehmen
+  for (const [id, url] of Object.entries(data.photos || {})) {
+    if (!/^[\w-]{1,40}$/.test(id) || typeof url !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(url)) continue;
+    try { await idb.set('ph-' + id, await (await fetch(url)).blob()); } catch {}
   }
   localStorage.setItem(TOMB, JSON.stringify(tomb));
   save(null);
@@ -3566,6 +3850,27 @@ async function runSync(){
     }
     for (const id in imgHave) if (!trips.some(t => t.id === id)) { await setTripImage(id, null); setImgHave(id, 0); }
 
+    // 2b. Tagebuchfotos: fehlende hochladen bzw. herunterladen (pro Durchgang höchstens 12, der Rest folgt)
+    if (Array.isArray(d.photos)) {
+      const there = new Set(d.photos), used = [];
+      trips.forEach(t => Object.values(t.journal || {}).forEach(e => (e.photos || []).forEach(p => used.push(p.id))));
+      const here = new Set((await idb.keys()).filter(k => String(k).startsWith('ph-')).map(k => k.slice(3)));
+      let moved = 0;
+      for (const id of used) {
+        if (moved >= 12) { syncAgain = true; break; }
+        if (here.has(id) && !there.has(id)) {
+          const b = await idb.get('ph-' + id);
+          if (b) { renderSyncState('running', `Foto ${moved + 1} hochladen …`); await callScript({ action: 'putPhoto', id, data: await blobToDataUrl(b) }); moved++; }
+        } else if (!here.has(id) && there.has(id)) {
+          renderSyncState('running', `Foto ${moved + 1} laden …`);
+          const r = await callScript({ action: 'getPhoto', id });
+          if (typeof r.data === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(r.data)) { await idb.set('ph-' + id, await (await fetch(r.data)).blob()); moved++; }
+        }
+      }
+      sync.photosOld = false;
+      await cleanupPhotos();
+    } else sync.photosOld = trips.some(t => Object.values(t.journal || {}).some(e => e.photos?.length));   // altes Skript ohne Fotos
+
     // 3. Ansicht auffrischen
     if (state) {
       const now = trips.find(t => t.id === state.id);
@@ -3587,12 +3892,12 @@ async function runSync(){
   }
 }
 
-function renderSyncState(mode){
+function renderSyncState(mode, label){
   const b = $('#btnSync');
   const time = sync.last ? new Date(sync.last).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
   b.className = 'sync-chip';
   if (!sync.url) b.innerHTML = ti('brand-google-drive', 'Google Drive verbinden');
-  else if (mode === 'running') { b.innerHTML = ti('refresh', 'Abgleich …'); b.classList.add('run'); }
+  else if (mode === 'running') { b.innerHTML = ti('refresh', label || 'Abgleich …'); b.classList.add('run'); }
   else if (mode === 'offline') { b.innerHTML = ti('cloud-off', 'Offline'); b.classList.add('warn'); }
   else if (sync.err) { b.innerHTML = ti('cloud-x', 'Abgleich fehlgeschlagen'); b.classList.add('bad'); }
   else b.innerHTML = ti('cloud-check', time ? `Abgeglichen ${time}` : 'Verbunden');
@@ -3608,6 +3913,7 @@ function openSyncDlg(){
   $('#syncErr').textContent = on && sync.err ? 'Letzter Fehler: ' + sync.err : '';
   $('#syncInfo').innerHTML = on
     ? `Verbunden mit deinem Google Drive (Ordner „Reiseplaner Sync“).<br>Letzter Abgleich: <b>${sync.last ? new Date(sync.last).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'noch keiner'}</b>.<br>Änderungen werden nach wenigen Sekunden automatisch übertragen.`
+      + (sync.photosOld ? `<br><span style="color:var(--gold2)">Tagebuchfotos werden noch nicht gesichert – bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Tagebuchfotos“).</span>` : '')
     : 'Gleicht deine Reisen samt Titelbildern zwischen PC und Handy ab und sichert sie in deinem Google Drive. Einmalig brauchst du dafür ein eigenes Google-Skript – die Schritte stehen in <b>ANLEITUNG-Google-Drive.md</b> im Ordner Reiseplaner.';
   if (!on) { $('#sUrl').value = ''; $('#sKey').value = ''; }
   $('#syncDlg').hidden = false;
