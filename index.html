@@ -315,8 +315,33 @@ body.playing .app{grid-template-columns:0 1fr}
 body.playing aside{visibility:hidden}
 body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge{display:none}
 @media (max-width:800px){body.playing aside{height:0!important}body.playing .leaflet-bottom{bottom:0}}
-.player{position:fixed;inset:0;z-index:1500;pointer-events:none;font-family:var(--sans)}
+.player{position:fixed;inset:0;z-index:1500;pointer-events:none;font-family:var(--sans);overflow:hidden}
 .player[hidden]{display:none}
+/* Übergänge zwischen den Tagen: Nacht → Tagestitel → Sonnenaufgang */
+.pl-night{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;background:radial-gradient(ellipse at 50% 25%,rgba(34,50,104,.82),rgba(5,9,22,.96) 70%)}
+.pl-night.show{opacity:1}
+.pl-stars{position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;animation:plTwinkle 2.4s ease-in-out infinite alternate}
+@keyframes plTwinkle{from{opacity:.35}to{opacity:1}}
+.pl-dawn{position:absolute;inset:0;opacity:0;transition:opacity 2.2s ease;background:linear-gradient(to top,rgba(255,150,80,.55),rgba(255,200,140,.32) 35%,rgba(255,236,200,.12) 65%,rgba(140,170,230,0))}
+.pl-dawn.show{opacity:1;transition:opacity .8s ease}
+.pl-title{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse 55% 50% at center,rgba(8,13,28,.82),rgba(8,13,28,.45) 60%,rgba(8,13,28,0) 100%)}
+.pl-title.is-night{background:none}
+.pl-title.show{opacity:1}
+.pl-title .nt{font-family:var(--serif);font-style:italic;font-size:clamp(17px,2.6vw,23px);color:#dfe6ff;opacity:0;transform:translateY(10px);transition:all .9s cubic-bezier(.2,.8,.2,1);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.pl-title .nt small{display:block;font-family:var(--sans);font-style:normal;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9fb0dd;margin-top:6px}
+.pl-title.is-night .nt{opacity:1;transform:none}
+.pl-title.is-day .nt{opacity:0;transform:translateY(-14px);position:absolute}
+.pl-title .dy{opacity:0;transition:opacity .5s}
+.pl-title.is-day .dy{opacity:1}
+.pl-title .k{font-size:12px;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-left:.5em}
+.pl-title .big{font-family:var(--serif);font-weight:500;font-size:clamp(90px,16vw,170px);line-height:.95;color:#f6efdc;text-shadow:0 6px 40px rgba(0,0,0,.55);filter:blur(14px);transform:scale(1.35);opacity:0;transition:all 1.1s cubic-bezier(.2,.8,.2,1)}
+.pl-title.is-day .big{filter:none;transform:none;opacity:1}
+.pl-title .dt{font-family:var(--serif);font-size:clamp(18px,2.8vw,26px);color:#f6efdc;margin-top:4px;opacity:0;transform:translateY(12px);transition:all .8s .25s cubic-bezier(.2,.8,.2,1)}
+.pl-title .pl{font-size:14px;color:var(--gold2);margin-top:8px;letter-spacing:.04em;opacity:0;transform:translateY(12px);transition:all .8s .45s cubic-bezier(.2,.8,.2,1)}
+.pl-title.is-day .dt,.pl-title.is-day .pl{opacity:1;transform:none}
+.pl-title .rule{width:0;height:1px;background:var(--gold);margin:12px auto 0;transition:width 1s .35s ease}
+.pl-title.is-day .rule{width:140px}
+.pl-title.out{opacity:0;transform:scale(.92);transition:opacity .7s,transform .7s}
 .pl-banner{position:absolute;top:22px;left:50%;transform:translate(-50%,-20px);opacity:0;transition:all .5s cubic-bezier(.2,.8,.2,1);background:rgba(11,17,32,.86);backdrop-filter:blur(8px);border:1px solid var(--gold);border-radius:18px;padding:12px 22px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:min(560px,92vw)}
 .pl-banner.show{opacity:1;transform:translate(-50%,0)}
 .pl-banner .h{font-family:var(--serif);font-size:26px;color:#f6efdc;line-height:1.15}
@@ -825,6 +850,9 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 </div>
 <!-- Abspieler: Reise als Film -->
 <div class="player" id="tripPlayer" hidden>
+  <div class="pl-night" id="plNight"><div class="pl-stars" id="plStars"></div></div>
+  <div class="pl-dawn" id="plDawn"></div>
+  <div class="pl-title" id="plTitle"></div>
   <div class="pl-banner" id="plBanner"></div>
   <div class="pl-card" id="plCard"></div>
   <div class="pl-photos" id="plPhotos"></div>
@@ -2482,13 +2510,70 @@ async function plFly(bounds, token, maxZoom = 13){
   await pwait(1700, token);
 }
 // Ein Wegstück Stück für Stück zeichnen, das Verkehrsmittel-Symbol fährt vorne mit
-async function plLeg(leg, color, token){
+// Sternenhimmel einmal zufällig erzeugen (viele Schatten eines winzigen Punkts)
+function plMakeStars(){
+  const w = innerWidth, h = innerHeight, sh = [];
+  for (let i = 0; i < 140; i++) sh.push(`${Math.round(Math.random() * w)}px ${Math.round(Math.random() * h * .75)}px 0 ${Math.random() < .15 ? 1 : 0}px rgba(255,255,255,${(.4 + Math.random() * .6).toFixed(2)})`);
+  $('#plStars').style.boxShadow = sh.join(',');
+}
+function plResetFx(){
+  ['#plNight', '#plDawn', '#plTitle'].forEach(s => $(s).className = $(s).className.split(' ')[0]);
+  $('#plTitle').innerHTML = '';
+}
+// Leiser Glockenklang beim Tageswechsel (nur wenn Musik läuft)
+function musicChime(){
+  if (!M.ctx || !M.on || M.ctx.state !== 'running') return;
+  const t = M.ctx.currentTime + .02;
+  [[1318.5, .07, 0], [1975.5, .04, 0], [1760, .05, .18], [2637, .025, .18]].forEach(([f, v, d]) =>
+    tone(f, t + d, .05, { vol: v * musicVol * 1.4, attack: .005, release: 2.2, send: .7 }));
+}
+// Übergang zum nächsten Tag: Nacht (mit Unterkunft) → großer Tagestitel während die Kamera fliegt → Sonnenaufgang
+async function plDayTransition(g, gi, groups, bounds, token){
+  const t = state, n = days().length, date = addDaysIso(t.start, g.d.i - 1);
+  const long = new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const p = dayPlace(g.d.i, n), wxe = p && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
+  const places = g.stops.map(s => esc(s.name)).slice(0, 3).join(' · ');
+  let night = '';
+  if (gi > 0) {
+    const prevI = groups[gi - 1].d.i, nights = g.d.i - prevI;
+    const stay = staysOn(addDaysIso(t.start, g.d.i - 2))[0], np = nightPlace(g.d.i - 1, n);
+    const city = (stay?.lat != null && cityOf(stay)) || (np && cityOf(np));               // Stadtname (bereits bekannt / gespeichert)
+    const where = city ? `in ${esc(city)}` : np ? `bei ${esc(np.name)}` : '';
+    night = `🌙 ${nights > 1 ? `${nights} Nächte` : 'Gute Nacht'} ${where}${stay ? `<small>${esc(stay.name)}</small>` : ''}`;
+  }
+  const T = $('#plTitle');
+  T.className = 'pl-title';
+  T.innerHTML = `<div>${night ? `<div class="nt">${night}</div>` : ''}<div class="dy"><div class="k">Tag</div><div class="big">${g.d.i}</div>
+    <div class="dt">${esc(long)}</div><div class="rule"></div><div class="pl">${[places, w ? `${w.icon} ${w.main}` : ''].filter(Boolean).join(' &nbsp; ')}</div></div></div>`;
+  if (night) {
+    $('#plNight').classList.add('show');
+    await pwait(700, token);
+    T.classList.add('show', 'is-night');
+    await pwait(1700, token);
+  } else T.classList.add('show');
+  // Tagestitel einblenden, Glocke, Kamera fliegt im Hintergrund zum neuen Tag
+  T.classList.remove('is-night'); T.classList.add('is-day');
+  musicChime();
+  const fly = bounds ? plFly(bounds, token, g.stops.length > 1 ? 15 : 12) : Promise.resolve();
+  await pwait(1300, token);
+  // Sonnenaufgang: Nacht weg, warmes Licht kurz an und langsam wieder aus
+  $('#plDawn').classList.add('show');
+  $('#plNight').classList.remove('show');
+  await fly;
+  await pwait(500, token);
+  T.classList.add('out');
+  $('#plDawn').classList.remove('show');
+  await pwait(500, token);
+  T.className = 'pl-title'; T.innerHTML = '';
+}
+
+async function plLeg(leg, color, token, layer = P.layer){
   const pts = leg.geom?.length ? leg.geom : [[leg.a.lat, leg.a.lon], [leg.b.lat, leg.b.lon]];
   const m = MODES[leg.mode];
   // dunkle Kontur darunter, damit die Linie auch auf orangen Straßen der Karte gut zu sehen ist
-  const casing = L.polyline([pts[0]], { color: '#0b1120', weight: (m.weight || 5) + 5, opacity: .55, lineCap: 'round', lineJoin: 'round' }).addTo(P.layer);
-  const line = L.polyline([pts[0]], { color, weight: (m.weight || 5) + 1, opacity: 1, dashArray: m.line, lineCap: 'round' }).addTo(P.layer);
-  const mover = L.marker(pts[0], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="pl-mover">${MODE_EMOJI[leg.mode] || '•'}</div>` }), zIndexOffset: 2000, interactive: false }).addTo(P.layer);
+  const casing = L.polyline([pts[0]], { color: '#0b1120', weight: (m.weight || 5) + 5, opacity: .55, lineCap: 'round', lineJoin: 'round', plCasing: true }).addTo(layer);
+  const line = L.polyline([pts[0]], { color, weight: (m.weight || 5) + 1, opacity: 1, dashArray: m.line, lineCap: 'round' }).addTo(layer);
+  const mover = L.marker(pts[0], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="pl-mover">${MODE_EMOJI[leg.mode] || '•'}</div>` }), zIndexOffset: 2000, interactive: false }).addTo(layer);
   // Dauer nach Strecke: kurze Fußwege schnell, lange Strecken etwas länger (1,4–3,2 s)
   const dur = Math.min(3200, 1400 + Math.sqrt((leg.dist || 1000) / 1000) * 120);
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -2507,7 +2592,7 @@ async function plLeg(leg, color, token){
     if (!P.paused) t += 30 * P.speed;
   }
   line.setLatLngs(pts); casing.setLatLngs(pts);
-  P.layer.removeLayer(mover);
+  layer.removeLayer(mover);
 }
 function plStopPin(s, num, color){
   L.marker([s.lat, s.lon], { interactive: false, zIndexOffset: 1500, icon: L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [14, 14],
@@ -2538,6 +2623,7 @@ async function playTrip(){
   P.paused = false; P.skip = false; P.ended = false;
   $('#plPause').innerHTML = ti('player-pause');
   musicStart().catch(e => console.warn('Musik', e));                     // sofort (der Klick erlaubt dem Browser den Ton)
+  plResetFx(); plMakeStars();
   const ds = days(), n = ds.length, route = routed(), t = state;
   if (route.length < 1) { toast('Zum Abspielen braucht die Reise mindestens einen Stopp.', true); stopPlayer(); return; }
   if (!lastLegs.length && route.length > 1) await drawRoute();            // Wege mit echten Straßen-/Fußwegen
@@ -2559,6 +2645,7 @@ async function playTrip(){
     const numOf = Object.fromEntries(route.map((s, i) => [s.id, i + 1]));
     const colorOf = s => n ? dayColor(effDay(s, n)) : COLORS[0];
     plStopPin(route[0], 1, colorOf(route[0]));
+    const dayLayers = [];
     // Tage (ohne Zeitraum: alles als ein Abschnitt)
     const groups = n ? ds.map(d => ({ d, stops: route.filter(s => effDay(s, n) === d.i) })).filter(g => g.stops.length || jHasContent(journal()[addDaysIso(t.start, g.d.i - 1)]))
                      : [{ d: null, stops: route }];
@@ -2569,16 +2656,22 @@ async function playTrip(){
       const e = date ? journal()[date] : null;
       const p = g.d ? dayPlace(g.d.i, n) : null, wxe = p && date && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
       const quote = e?.text?.trim() ? (e.text.trim().length > 110 ? e.text.trim().slice(0, 110).replace(/\s\S*$/, '') + ' …' : e.text.trim()) : '';
-      plBanner(g.d ? `Tag ${g.d.i} <span style="font-size:.6em;color:var(--gold2)">${esc(g.d.date)}</span> ${e?.mood || ''}` : esc(tripTitle(t)),
-        [g.stops.map(s => esc(s.name)).slice(0, 4).join(' · '), w ? `${w.icon} ${w.main}` : ''].filter(Boolean).join(' &nbsp; '), quote && esc(quote));
+      // Wege der Vortage etwas zurücknehmen, damit der neue Tag hervorsticht
+      dayLayers.forEach(dl => dl.eachLayer(l => l.setStyle?.({ opacity: l.options.plCasing ? .25 : .45 })));
+      const dayLayer = L.layerGroup().addTo(P.layer); dayLayers.push(dayLayer);
       // Kamera auf den Tag (inkl. Anreise vom Vortag)
       const first = route.indexOf(g.stops[0]);
       const view = (first > 0 ? [route[first - 1]] : []).concat(g.stops);
-      if (view.length) await plFly(L.latLngBounds(view.map(s => [s.lat, s.lon])), token, g.stops.length > 1 ? 15 : 12);
+      const bounds = view.length ? L.latLngBounds(view.map(s => [s.lat, s.lon])) : null;
+      if (g.d) await plDayTransition(g, gi, groups, bounds, token);       // Nacht → Tagestitel → Sonnenaufgang
+      else if (bounds) await plFly(bounds, token, 13);
+      P.skip = false;
+      plBanner(g.d ? `Tag ${g.d.i} <span style="font-size:.6em;color:var(--gold2)">${esc(g.d.date)}</span> ${e?.mood || ''}` : esc(tripTitle(t)),
+        [g.stops.map(s => esc(s.name)).slice(0, 4).join(' · '), w ? `${w.icon} ${w.main}` : ''].filter(Boolean).join(' &nbsp; '), quote && esc(quote));
       // Wege des Tages zeichnen, Stopps nacheinander „aufploppen“ lassen
       for (const s of g.stops) {
         const leg = legs.find(l => l.b === s || l.b?.id === s.id);
-        if (leg) await plLeg(leg, colorOf(s), token);
+        if (leg) await plLeg(leg, colorOf(s), token, dayLayer);
         if (route.indexOf(s) > 0) plStopPin(s, numOf[s.id], colorOf(s));
         await pwait(500, token);
       }
@@ -2588,6 +2681,8 @@ async function playTrip(){
       await pwait(400, token);
     }
     // Abspann
+    plResetFx();
+    dayLayers.forEach(dl => dl.eachLayer(l => l.setStyle?.({ opacity: l.options.plCasing ? .55 : 1 })));   // ganze Route wieder kräftig
     plDots(groups.length, groups.length);
     map.flyToBounds(L.latLngBounds(route.map(s => [s.lat, s.lon])), { padding: [80, 80], duration: 1.6 / P.speed });
     const km = legs.reduce((sum, l) => sum + (l.dist || 0), 0);
@@ -2611,6 +2706,7 @@ function stopPlayer(){
   P.run++; P.ended = false;
   if (P.rec && P.rec.state !== 'inactive') P.rec.stop();
   musicStop(true);
+  plResetFx();
   $('#tripPlayer').hidden = true;
   ['#plBanner', '#plCard'].forEach(s => plShow(s, false));
   $('#plPhotos').innerHTML = '';
