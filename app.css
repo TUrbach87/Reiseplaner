@@ -1547,3 +1547,21 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 :root[data-light] .leaflet-control-attribution a{color:var(--ink)!important}
 :root[data-light] .leaflet-control-attribution.mini::before{color:var(--ink)}
 :root[data-theme^="atelier"] .leaflet-bottom.leaflet-right .leaflet-control-attribution{border-top-left-radius:10px}
+/* 3-Spalten-Ansicht (großer Bildschirm): Planung | Karte | Wichtiges */
+.side3{display:none}
+#colsBtn{display:none}
+@media (min-width:1280px){#colsBtn{display:inline-flex}}
+#colsBtn.on{border-color:var(--gold);color:var(--gold2);background:var(--goldbg)}
+body.cols3 .app{grid-template-columns:524px 1fr 380px}
+body.cols3 .side3{display:block;overflow-y:auto;background:var(--panel);border-right:0;border-left:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+body.cols3 .side3 section[data-pane="info"]{border-top:1px solid var(--line)}
+body.cols3 .side3 section.iv-hide{display:none}
+.s3-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:18px 22px 12px;background:var(--panel)}
+.s3-head .brand{flex:1}
+.s3-close{padding:6px 9px;border-radius:10px}
+body.cols3 .rt[data-pane="info"]{display:none}
+body.playing.cols3 .app{grid-template-columns:0 1fr 0}
+body.playing .side3{display:none!important}
+:root[data-theme^="atelier"] body.cols3 .side3{border-left:0;box-shadow:-1px 0 0 var(--line)}
+@media (min-width:1600px){body.cols3 .app{grid-template-columns:524px 1fr 420px}}
+.day-head{flex-wrap:wrap;row-gap:6px}

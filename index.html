@@ -23,10 +23,10 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
 </script>
 <script>
 // Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
-try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=55"><\/script>'); } } catch {}
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=56"><\/script>'); } } catch {}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<link rel="stylesheet" href="app.css?v=55">
+<link rel="stylesheet" href="app.css?v=56">
 </head>
 <body>
 <div class="app">
@@ -56,6 +56,7 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
         <button class="back hb" id="playBtn" title="Reise als Film abspielen"><i class="ti ti-player-play" aria-hidden="true"></i><span>Film</span></button>
         <button class="back hb" id="calBtn" title="Reise in den Kalender übertragen"><i class="ti ti-calendar-plus" aria-hidden="true"></i><span>Kalender</span></button>
         <button class="back hb" id="calcBtn" title="Geld umrechnen"><i class="ti ti-calculator" aria-hidden="true"></i><span>Rechner</span></button>
+        <button class="back hb" id="colsBtn" title="3-Spalten-Ansicht für große Bildschirme ein- oder ausschalten"><i class="ti ti-layout-columns" aria-hidden="true"></i><span>Spalten</span></button>
         <button class="back hb" id="editTrip" title="Reise bearbeiten (Name, Land, Zeitraum, Titelbild)"><i class="ti ti-pencil" aria-hidden="true"></i><span>Bearbeiten</span></button>
       </span>
     </div>
@@ -412,6 +413,9 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </aside>
 <div id="map"></div>
+<aside id="side3" class="side3" hidden aria-label="Auf einen Blick">
+  <div class="s3-head"><span class="brand">Auf einen Blick</span><button type="button" class="s3-close" id="s3Close" title="Zurück zur 2-Spalten-Ansicht"><i class="ti ti-layout-sidebar-right-collapse" aria-hidden="true"></i></button></div>
+</aside>
 </div>
 <!-- Abspieler: Reise als Film -->
 <div class="player" id="tripPlayer" hidden>
@@ -954,6 +958,6 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
-<script defer src="app.js?v=55"></script>
+<script defer src="app.js?v=56"></script>
 </body>
 </html>

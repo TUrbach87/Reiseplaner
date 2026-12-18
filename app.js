@@ -3965,6 +3965,7 @@ const PANES = ['stays', 'flight', 'plan', 'ideas', 'notes', 'budget', 'pack', 'j
 let curPane = PANES.includes(localStorage.getItem('reiseplaner.pane')) ? localStorage.getItem('reiseplaner.pane') : 'plan';
 function showPane(p){
   if (!PANES.includes(p)) p = 'plan';
+  if (p === 'info' && cols3On) { if (state) renderInfo(); return; }   // 3-Spalten-Ansicht: Wichtiges steht schon rechts
   if (p !== 'notes' && typeof ntEdit !== 'undefined' && ntEdit && ntDirty) saveNote();
   if (p === 'info' && state && typeof renderInfo === 'function') setTimeout(renderInfo, 0);
   const changed = p !== curPane;
@@ -4669,7 +4670,7 @@ $('#colFromPlan').onclick = () => {
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); renderDeadlines(); if (curPane === 'info') renderInfo(); updateEventChips(); renderEventMarkers(); renderTime(); renderBudgetDaily();
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); renderDeadlines(); if (curPane === 'info' || cols3On) renderInfo(); updateEventChips(); renderEventMarkers(); renderTime(); renderBudgetDaily();
       if (state.start && state.end) { const tr = state; Promise.all([...new Set([state.start.slice(0, 4), state.end.slice(0, 4)])].map(y => loadHolidays(state.country, y))).then(() => { if (state === tr) updateHolChips(); }); } setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
 }
 
@@ -6886,7 +6887,9 @@ const INFO_TILES = [
   ['sosSec', 'first-aid-kit', ['Notfall', 'Emergency']], ['phrSec', 'language', ['Sprachführer', 'Phrases']], ['safeSec', 'lock', ['Doku-Safe', 'Document safe']]];
 let infoView = localStorage.getItem('reiseplaner.infoView') || '';
 function applyInfoView(){
-  INFO_TILES.forEach(([id]) => $('#' + id)?.classList.toggle('iv-hide', infoView !== id));
+  // 3-Spalten-Ansicht: ohne gewählte Kachel alle Bereiche untereinander zeigen
+  const all = cols3On && !infoView;
+  INFO_TILES.forEach(([id]) => $('#' + id)?.classList.toggle('iv-hide', !all && infoView !== id));
   $('#infoTiles').hidden = !!infoView; $('#infoBack').hidden = !infoView;
   const t = INFO_TILES.find(x => x[0] === infoView);
   $('#infoBackT').textContent = t ? L2(...t[2]) : '';
@@ -6895,7 +6898,7 @@ function showInfo(id, focus){
   if (curPane !== 'info') showPane('info');
   infoView = id || ''; localStorage.setItem('reiseplaner.infoView', infoView);
   applyInfoView(); renderInfoNav();
-  ($('#pane-wrap') || $('#sheet'))?.scrollTo?.({ top: 0 });
+  if (!cols3On) ($('#pane-wrap') || $('#sheet'))?.scrollTo?.({ top: 0 });
   document.querySelector('section[data-pane="info"]:not(.iv-hide)')?.scrollIntoView({ block: 'start' });
   if (focus) setTimeout(() => $(focus)?.focus(), 80);
 }
@@ -8513,6 +8516,38 @@ async function handleShare(p){
   renderPending();
   if (trips.length === 1) openTrip(trips[0].id);         // nur eine Reise: gleich dorthin
 }
+
+// ---------- 3-Spalten-Ansicht (großer Bildschirm) ----------
+// Rechts neben der Karte steht dauerhaft „Wichtiges“; die Abschnitte werden dafür in die dritte Spalte umgehängt.
+var cols3On = false;
+const COLS3 = 'reiseplaner.cols3', COLS3_MIN = 1280;
+const infoSecs = () => [...document.querySelectorAll('section[data-pane="info"]')];
+function applyCols3(){
+  const pref = localStorage.getItem(COLS3) === '1', want = pref && innerWidth >= COLS3_MIN;
+  $('#colsBtn')?.classList.toggle('on', pref);
+  $('#colsBtn')?.setAttribute('aria-pressed', pref);
+  if (want === cols3On) return;
+  cols3On = want;
+  document.body.classList.toggle('cols3', want);
+  const s3 = $('#side3'); s3.hidden = !want;
+  if (want) {
+    infoSecs().forEach(s => s3.appendChild(s));
+    if (curPane === 'info') showPane('plan');
+    if (state) renderInfo();
+  } else {
+    const anchor = $('#japanSec'); infoSecs().forEach(s => anchor.before(s));
+  }
+  setTimeout(() => map.invalidateSize(), 80);
+}
+$('#colsBtn').onclick = () => {
+  const on = localStorage.getItem(COLS3) !== '1';
+  localStorage.setItem(COLS3, on ? '1' : '0'); applyCols3();
+  if (on && innerWidth < COLS3_MIN) toast(L2('Die 3-Spalten-Ansicht erscheint, sobald das Fenster breit genug ist (ab 1280 Pixel).', 'The 3-column view appears once the window is wide enough (1280 px or more).'));
+  else toast(on ? L2('3-Spalten-Ansicht an', '3-column view on') : L2('3-Spalten-Ansicht aus', '3-column view off'));
+};
+$('#s3Close').onclick = () => { localStorage.setItem(COLS3, '0'); applyCols3(); };
+addEventListener('resize', () => { clearTimeout(applyCols3.t); applyCols3.t = setTimeout(applyCols3, 150); });
+applyCols3();
 
 // ---------- Start ----------
 const sharedParams = new URLSearchParams(location.search);
