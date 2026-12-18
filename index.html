@@ -201,6 +201,11 @@ body{font-variant-numeric:lining-nums}
 .hero-top{display:flex;justify-content:space-between;align-items:center;margin:-8px -8px 10px}
 .hero-top .back{border:0;padding:6px 10px;font-size:12px;color:var(--gold);background:rgba(11,17,32,.45);border-radius:999px}
 .hero-top .back:hover{color:var(--gold2);background:rgba(11,17,32,.7)}
+/* Kopfzeile: Symbole mit Mini-Beschriftung darunter */
+.hero-top .hb{flex-direction:column;gap:2px;padding:5px 8px 4px;border-radius:11px;min-width:50px;justify-content:center;line-height:1}
+.hero-top .hb .ti{font-size:17px}
+.hero-top .hb span{font-size:9.5px;letter-spacing:.02em}
+.hero-acts{display:flex;gap:5px}
 .hero.has-img{background:linear-gradient(180deg,rgba(11,17,32,.15) 0%,rgba(14,22,40,.55) 45%,rgba(14,22,40,.92) 75%,var(--panel) 100%),var(--img) center/cover}
 .hero.has-img h1{margin-top:84px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .hero.has-img .dates{color:#c9cfdb;text-shadow:0 1px 8px rgba(0,0,0,.7)}
@@ -283,7 +288,7 @@ aside{display:flex;align-items:flex-start}
 aside[data-pane] section[data-pane]{display:none}
 aside[data-pane="stays"] section[data-pane="stays"],aside[data-pane="flight"] section[data-pane="flight"],aside[data-pane="plan"] section[data-pane="plan"],
 aside[data-pane="ideas"] section[data-pane="ideas"],aside[data-pane="budget"] section[data-pane="budget"],aside[data-pane="pack"] section[data-pane="pack"],
-aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"]{display:block}
+aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"],aside[data-pane="notes"] section[data-pane="notes"]{display:block}
 aside section[data-pane]{border-top:1px solid var(--line)}
 #journalSec:not(.no-dates) #jEmpty{display:none}
 #journalSec.no-dates>:not(.sec-title):not(#jEmpty){display:none}
@@ -427,6 +432,52 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .colpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#8a2333;border:2.5px solid #e0505f;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .colpin.open{background:#141d33;color:#ff9aa8;border-style:dashed}
 .colpin .ti{font-size:16px}
+/* Notizen */
+.nt-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.nt-top .gold-btn{flex:none}
+.nt-find{position:relative;flex:1;min-width:0}
+.nt-find .ti{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.nt-find input{padding:8px 10px 8px 32px;font-size:13px}
+.nt-item{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.nt-item:hover{border-color:var(--gold)}
+.nt-item>.ti{color:var(--gold);font-size:20px;margin-top:2px}
+.nt-item .tx{flex:1;min-width:0}
+.nt-item b{display:block;font-family:var(--serif);font-weight:500;font-size:16px;color:var(--head);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nt-item small{display:block;color:var(--faint);font-size:12px;line-height:1.4;max-height:2.8em;overflow:hidden}
+.nt-item .dt{font-size:11px;color:var(--faint);white-space:nowrap}
+.nt-ed-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nt-ed-top button{font-size:12.5px;padding:6px 10px;border-radius:999px}
+.nt-state{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.nt-state.ok{color:#5fd083}
+.nt-title{font-family:var(--serif);font-size:18px;padding:9px 12px;margin-bottom:8px}
+.nt-tb{display:flex;flex-wrap:wrap;gap:3px;align-items:center;background:var(--field);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:5px;position:sticky;top:0;z-index:3}
+.nt-tb button,.nt-tb label.btn{min-width:30px;height:30px;padding:0 7px;justify-content:center;border:0;border-radius:7px;font-size:14px;color:var(--muted)}
+.nt-tb button:hover,.nt-tb label.btn:hover{background:var(--card2);color:var(--ink)}
+.nt-tb button.on{background:var(--goldbg);color:var(--gold2)}
+.nt-tb .ti{font-size:17px}
+.nt-tb select{width:auto;padding:4px 6px;font-size:12.5px;border-radius:7px;height:30px}
+.nt-tb .sep{width:1px;height:20px;background:var(--line2);margin:0 3px}
+.nt-body{min-height:220px;background:var(--panel);border:1px solid var(--line);border-radius:0 0 10px 10px;padding:12px 14px;line-height:1.6;font-size:14.5px;color:var(--ink);outline:none;overflow-wrap:anywhere}
+.nt-body:focus{border-color:var(--gold)}
+.nt-body:empty::before{content:attr(data-ph);color:var(--ph)}
+.nt-body h3{font-family:var(--serif);font-weight:500;font-size:19px;margin:8px 0 4px;color:var(--head)}
+.nt-body ol,.nt-body ul{margin:4px 0;padding-left:24px}
+.nt-body img{max-width:100%;border-radius:8px;display:block;margin:6px 0}
+.nt-body p{margin:0 0 6px}
+/* Videos im Tagebuch */
+.jd-videos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.jd-videos .vd{position:relative;width:86px;height:64px;border-radius:9px;overflow:hidden;background:#000 center/cover;border:1px solid var(--line2);padding:0;display:grid;place-items:center;color:#fff}
+.jd-videos .vd .ti{font-size:24px;filter:drop-shadow(0 1px 4px #000)}
+.jd-videos .vd small{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;padding:2px 4px;background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jd-videos .vd .lk{position:absolute;top:3px;right:3px;font-size:11px;background:rgba(0,0,0,.6);border-radius:5px;padding:1px 3px}
+.jd-videos .vd.away{opacity:.75}
+.jd-videos .addvd{width:86px;height:64px;border:1.5px dashed var(--line2);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--faint);cursor:pointer;padding:0;background:none;text-transform:none;letter-spacing:0;margin:0}
+.jd-videos .addvd:hover{border-color:var(--gold);color:var(--gold2)}
+.jd-videos .addvd .ti{font-size:18px}
+#vdDlg .dlg-bar{flex-wrap:wrap;row-gap:8px}
+#vdDlg .dlg-bar .btn,#vdDlg .dlg-bar button{padding:8px 11px}
+#vdPlayer{width:100%;max-height:60vh;border-radius:12px;background:#000;display:block}
+.vd-away{padding:24px 14px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5;background:var(--card);border-radius:12px}
 /* Punkte unter der Wischreihe (nur Handy) */
 .tile-dots{display:none}
 .tile-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:transparent;transition:background .2s,transform .2s}
@@ -1039,6 +1090,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <button type="button" class="rt" data-pane="flight"><i class="ti ti-plane" aria-hidden="true"></i><span>Flug</span><em class="rt-n" id="rtFlight"></em></button>
     <button type="button" class="rt" data-pane="plan"><i class="ti ti-map-2" aria-hidden="true"></i><span>Reiseplan</span><em class="rt-n" id="rtPlan"></em></button>
     <button type="button" class="rt" data-pane="ideas"><i class="ti ti-list-check" aria-hidden="true"></i><span>Merkliste</span><em class="rt-n" id="rtIdeas"></em></button>
+    <button type="button" class="rt" data-pane="notes"><i class="ti ti-notes" aria-hidden="true"></i><span>Notizen</span><em class="rt-n" id="rtNotes"></em></button>
     <button type="button" class="rt" data-pane="budget"><i class="ti ti-cash-banknote" aria-hidden="true"></i><span>Budget</span></button>
     <button type="button" class="rt" data-pane="pack"><i class="ti ti-luggage" aria-hidden="true"></i><span>Packliste</span><em class="rt-n" id="rtPack"></em></button>
     <button type="button" class="rt" data-pane="journal"><i class="ti ti-book" aria-hidden="true"></i><span>Tagebuch</span></button>
@@ -1048,11 +1100,11 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
   <div class="pane-wrap">
   <div class="hero">
     <div class="hero-top">
-      <button class="back" id="back"><i class="ti ti-arrow-left" aria-hidden="true"></i>Meine Reisen</button>
+      <button class="back hb" id="back" title="Zurück zu meinen Reisen"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Reisen</span></button>
       <span class="hero-acts">
-        <button class="back" id="playBtn" title="Reise als Film abspielen"><i class="ti ti-player-play" aria-hidden="true"></i>Abspielen</button>
-        <button class="back" id="calBtn" title="Reise in den Kalender übertragen"><i class="ti ti-calendar-plus" aria-hidden="true"></i>Kalender</button>
-        <button class="back" id="editTrip"><i class="ti ti-pencil" aria-hidden="true"></i>Bearbeiten</button>
+        <button class="back hb" id="playBtn" title="Reise als Film abspielen"><i class="ti ti-player-play" aria-hidden="true"></i><span>Film</span></button>
+        <button class="back hb" id="calBtn" title="Reise in den Kalender übertragen"><i class="ti ti-calendar-plus" aria-hidden="true"></i><span>Kalender</span></button>
+        <button class="back hb" id="editTrip" title="Reise bearbeiten (Name, Land, Zeitraum, Titelbild)"><i class="ti ti-pencil" aria-hidden="true"></i><span>Bearbeiten</span></button>
       </span>
     </div>
     <h1 id="hCountry">Reise</h1>
@@ -1095,7 +1147,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <div class="sec-title">Entdecken</div>
     <form class="search" id="searchForm">
       <i class="ti ti-search" aria-hidden="true"></i>
-      <input id="q" placeholder="Ort suchen oder TikTok-Link einfügen" autocomplete="off">
+      <input id="q" placeholder="Ort, Koordinaten oder TikTok-Link" autocomplete="off">
       <button class="primary" type="submit">Suchen</button>
     </form>
     <ul class="results" id="results"></ul>
@@ -1181,6 +1233,43 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     </div>
     <p class="j-note">Fotos landen anhand ihres Aufnahmedatums automatisch beim richtigen Tag.</p>
     <div id="jDays"></div>
+  </section>
+
+  <!-- Notizen: allgemeine Notizen mit Thema und kleinem Textprogramm -->
+  <section data-pane="notes" id="notesSec">
+    <div class="sec-title"><span>Notizen</span><span id="ntSum"></span></div>
+    <div id="ntListView">
+      <div class="nt-top">
+        <button type="button" class="gold-btn" id="ntNew"><i class="ti ti-plus" aria-hidden="true"></i>Neue Notiz</button>
+        <div class="nt-find"><i class="ti ti-search" aria-hidden="true"></i><input id="ntFind" type="search" placeholder="Notizen durchsuchen" aria-label="Notizen durchsuchen"></div>
+      </div>
+      <div id="ntList"></div>
+    </div>
+    <div class="nt-ed" id="ntEd" hidden>
+      <div class="nt-ed-top"><button type="button" id="ntBack"><i class="ti ti-arrow-left" aria-hidden="true"></i>Alle Notizen</button><span class="nt-state" id="ntState"></span></div>
+      <input id="ntTitle" class="nt-title" placeholder="Thema, z. B. Zugfahrt Rom → Florenz" maxlength="120" aria-label="Thema">
+      <div class="nt-tb" id="ntTb" role="toolbar" aria-label="Formatierung">
+        <button type="button" data-cmd="bold" title="Fett (Strg+B)" aria-label="Fett"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="Kursiv (Strg+I)" aria-label="Kursiv"><i style="font-family:Georgia,serif">I</i></button>
+        <button type="button" data-cmd="underline" title="Unterstrichen (Strg+U)" aria-label="Unterstrichen"><u>U</u></button>
+        <button type="button" data-cmd="strikeThrough" title="Durchgestrichen" aria-label="Durchgestrichen"><s>S</s></button>
+        <span class="sep"></span>
+        <select id="ntSize" title="Schriftgröße" aria-label="Schriftgröße"><option value="2">Klein</option><option value="3" selected>Normal</option><option value="5">Groß</option><option value="6">Sehr groß</option></select>
+        <button type="button" data-cmd="h3" title="Überschrift" aria-label="Überschrift">H</button>
+        <span class="sep"></span>
+        <button type="button" data-cmd="insertOrderedList" title="Nummerierte Liste (1., 2., 3.)" aria-label="Nummerierte Liste"><i class="ti ti-list-numbers" aria-hidden="true"></i></button>
+        <button type="button" data-cmd="insertUnorderedList" title="Aufzählung mit Punkten" aria-label="Aufzählung"><i class="ti ti-list" aria-hidden="true"></i></button>
+        <button type="button" data-ins="→ " title="Pfeil einfügen" aria-label="Pfeil einfügen">→</button>
+        <button type="button" data-ins="✓ " title="Haken einfügen" aria-label="Haken einfügen">✓</button>
+        <span class="sep"></span>
+        <label class="btn nt-ph" title="Foto einfügen"><input type="file" id="ntPhoto" accept="image/*" hidden><i class="ti ti-photo-plus" aria-hidden="true"></i></label>
+        <button type="button" data-cmd="removeFormat" title="Formatierung entfernen" aria-label="Formatierung entfernen"><i class="ti ti-clear-formatting" aria-hidden="true"></i></button>
+        <button type="button" data-cmd="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><i class="ti ti-arrow-back-up" aria-hidden="true"></i></button>
+        <button type="button" data-cmd="redo" title="Wiederholen" aria-label="Wiederholen"><i class="ti ti-arrow-forward-up" aria-hidden="true"></i></button>
+      </div>
+      <div class="nt-body" id="ntBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notiz" data-ph="Hier schreiben …"></div>
+      <div class="dlg-bar" style="margin-top:10px"><button type="button" class="danger-btn" id="ntDel"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button><span class="sp"></span><button type="button" class="primary" id="ntSave"><i class="ti ti-device-floppy" aria-hidden="true"></i>Speichern</button></div>
+    </div>
   </section>
 
   <!-- Sammlung: Gullideckel-Karten, Stempel, Goshuin … -->
@@ -1367,6 +1456,19 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <div><label for="colNote">Notiz</label><input id="colNote" maxlength="300" placeholder="z. B. Ausgabe nur 9–17 Uhr, Stempel am Ticketschalter"></div>
       <div class="dlg-err" id="colErr"></div>
       <div class="dlg-bar" style="margin-top:12px"><button type="button" class="danger-btn" id="colDel"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button><span class="sp"></span><button type="button" id="colClose">Abbrechen</button><button type="button" class="primary" id="colSave">Speichern</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: Video aus dem Tagebuch -->
+<div class="modal" id="vdDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-movie" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Video <small class="dlg-sub" id="vdFor"></small></h2>
+      <div id="vdBox" style="margin-top:8px"></div>
+      <label for="vdLink" style="margin-top:12px">Link für alle Geräte (optional)</label>
+      <input id="vdLink" inputmode="url" placeholder="https://photos.app.goo.gl/… oder YouTube-Link">
+      <div class="dlg-bar" style="margin-top:12px"><button type="button" class="danger-btn" id="vdDel"><i class="ti ti-trash" aria-hidden="true"></i>Entfernen</button><a class="btn" id="vdDown"><i class="ti ti-download" aria-hidden="true"></i>Speichern</a><span class="sp"></span><button type="button" id="vdClose">Schließen</button><button type="button" class="primary" id="vdSave">Übernehmen</button></div>
     </div>
   </div>
 </div>
@@ -2006,6 +2108,9 @@ $('#searchForm').onsubmit = async e => {
   }
   ul.innerHTML = '<li>Suche …</li>';
   searchLayer.clearLayers();
+  // Koordinaten statt Ortsname? (z. B. „41.8902, 12.4922“ oder „41°53'24.7"N 12°29'32.0"E“)
+  const co = parseCoords(q);
+  if (co) { showCoordResult(co, ul); return; }
   try {
     const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&namedetails=1&extratags=1&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
     const d = await r.json();
@@ -2129,6 +2234,50 @@ async function translateStops(){
 const transLine = s => s.local && s.local.toLowerCase() !== s.name.toLowerCase() ? `${ti('language')} <span>Original: ${esc(s.local)}</span>`
   : s.trans ? `${ti('language')} <span>Deutsch: ${esc(s.trans)}</span>`
   : s.localMt ? `${ti('language')} <span>${esc(langName(state.country))}: ${esc(s.localMt)}</span>` : '';
+
+// ---------- Koordinaten in der Suche ----------
+// Dezimal („41.8902, 12.4922“, „41,8902 12,4922“) oder Grad/Minuten/Sekunden mit N/S/O/W (wie aus Google Maps kopiert)
+function parseCoords(q){
+  const t = String(q).trim().replace(/[′’']/g, "'").replace(/[″”]/g, '"');
+  let m = /^(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)$/.exec(t);
+  if (m) {
+    const lat = parseFloat(m[1].replace(',', '.')), lon = parseFloat(m[2].replace(',', '.'));
+    return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (String(m[1]).match(/[.,]/) || String(m[2]).match(/[.,]/)) ? { lat, lon } : null;
+  }
+  const part = '(\\d{1,3})\\s*°\\s*(?:(\\d{1,2}(?:[.,]\\d+)?)\\s*\'\\s*)?(?:(\\d{1,2}(?:[.,]\\d+)?)\\s*"\\s*)?([NSEOW])';
+  m = new RegExp('^' + part + '[\\s,;]+' + part + '$', 'i').exec(t);
+  if (m) {
+    const v = (d, mi, se, h) => { let x = +d + (parseFloat((mi || '0').replace(',', '.')) / 60) + (parseFloat((se || '0').replace(',', '.')) / 3600); return /[SW]/i.test(h) ? -x : x; };
+    let a = v(m[1], m[2], m[3], m[4]), b = v(m[5], m[6], m[7], m[8]);
+    if (/[EOW]/i.test(m[4])) [a, b] = [b, a];                                       // Reihenfolge „Länge, Breite“
+    return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: a, lon: b } : null;
+  }
+  return null;
+}
+async function showCoordResult(co, ul){
+  const ll = [Math.round(co.lat * 1e6) / 1e6, Math.round(co.lon * 1e6) / 1e6];
+  const cm = L.circleMarker(ll, { radius: 11, color: '#fff', fillColor: '#ff2e6a', fillOpacity: .75, weight: 3 }).addTo(searchLayer);
+  map.flyTo(ll, 16);
+  ul.innerHTML = '';
+  const li = document.createElement('li');
+  li.innerHTML = `<span><b style="font-weight:500">${ti('map-pin')} ${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}</b><small class="co-name">Ort wird bestimmt …</small></span>
+    <button type="button" class="mk" title="Auf die Merkliste" aria-label="Auf die Merkliste">${ti('bookmark')}</button><button type="button" class="add">${ti('plus', esc(targetLabel()))}</button>`;
+  ul.appendChild(li);
+  let name = `Punkt ${ll[0].toFixed(4)}, ${ll[1].toFixed(4)}`, where = '', sym = null;
+  try {
+    const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=18&namedetails=1&accept-language=de&lat=${ll[0]}&lon=${ll[1]}`)).json();
+    if (d && !d.error) {
+      if (d.name) name = d.name;
+      where = (d.display_name || '').split(',').map(x => x.trim()).filter(x => x && x !== d.name).slice(0, 3).join(', ');
+      sym = osmIcon(d.category, d.type);
+    }
+  } catch {}
+  if (!li.isConnected) return;
+  li.querySelector('.co-name').textContent = (name.startsWith('Punkt ') ? 'Kein benannter Ort – ' : name + ' · ') + (where || 'Koordinaten');
+  cm.bindTooltip(esc(name)).openTooltip();
+  li.querySelector('.mk').onclick = () => remember(name, ll[0], ll[1], where.split(',')[0] || '', sym);
+  li.querySelector('.add').onclick = () => { addStop(name, ll[0], ll[1], sym ? { icon: sym } : {}); ul.innerHTML = ''; searchLayer.clearLayers(); $('#q').value = ''; };
+}
 
 // ---------- Stopps ----------
 function addStop(name, lat, lon, extra = {}){
@@ -3424,10 +3573,11 @@ $('#budAdd').onclick = async () => {
 const MOODS = ['😍', '🙂', '😐', '😕', '😫'];
 const journal = () => (state.journal ||= {});
 const jEntry = date => (journal()[date] ||= { text: '', mood: '', photos: [] });
-const jHasContent = e => e && (e.text?.trim() || e.mood || e.photos?.length);
+const jHasContent = e => e && (e.text?.trim() || e.mood || e.photos?.length || e.videos?.length);
 const photoUrls = {};
 // Alle Fotos einer Reise: Tagebuch + Sammlung (Gullideckel-Karten, Stempel …)
-const tripPhotoIds = t => [...Object.values(t.journal || {}).flatMap(e => (e.photos || []).map(p => p.id)), ...(t.collect || []).flatMap(c => c.photo ? [c.photo] : [])];
+const tripPhotoIds = t => [...Object.values(t.journal || {}).flatMap(e => (e.photos || []).map(p => p.id)), ...(t.collect || []).flatMap(c => c.photo ? [c.photo] : []),
+  ...(t.notes || []).flatMap(n => [...String(n.html || '').matchAll(/data-ph="([\w-]{1,40})"/g)].map(m => m[1]))];
 async function photoUrl(id){
   if (photoUrls[id]) return photoUrls[id];
   let b = null; try { b = await idb.get('ph-' + id); } catch {}
@@ -3510,8 +3660,9 @@ function renderJournal(){
   $('#journalSec').classList.toggle('no-dates', !n);
   if (!n) { $('#jSum').textContent = ''; return; }
   let texts = 0, photos = 0;
-  Object.values(journal()).forEach(e => { if (e.text?.trim()) texts++; photos += e.photos?.length || 0; });
-  $('#jSum').textContent = texts || photos ? `${texts} ${texts === 1 ? 'Eintrag' : 'Einträge'} · ${photos} ${photos === 1 ? 'Foto' : 'Fotos'}` : '';
+  let vids = 0;
+  Object.values(journal()).forEach(e => { if (e.text?.trim()) texts++; photos += e.photos?.length || 0; vids += e.videos?.length || 0; });
+  $('#jSum').textContent = texts || photos || vids ? `${texts} ${texts === 1 ? 'Eintrag' : 'Einträge'} · ${photos} ${photos === 1 ? 'Foto' : 'Fotos'}${vids ? ` · ${vids} ${vids === 1 ? 'Video' : 'Videos'}` : ''}` : '';
   box.innerHTML = '';
   ds.forEach(d => {
     const date = addDaysIso(state.start, d.i - 1), e = journal()[date];
@@ -3544,12 +3695,108 @@ function renderJournal(){
       });
       grid.insertAdjacentHTML('beforeend', `<label class="addph"><input type="file" accept="image/*" multiple hidden><span>${ti('camera-plus')}Fotos</span></label>`);
       grid.querySelector('.addph input').onchange = ev => { addPhotos(ev.target.files, date); ev.target.value = ''; };
+      // Videos: Datei bleibt auf diesem Gerät, dazu optional ein Link (z. B. Google Fotos/YouTube) für alle Geräte
+      const vb = document.createElement('div'); vb.className = 'jd-videos';
+      (en.videos || []).forEach((v, k) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'vd'; b.title = v.name || 'Video';
+        if (v.thumb) b.style.backgroundImage = `url("${v.thumb}")`;
+        b.innerHTML = `${ti('player-play')}${v.link ? `<span class="lk">${ti('link')}</span>` : ''}<small>${esc(v.name || 'Video')}${v.dur ? ' · ' + fmtDur(v.dur) : ''}</small>`;
+        idb.get('vd-' + v.id).then(bl => { if (!bl && !v.link) b.classList.add('away'); }).catch(() => {});
+        b.onclick = () => openVideoItem(date, k);
+        vb.appendChild(b);
+      });
+      vb.insertAdjacentHTML('beforeend', `<label class="addvd"><input type="file" accept="video/*" multiple hidden>${ti('video-plus')}Video</label><button type="button" class="addvd lnk">${ti('link-plus')}Video-Link</button>`);
+      vb.querySelector('.addvd input').onchange = ev => { addVideos(ev.target.files, date); ev.target.value = ''; };
+      vb.querySelector('.addvd.lnk').onclick = () => addVideoLink(date);
+      card.appendChild(vb);
     }
     card.dataset.date = date;
     box.appendChild(card);
   });
 }
 const renderJSum = () => { const n = days().length; if (n) { let t = 0, p = 0; Object.values(journal()).forEach(e => { if (e.text?.trim()) t++; p += e.photos?.length || 0; }); $('#jSum').textContent = t || p ? `${t} ${t === 1 ? 'Eintrag' : 'Einträge'} · ${p} ${p === 1 ? 'Foto' : 'Fotos'}` : ''; } };
+
+// ---------- Videos im Tagebuch ----------
+const fmtDur = s => { s = Math.round(s); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+// Vorschaubild (kleines JPEG) aus dem Video – wird mit abgeglichen, damit andere Geräte es sehen
+function videoThumb(file){
+  return new Promise(res => {
+    const v = document.createElement('video'), u = URL.createObjectURL(file);
+    let done = false; const fin = r => { if (done) return; done = true; URL.revokeObjectURL(u); res(r); };
+    v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.src = u;
+    v.onloadedmetadata = () => { try { v.currentTime = Math.min(1, (v.duration || 2) / 3); } catch { fin({ dur: v.duration }); } };
+    v.onseeked = () => {
+      try {
+        const w = 240, h = Math.round(w * (v.videoHeight || 9) / (v.videoWidth || 16)), c = document.createElement('canvas');
+        c.width = w; c.height = h; c.getContext('2d').drawImage(v, 0, 0, w, h);
+        fin({ thumb: c.toDataURL('image/jpeg', .7), dur: v.duration });
+      } catch { fin({ dur: v.duration }); }
+    };
+    v.onerror = () => fin({});
+    setTimeout(() => fin({}), 10000);
+  });
+}
+async function addVideos(files, date){
+  const list = [...files].filter(f => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name));
+  if (!list.length) return;
+  toast(`${list.length} ${list.length === 1 ? 'Video wird' : 'Videos werden'} hinzugefügt …`);
+  let added = 0;
+  for (const f of list) {
+    try {
+      const id = uid(), info = await videoThumb(f);
+      await idb.set('vd-' + id, f);
+      const en = jEntry(date); (en.videos ||= []).push({ id, name: f.name.replace(/\.[^.]+$/, '').slice(0, 60), size: f.size, ts: Date.now(), ...(info.thumb && info.thumb.length < 90000 ? { thumb: info.thumb } : {}), ...(Number.isFinite(info.dur) ? { dur: Math.round(info.dur) } : {}) });
+      added++;
+    } catch (e) { toast(e?.name === 'QuotaExceededError' ? 'Kein Speicherplatz mehr für dieses Video auf dem Gerät.' : 'Ein Video ließ sich nicht speichern.', true); }
+  }
+  save(); renderJournal(); renderHomeIfVisible();
+  if (added) toast(`${added} ${added === 1 ? 'Video' : 'Videos'} hinzugefügt – liegt nur auf diesem Gerät. Tipp: Link (z. B. Google Fotos) ergänzen, dann klappt es überall.`);
+}
+const ytThumb = u => { const m = /(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/.exec(u || ''); return m ? `https://img.youtube.com/vi/${m[1]}/mqdefault.jpg` : ''; };
+function addVideoLink(date){
+  const link = prompt('Link zum Video (z. B. Google Fotos, YouTube, Dropbox):', 'https://');
+  if (!link || !/^https:\/\/\S+$/i.test(link.trim()) || link.trim() === 'https://') { if (link && link !== 'https://') toast('Bitte einen Link eingeben, der mit https:// beginnt.', true); return; }
+  const name = (prompt('Titel des Videos (optional):', '') || '').trim().slice(0, 60);
+  const en = jEntry(date); (en.videos ||= []).push({ id: uid(), name: name || 'Video', link: link.trim().slice(0, 500), ts: Date.now(), ...(ytThumb(link) ? { thumb: ytThumb(link) } : {}) });
+  save(); renderJournal();
+}
+let vdView = null;
+async function openVideoItem(date, k){
+  const v = jEntry(date).videos?.[k]; if (!v) return;
+  vdView = { date, k, v };
+  $('#vdFor').textContent = `${v.name || 'Video'}${v.dur ? ' · ' + fmtDur(v.dur) : ''}`;
+  $('#vdLink').value = v.link || '';
+  let bl = null; try { bl = await idb.get('vd-' + v.id); } catch {}
+  const box = $('#vdBox');
+  if (box.dataset.url) { URL.revokeObjectURL(box.dataset.url); delete box.dataset.url; }
+  if (bl) {
+    const u = URL.createObjectURL(bl); box.dataset.url = u;
+    box.innerHTML = `<video id="vdPlayer" controls playsinline src="${u}"></video>`;
+    $('#vdDown').hidden = false; $('#vdDown').href = u; $('#vdDown').download = (v.name || 'Video') + (bl.type.includes('quicktime') ? '.mov' : '.mp4');
+  } else {
+    box.innerHTML = `<div class="vd-away">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" style="max-width:100%;border-radius:10px;margin-bottom:10px">` : ''}${v.link
+      ? `${ti('link')} Dieses Video ist als Link gespeichert.<br><a class="btn gold-btn" style="margin-top:10px" href="${esc(v.link)}" target="_blank" rel="noopener">${ti('player-play')} Video öffnen</a>`
+      : `${ti('device-mobile')} Das Video liegt auf dem Gerät, auf dem es hinzugefügt wurde.<br>Trag dort einen Link ein (z. B. Google Fotos), dann kannst du es hier ansehen.`}</div>`;
+    $('#vdDown').hidden = true;
+  }
+  $('#vdDlg').hidden = false;
+}
+const closeVideoItem = () => { $('#vdBox').querySelector('video')?.pause(); $('#vdDlg').hidden = true; vdView = null; };
+$('#vdClose').onclick = closeVideoItem;
+$('#vdDlg').onclick = e => { if (e.target.id === 'vdDlg') closeVideoItem(); };
+$('#vdSave').onclick = () => {
+  if (!vdView) return;
+  const l = $('#vdLink').value.trim();
+  if (l && !/^https:\/\/\S+$/i.test(l)) { toast('Der Link muss mit https:// beginnen.', true); return; }
+  if (l) { vdView.v.link = l.slice(0, 500); if (!vdView.v.thumb && ytThumb(l)) vdView.v.thumb = ytThumb(l); } else delete vdView.v.link;
+  save(); closeVideoItem(); renderJournal();
+};
+$('#vdDel').onclick = async () => {
+  if (!vdView || !confirm('Dieses Video aus dem Tagebuch entfernen?')) return;
+  const en = jEntry(vdView.date); en.videos = en.videos.filter(x => x !== vdView.v);
+  try { await idb.del('vd-' + vdView.v.id); } catch {}
+  save(); closeVideoItem(); renderJournal();
+};
 
 // Fotoansicht – zeigt eine Liste von Fotos (aus einem Tag oder einer Gruppe auf der Karte)
 let phView = null;                                   // { items: [{ date, id }], k }
@@ -4150,7 +4397,11 @@ $('#jView').onclick = async () => {
 async function cleanupPhotos(){
   const used = new Set();
   trips.forEach(t => tripPhotoIds(t).forEach(id => used.add(id)));
-  try { for (const k of await idb.keys()) if (String(k).startsWith('ph-') && !used.has(k.slice(3))) await idb.del(k); } catch {}
+  const vids = new Set(trips.flatMap(t => Object.values(t.journal || {}).flatMap(e => (e.videos || []).map(v => v.id))));
+  try { for (const k of await idb.keys()) {
+    if (String(k).startsWith('ph-') && !used.has(k.slice(3))) await idb.del(k);
+    if (String(k).startsWith('vd-') && !vids.has(k.slice(3))) await idb.del(k);
+  } } catch {}
 }
 
 // ---------- Kostenaufteilung zwischen Mitreisenden ----------
@@ -5197,10 +5448,11 @@ sel.addEventListener('change', () => renderHero(days().length));
 })();
 
 // ---------- Kachelleiste: Bereiche der Reise ----------
-const PANES = ['stays', 'flight', 'plan', 'ideas', 'budget', 'pack', 'journal', 'collect', 'settings'];
+const PANES = ['stays', 'flight', 'plan', 'ideas', 'notes', 'budget', 'pack', 'journal', 'collect', 'settings'];
 let curPane = PANES.includes(localStorage.getItem('reiseplaner.pane')) ? localStorage.getItem('reiseplaner.pane') : 'plan';
 function showPane(p){
   if (!PANES.includes(p)) p = 'plan';
+  if (p !== 'notes' && typeof ntEdit !== 'undefined' && ntEdit && ntDirty) saveNote();
   const changed = p !== curPane;
   curPane = p; localStorage.setItem('reiseplaner.pane', p);
   $('#sheet').dataset.pane = p;
@@ -5230,6 +5482,7 @@ function updateRail(){
   $('#rtIdeas').textContent = (state.ideas || []).filter(i => !i.done).length || '';
   const pk = state.packing || [], open = pk.filter(p => !p.done).length;
   $('#rtPack').textContent = pk.length ? open || '✓' : '';
+  $('#rtNotes').textContent = (state.notes || []).length || '';
   const col = state.collect || [];
   $('#rtCollect').textContent = col.length ? col.filter(c => c.done).length || '' : '';
 }
@@ -5466,6 +5719,121 @@ $('#idForm').onsubmit = e => {
   remember(t); $('#idText').value = '';
 };
 
+// ---------- Notizen (Thema + kleines Textprogramm) ----------
+// Gespeichert wird bereinigtes HTML: nur Fett/Kursiv/Unterstrichen/Durchgestrichen, Größe, Überschrift, Listen, Absätze und Fotos (data-ph).
+function cleanNoteHtml(html){
+  const doc = new DOMParser().parseFromString(`<div>${String(html || '').slice(0, 200000)}</div>`, 'text/html');
+  const OK = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', H3: 'h3', H2: 'h3', H1: 'h3', P: 'p', DIV: 'div', BR: 'br', OL: 'ol', UL: 'ul', LI: 'li', FONT: 'font', SPAN: 'span', IMG: 'img' };
+  const walk = (node, out) => {
+    for (const ch of [...node.childNodes]) {
+      if (ch.nodeType === 3) { out.appendChild(document.createTextNode(ch.textContent)); continue; }
+      if (ch.nodeType !== 1) continue;
+      const tag = OK[ch.tagName];
+      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|SVG|MATH|NOSCRIPT|HEAD|TITLE|META|LINK)$/.test(ch.tagName)) continue;   // komplett weglassen
+      if (!tag) { walk(ch, out); continue; }                      // unbekannte Elemente: nur den Text behalten
+      if (tag === 'img') { const id = ch.getAttribute('data-ph'); if (/^[\w-]{1,40}$/.test(id || '')) { const im = document.createElement('img'); im.setAttribute('data-ph', id); out.appendChild(im); } continue; }
+      const el = document.createElement(tag);
+      if (tag === 'font') { const sz = ch.getAttribute('size'); if (/^[1-7]$/.test(sz || '')) el.setAttribute('size', sz); }
+      walk(ch, el); out.appendChild(el);
+    }
+    return out;
+  };
+  const out = walk(doc.body.firstChild, document.createElement('div'));
+  return out.innerHTML;
+}
+const noteText = n => { const d = document.createElement('div'); d.innerHTML = String(n.html || '').replace(/<(\/p|\/li|\/h3|\/div|br)\b[^>]*>/gi, '$& '); return d.textContent.replace(/\s+/g, ' ').trim(); };
+const notePhotoIds = html => [...String(html || '').matchAll(/data-ph="([\w-]{1,40})"/g)].map(m => m[1]);
+var ntEdit = null, ntTimer = null, ntDirty = false, ntRange = null;   // var: wird schon beim Start von showPane abgefragt
+function renderNotes(){
+  const list = (state.notes ||= []);
+  $('#ntSum').textContent = list.length ? `${list.length} ${list.length === 1 ? 'Notiz' : 'Notizen'}` : '';
+  if (!$('#ntEd').hidden) return;                                // während des Schreibens die Liste nicht neu aufbauen
+  const q = $('#ntFind').value.trim().toLowerCase(), box = $('#ntList');
+  const shown = list.slice().sort((a, b) => b.updated - a.updated).filter(n => !q || (n.title + ' ' + noteText(n)).toLowerCase().includes(q));
+  box.innerHTML = list.length ? '' : `<div class="pane-empty">${ti('notes')} Platz für alles, was nicht an einem Ort hängt: Telefonnummern, Ticket-Infos, Ideen, Reiseregeln … mit Fett, Listen, Pfeilen und Fotos.</div>`;
+  if (list.length && !shown.length) box.innerHTML = `<div class="pane-empty">Keine Notiz passt zu „${esc(q)}“.</div>`;
+  shown.forEach(n => {
+    const el = document.createElement('div'); el.className = 'nt-item';
+    const txt = noteText(n), pics = notePhotoIds(n.html).length;
+    el.innerHTML = `${ti('notes')}<div class="tx"><b>${esc(n.title || 'Ohne Thema')}</b><small>${esc(txt.slice(0, 160)) || '<i>leer</i>'}${pics ? ` · ${ti('photo')} ${pics}` : ''}</small></div>
+      <span class="dt">${new Date(n.updated).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</span>`;
+    el.onclick = () => openNoteEd(n);
+    box.appendChild(el);
+  });
+}
+$('#ntFind').oninput = renderNotes;
+async function fillNoteImgs(root){
+  for (const im of root.querySelectorAll('img[data-ph]')) { const u = await photoUrl(im.getAttribute('data-ph')); if (u) im.src = u; else im.alt = 'Foto (lädt …)'; }
+}
+function setNtState(t, ok){ const el = $('#ntState'); el.textContent = t; el.classList.toggle('ok', !!ok); }
+function openNoteEd(n){
+  ntEdit = n; ntDirty = false;
+  $('#ntListView').hidden = true; $('#ntEd').hidden = false;
+  $('#ntTitle').value = n.title || '';
+  $('#ntBody').innerHTML = n.html || '';
+  fillNoteImgs($('#ntBody'));
+  setNtState(n.updated ? `Gespeichert ${new Date(n.updated).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : '', true);
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
+  setTimeout(() => (n.title ? $('#ntBody') : $('#ntTitle')).focus(), 50);
+}
+function saveNote(manual){
+  clearTimeout(ntTimer);
+  if (!ntEdit) return;
+  const html = cleanNoteHtml($('#ntBody').innerHTML), title = $('#ntTitle').value.trim().slice(0, 120);
+  if (html !== ntEdit.html || title !== ntEdit.title) { ntEdit.html = html; ntEdit.title = title; ntEdit.updated = Date.now(); save(); updateRail(); }
+  ntDirty = false;
+  setNtState(`Gespeichert ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`, true);
+  if (manual) toast('Notiz gespeichert.');
+}
+const ntChanged = () => { ntDirty = true; setNtState('Ungespeichert …'); clearTimeout(ntTimer); ntTimer = setTimeout(() => saveNote(), 900); };
+$('#ntBody').addEventListener('input', ntChanged);
+$('#ntTitle').addEventListener('input', ntChanged);
+$('#ntSave').onclick = () => saveNote(true);
+$('#ntBack').onclick = () => { saveNote(); ntEdit = null; $('#ntEd').hidden = true; $('#ntListView').hidden = false; renderNotes(); };
+$('#ntNew').onclick = () => { const n = { id: uid(), title: '', html: '', created: Date.now(), updated: Date.now() }; state.notes.unshift(n); save(); updateRail(); openNoteEd(n); };
+$('#ntDel').onclick = () => {
+  if (!ntEdit || !confirm(`Notiz „${ntEdit.title || 'Ohne Thema'}“ löschen?`)) return;
+  state.notes = state.notes.filter(x => x !== ntEdit); ntEdit = null;
+  save(); updateRail(); cleanupPhotos();
+  $('#ntEd').hidden = true; $('#ntListView').hidden = false; renderNotes();
+};
+// Werkzeugleiste: Markierung merken (beim Klick auf Knöpfe/Auswahl geht sie sonst verloren)
+const ntKeepRange = () => { const sel = getSelection(); if (sel.rangeCount && $('#ntBody').contains(sel.anchorNode)) ntRange = sel.getRangeAt(0).cloneRange(); };
+document.addEventListener('selectionchange', () => { if (!$('#ntEd').hidden) { ntKeepRange(); ntToolState(); } });
+const ntRestore = () => { $('#ntBody').focus(); if (ntRange) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(ntRange); } };
+function ntToolState(){
+  $('#ntTb').querySelectorAll('button[data-cmd]').forEach(b => {
+    const c = b.dataset.cmd; let on = false;
+    try { on = c === 'h3' ? /^h3$/i.test(document.queryCommandValue('formatBlock')) : ['bold', 'italic', 'underline', 'strikeThrough', 'insertOrderedList', 'insertUnorderedList'].includes(c) && document.queryCommandState(c); } catch {}
+    b.classList.toggle('on', !!on);
+  });
+}
+$('#ntTb').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   // Fokus im Text behalten
+$('#ntTb').querySelectorAll('button[data-cmd]').forEach(b => b.onclick = () => {
+  ntRestore();
+  const c = b.dataset.cmd;
+  if (c === 'h3') document.execCommand('formatBlock', false, /^h3$/i.test(document.queryCommandValue('formatBlock')) ? 'p' : 'h3');
+  else document.execCommand(c, false, null);
+  ntToolState(); ntChanged();
+});
+$('#ntTb').querySelectorAll('button[data-ins]').forEach(b => b.onclick = () => { ntRestore(); document.execCommand('insertText', false, b.dataset.ins); ntChanged(); });
+$('#ntSize').onchange = e => { ntRestore(); document.execCommand('fontSize', false, e.target.value); e.target.value = '3'; ntChanged(); };
+$('#ntPhoto').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !ntEdit) return;
+  try {
+    const blob = await shrinkImage(f), id = uid();
+    await idb.set('ph-' + id, blob);
+    const u = URL.createObjectURL(blob); photoUrls[id] = u;
+    ntRestore();
+    document.execCommand('insertHTML', false, `<img data-ph="${id}" src="${u}" alt=""><p><br></p>`);
+    ntChanged();
+  } catch { toast('Das Foto ließ sich nicht öffnen (z. B. HEIC – in der Kamera „Kompatibel/JPEG“ wählen).', true); }
+};
+// Strg+S speichert
+$('#ntBody').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNote(true); } });
+// Beim Wechsel des Bereichs oder der Reise nichts verlieren
+addEventListener('beforeunload', () => { if (ntDirty) saveNote(); });
+
 // ---------- Sammlung: Gullideckel-Karten, Stempel, Goshuin … ----------
 const COLLECT_GROUPS = { japan: 'Japan', stamp: 'Stempel', keep: 'Andenken' };
 const COLLECT_KINDS = {
@@ -5693,7 +6061,7 @@ $('#colFromPlan').onclick = () => {
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderCollect(); renderCollectMarkers(); updateRail(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderCollectMarkers(); updateRail(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
 }
 
 // ---------- Reise öffnen / Startbildschirm ----------
@@ -5701,7 +6069,8 @@ function openTrip(id, push = true){
   state = trips.find(t => t.id === id);
   if (!state) return showHome(false);
   state.stops ||= []; state.stays ||= []; state.packing ||= []; state.journal ||= {}; state.roads ??= true;
-  state.flights ||= []; state.ideas ||= []; state.collect ||= [];
+  state.flights ||= []; state.ideas ||= []; state.collect ||= []; state.notes ||= [];
+  if (ntEdit) { saveNote(); ntEdit = null; } $('#ntEd').hidden = true; $('#ntListView').hidden = false;
   openJDays.clear(); closeFlight();
   upgradeTrip();
   applyTripToUi();
@@ -6241,13 +6610,14 @@ const PRINT_PARTS = {
   budget:  { label: 'Budget',        icon: 'cash-banknote' },
   flight:  { label: 'Flug',          icon: 'plane' },
   ideas:   { label: 'Merkliste',     icon: 'list-check' },
+  notes:   { label: 'Notizen',       icon: 'notes' },
   journal: { label: 'Reisetagebuch', icon: 'book' },
   collect: { label: 'Sammlung',      icon: 'rubber-stamp' }
 };
 function prCounts(t){
   return { plan: t.stops?.length, days: t.start && t.end ? nightsBetween(t.start, t.end) + 1 : 0, stays: t.stays?.length, pack: t.packing?.length,
     budget: (t.budget?.items?.length || 0) + (t.stays || []).filter(y => y.price != null).length + (t.flights || []).filter(f => f.price != null).length,
-    flight: t.flights?.length, ideas: t.ideas?.length, collect: t.collect?.length, journal: Object.values(t.journal || {}).filter(jHasContent).length };
+    flight: t.flights?.length, ideas: t.ideas?.length, notes: t.notes?.length, collect: t.collect?.length, journal: Object.values(t.journal || {}).filter(jHasContent).length };
 }
 function renderPrintParts(){
   const t = pickedTrip('#prTrip'); if (!t) return;
@@ -6368,6 +6738,15 @@ async function buildPrint(t, parts, withPhotos){
     const l = t.ideas || [];
     body += box('ideas', l.length ? `<ul class="chk">${l.map(i => `<li><span class="box${i.done ? ' x' : ''}"></span>${pIc(STOP_ICONS[i.icon])}<b>${esc(i.name)}</b>${i.lat != null && trTxt(i) ? ` <small>${trTxt(i)}</small>` : ''}${i.note ? ` <small>· ${esc(i.note)}</small>` : ''}</li>`).join('')}</ul>` : empty('Die Merkliste ist leer.'));
   }
+  if (on('notes')) {
+    let inner = '';
+    for (const nt of (t.notes || []).slice().sort((x, y) => y.updated - x.updated)) {
+      const d = document.createElement('div'); d.innerHTML = cleanNoteHtml(nt.html);
+      for (const im of [...d.querySelectorAll('img[data-ph]')]) { const u = withPhotos ? await photoUrl(im.getAttribute('data-ph')) : null; if (u) im.src = u; else im.remove(); }
+      inner += `<div class="nt"><h3>${esc(nt.title || 'Ohne Thema')}</h3><div class="ntb">${d.innerHTML}</div></div>`;
+    }
+    body += box('notes', inner || empty('Noch keine Notizen.'));
+  }
   if (on('collect')) {
     const l = (t.collect || []).slice().sort((x, y) => (y.done - x.done) || (x.date || '9999').localeCompare(y.date || '9999'));
     let inner = '';
@@ -6384,7 +6763,8 @@ async function buildPrint(t, parts, withPhotos){
       if (!jHasContent(e)) continue;
       const imgs = [];
       if (withPhotos) for (const ph of e.photos || []) { const u = await photoUrl(ph.id); if (u) imgs.push(`<figure><img src="${u}" alt="">${ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : ''}</figure>`); }
-      inner += `<div class="jd"><h3>Tag ${d.i} <small>${esc(d.date)}</small> ${e.mood || ''}</h3>${e.text?.trim() ? e.text.trim().split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, '<br>')}</p>`).join('') : ''}${imgs.length ? `<div class="photos">${imgs.join('')}</div>` : ''}</div>`;
+      const vids = (e.videos || []).map(v => `<div class="vdp">${v.thumb && withPhotos ? `<img src="${esc(v.thumb)}" alt="">` : ''}<span>▶ ${esc(v.name || 'Video')}${v.dur ? ' · ' + fmtDur(v.dur) : ''}${v.link ? `<br><small>${esc(v.link)}</small>` : ''}</span></div>`).join('');
+      inner += `<div class="jd"><h3>Tag ${d.i} <small>${esc(d.date)}</small> ${e.mood || ''}</h3>${vids ? `<div class="vds">${vids}</div>` : ''}${e.text?.trim() ? e.text.trim().split(/\n{2,}/).map(par => `<p>${esc(par).replace(/\n/g, '<br>')}</p>`).join('') : ''}${imgs.length ? `<div class="photos">${imgs.join('')}</div>` : ''}</div>`;
     }
     body += box('journal', inner || empty('Noch keine Tagebucheinträge.'));
   }
@@ -6421,6 +6801,8 @@ figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:6px;displ
 .pi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#f3ead6;color:#8a6420;margin-right:6px;vertical-align:-4px;flex:none}.pi .ti{font-size:14px;line-height:1}
 small.oh{color:#2f7d4a;font-size:11px}small.kind{color:#7a6d55;font-size:11px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.cc{position:relative;border:1px solid #e6e0d4;border-radius:10px;padding:6px;text-align:center;break-inside:avoid}.cc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block}.cc .ci{aspect-ratio:1;display:grid;place-items:center;background:#f6f1e6;border-radius:7px}.cc .ci .pi{width:44px;height:44px}.cc .ci .pi .ti{font-size:28px}.cc.open{border-style:dashed;opacity:.8}.cc b{display:block;font-size:12px;margin-top:5px}.cc small{display:block;font-size:10.5px;color:#7a6d55}.cc .seal{position:absolute;top:10px;right:10px;transform:rotate(-14deg);color:#c62f3e;border:2px solid #c62f3e;border-radius:5px;padding:1px 5px;font-weight:700;background:#fff}
+.nt{margin-bottom:14px;break-inside:avoid-page}.nt h3{font-family:Georgia,serif;font-weight:500;font-size:17px;margin:0 0 4px}.ntb{font-size:13.5px}.ntb img{max-width:60%;border-radius:6px;display:block;margin:4px 0}.ntb ol,.ntb ul{margin:3px 0;padding-left:22px}.ntb h3{font-size:15px}
+.vds{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.vdp{display:flex;gap:6px;align-items:center;border:1px solid #e6e0d4;border-radius:8px;padding:4px 8px 4px 4px;font-size:12px}.vdp img{width:64px;height:40px;object-fit:cover;border-radius:5px}.vdp small{color:#7a6d55;word-break:break-all}
 .foot{margin-top:30px;font-size:10px;color:#9a8f7a;text-align:center}
 @media print{.bar{display:none}body{padding:0}}
 </style></head><body><div class="bar"><button onclick="close()">Schließen</button><button class="p" onclick="print()">Drucken / als PDF speichern</button></div>${body}
@@ -6500,6 +6882,9 @@ function cleanTrip(t){
       const name = str(i?.name, 120).trim(); if (!name) return null;
       return { id: str(i.id, 40) || uid(), name, note: str(i.note, 200), ...(has ? { lat, lon } : {}), ...(STOP_ICONS[i.icon] ? { icon: i.icon } : {}), ...transClean(i), done: !!i.done };
     }).filter(Boolean),
+    notes: (Array.isArray(t.notes) ? t.notes : []).slice(0, 300).map(n => n && typeof n === 'object' ? {
+      id: str(n.id, 40) || uid(), title: str(n.title, 120), html: cleanNoteHtml(n.html),
+      created: Number.isFinite(+n.created) ? +n.created : Date.now(), updated: Number.isFinite(+n.updated) ? +n.updated : Date.now() } : null).filter(Boolean),
     collect: (Array.isArray(t.collect) ? t.collect : []).slice(0, 500).map(c => {
       const name = str(c?.name, 120).trim(); if (!name) return null;
       const lat = Number(c.lat), lon = Number(c.lon), has = c.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
@@ -6517,8 +6902,14 @@ function cleanTrip(t){
       photos: (Array.isArray(e?.photos) ? e.photos : []).slice(0, 100).map(p => ({ id: /^[\w-]{1,40}$/.test(p?.id) ? p.id : '', ts: Number.isFinite(p?.ts) ? p.ts : 0,
         ...(str(p?.caption, 200).trim() ? { caption: str(p.caption, 200).trim() } : {}),
         ...(/^\d{2}:\d{2}$/.test(p?.time) ? { time: p.time } : {}),
-        ...(Number.isFinite(p?.lat) && Number.isFinite(p?.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 ? { lat: p.lat, lon: p.lon } : {}) })).filter(p => p.id)
-    }]).filter(([date, e]) => date && (e.text || e.mood || e.photos.length))),
+        ...(Number.isFinite(p?.lat) && Number.isFinite(p?.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 ? { lat: p.lat, lon: p.lon } : {}) })).filter(p => p.id),
+      videos: (Array.isArray(e?.videos) ? e.videos : []).slice(0, 50).map(v => {
+        const id = /^[\w-]{1,40}$/.test(v?.id) ? v.id : ''; if (!id) return null;
+        const thumb = typeof v.thumb === 'string' && (/^data:image\/jpeg;base64,/.test(v.thumb) && v.thumb.length < 90000 || /^https:\/\/img\.youtube\.com\//.test(v.thumb)) ? v.thumb : '';
+        return { id, name: str(v.name, 60), ts: Number.isFinite(v.ts) ? v.ts : 0, ...(Number.isFinite(v.size) ? { size: v.size } : {}), ...(Number.isFinite(v.dur) ? { dur: Math.round(v.dur) } : {}),
+          ...(thumb ? { thumb } : {}), ...(/^https:\/\/\S+$/i.test(v.link || '') ? { link: str(v.link, 500) } : {}) };
+      }).filter(Boolean)
+    }]).filter(([date, e]) => date && (e.text || e.mood || e.photos.length || e.videos.length))),
     travelers: (Array.isArray(t.travelers) ? t.travelers : []).slice(0, 20).map(p => ({ id: str(p?.id, 40), name: str(p?.name, 30).trim() })).filter(p => p.id && p.name),
     settles: (Array.isArray(t.settles) ? t.settles : []).slice(0, 200).map(s => ({ from: str(s?.from, 40), to: str(s?.to, 40), amount: Math.round(+s?.amount * 100) / 100, at: Number.isFinite(s?.at) ? s.at : Date.now() }))
       .filter(s => s.from && s.to && s.amount > 0),
