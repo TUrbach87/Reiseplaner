@@ -283,7 +283,7 @@ aside{display:flex;align-items:flex-start}
 aside[data-pane] section[data-pane]{display:none}
 aside[data-pane="stays"] section[data-pane="stays"],aside[data-pane="flight"] section[data-pane="flight"],aside[data-pane="plan"] section[data-pane="plan"],
 aside[data-pane="ideas"] section[data-pane="ideas"],aside[data-pane="budget"] section[data-pane="budget"],aside[data-pane="pack"] section[data-pane="pack"],
-aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"]{display:block}
+aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"]{display:block}
 aside section[data-pane]{border-top:1px solid var(--line)}
 #journalSec:not(.no-dates) #jEmpty{display:none}
 #journalSec.no-dates>:not(.sec-title):not(#jEmpty){display:none}
@@ -325,6 +325,8 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .kind-pick button{flex-direction:column;gap:3px;padding:7px 3px;font-size:10.5px;line-height:1.15;white-space:normal;text-align:center;border-color:var(--line);color:var(--muted);border-radius:10px}
 .kind-pick button .ti{font-size:20px;color:var(--gold)}
 .kind-pick button.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold2)}
+.kind-pick .kind-g{grid-column:1/-1;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin:6px 2px 0}
+.kind-pick .kind-g:first-child{margin-top:0}
 .idea .ic{border:1px dashed transparent;cursor:pointer;padding:0;justify-content:center}
 .idea .ic:hover{border-color:var(--gold)}
 .idea .ic.none{border-color:var(--line2);color:var(--faint);background:none}
@@ -363,6 +365,56 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .bk{font-size:10px;letter-spacing:.05em;padding:2px 7px;border-radius:999px;font-weight:600;margin-left:6px;white-space:nowrap;vertical-align:1px}
 .bk.ok{background:#2f8a4e;color:#fff}
 .bk.no{background:#8a2333;color:#ffe1e5}
+/* Sammlung */
+.col-views{display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap}
+.col-views button{font-size:12.5px;padding:6px 12px;border-radius:999px;color:var(--muted)}
+.col-views button.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold2)}
+.col-filter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.col-filter:empty{display:none}
+.col-filter button{font-size:11.5px;padding:4px 10px;border-radius:999px;border-color:var(--line);color:var(--faint)}
+.col-filter button.on{border-color:var(--gold);color:var(--gold2);background:var(--goldbg)}
+.col-filter .ti{font-size:14px}
+.col-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.col-tools .add-line{flex:1}
+.col-tools #colFromPlan{font-size:12.5px;padding:8px 12px}
+.col-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;cursor:pointer}
+.col-row:hover{border-color:var(--gold)}
+.col-row .thumb{width:46px;height:46px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--goldbg);color:var(--gold);overflow:hidden;position:relative}
+.col-row .thumb img{width:100%;height:100%;object-fit:cover}
+.col-row .thumb .ti{font-size:22px}
+.col-row.open .thumb{background:none;border:1.5px dashed var(--line2);color:var(--faint)}
+.col-row .tx{flex:1;min-width:0}
+.col-row .tx b{display:block;font-weight:500;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.col-row .tx small{display:block;color:var(--faint);font-size:11.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.col-row .st{flex:none;width:30px;height:30px;padding:0;justify-content:center;border-radius:50%}
+.col-row .st.ok{background:#2f8a4e;border-color:#47b56c;color:#fff}
+.col-book{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.col-card{position:relative;border-radius:12px;background:var(--card);border:1px solid var(--line);padding:7px 7px 9px;cursor:pointer;text-align:center}
+.col-card:hover{border-color:var(--gold)}
+.col-card .pic{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold);overflow:hidden}
+.col-card .pic img{width:100%;height:100%;object-fit:cover}
+.col-card .pic .ti{font-size:38px}
+.col-card.open .pic{background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,.03) 8px 16px);border:2px dashed var(--line2);color:var(--faint)}
+.col-card b{display:block;font-weight:500;font-size:12px;margin-top:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.col-card small{display:block;font-size:10.5px;color:var(--faint)}
+.col-card .seal{position:absolute;top:10px;right:8px;transform:rotate(-14deg);font:700 10px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#e0505f;border:2px solid #e0505f;border-radius:6px;padding:3px 5px;background:rgba(255,255,255,.85)}
+.col-all-h{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);font-weight:600;margin:12px 0 6px}
+.col-stats{display:flex;gap:6px;flex-wrap:wrap}
+.col-stats span{font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.col-stats span b{color:var(--gold2)}
+.col-loc{display:flex;gap:8px}
+.col-loc button{flex:none;font-size:13px;padding:8px 12px}
+.col-loc select{flex:1;min-width:0}
+.col-photo{display:flex;gap:12px;align-items:center}
+.col-ph{width:88px;height:88px;border-radius:12px;border:1.5px dashed var(--line2);display:grid;place-items:center;color:var(--faint);overflow:hidden;flex:none}
+.col-ph img{width:100%;height:100%;object-fit:cover}
+.col-ph .ti{font-size:30px}
+.col-ph-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.col-ph-btns button,.col-ph-btns label.btn{font-size:13px;padding:7px 12px}
+.col-done{margin-top:8px!important}
+.colpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#8a2333;border:2.5px solid #e0505f;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.colpin.open{background:#141d33;color:#ff9aa8;border-style:dashed}
+.colpin .ti{font-size:16px}
 /* Punkte unter der Wischreihe (nur Handy) */
 .tile-dots{display:none}
 .tile-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:transparent;transition:background .2s,transform .2s}
@@ -978,6 +1030,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <button type="button" class="rt" data-pane="budget"><i class="ti ti-cash-banknote" aria-hidden="true"></i><span>Budget</span></button>
     <button type="button" class="rt" data-pane="pack"><i class="ti ti-luggage" aria-hidden="true"></i><span>Packliste</span><em class="rt-n" id="rtPack"></em></button>
     <button type="button" class="rt" data-pane="journal"><i class="ti ti-book" aria-hidden="true"></i><span>Tagebuch</span></button>
+    <button type="button" class="rt" data-pane="collect"><i class="ti ti-rubber-stamp" aria-hidden="true"></i><span>Sammeln</span><em class="rt-n" id="rtCollect"></em></button>
     <button type="button" class="rt" data-pane="settings"><i class="ti ti-settings" aria-hidden="true"></i><span>Einstellungen</span></button>
   </nav>
   <div class="pane-wrap">
@@ -1072,6 +1125,8 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
         <div><label for="flDate">Datum</label><input type="date" id="flDate"></div>
         <div class="grid2" style="margin:0"><div><label for="flDep">Ab</label><input type="time" id="flDep"></div><div><label for="flArr">An</label><input type="time" id="flArr"></div></div>
       </div>
+      <label style="margin-top:10px">Art des Flugs</label>
+      <div class="kind-pick fl-types" id="flTypes" role="radiogroup" aria-label="Art des Flugs"></div>
       <div class="grid2">
         <div><label for="flNo">Flugnummer</label><input id="flNo" placeholder="z. B. LH 232" maxlength="20"></div>
         <div><label for="flAir">Fluggesellschaft</label><input id="flAir" placeholder="z. B. Lufthansa" maxlength="40"></div>
@@ -1114,6 +1169,24 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     </div>
     <p class="j-note">Fotos landen anhand ihres Aufnahmedatums automatisch beim richtigen Tag.</p>
     <div id="jDays"></div>
+  </section>
+
+  <!-- Sammlung: Gullideckel-Karten, Stempel, Goshuin … -->
+  <section data-pane="collect" id="collectSec">
+    <div class="sec-title"><span>Sammlung</span><span id="colSum"></span></div>
+    <div class="pack-bar"><div id="colProg"></div></div>
+    <div class="col-views" role="tablist">
+      <button type="button" data-v="list" class="on"><i class="ti ti-list" aria-hidden="true"></i>Liste</button>
+      <button type="button" data-v="book"><i class="ti ti-layout-grid" aria-hidden="true"></i>Stempelheft</button>
+      <button type="button" data-v="all"><i class="ti ti-world" aria-hidden="true"></i>Alle Reisen</button>
+    </div>
+    <div class="col-filter" id="colFilter"></div>
+    <div id="colList"></div>
+    <div class="col-tools">
+      <button type="button" class="add-line" id="colAdd"><i class="ti ti-plus" aria-hidden="true"></i>Karte oder Stempel hinzufügen</button>
+      <button type="button" id="colFromPlan" title="Gullideckel, Schreine, Tempel und Bahnhöfe aus dem Reiseplan als offene Einträge übernehmen"><i class="ti ti-wand" aria-hidden="true"></i>Aus dem Reiseplan</button>
+    </div>
+    <p class="j-note">Gullideckel-Karten (Manhole Cards) gibt es kostenlos an Ausgabestellen, oft in der Touristen-Info. Eki-Stempel stehen in vielen japanischen Bahnhöfen, Goshuin bekommst du an Tempeln und Schreinen.</p>
   </section>
 
   <section id="budgetSec" data-pane="budget">
@@ -1244,6 +1317,44 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <div class="set-h">Drucken</div>
       <button type="button" class="gold-btn set-print" id="setPrint"><i class="ti ti-printer" aria-hidden="true"></i>Drucken …</button>
       <div class="dlg-bar" style="margin-top:16px"><span class="sp"></span><button type="button" id="setClose">Schließen</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: Sammlung (Karte / Stempel) -->
+<div class="modal" id="colDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2 id="colHead"><i class="ti ti-rubber-stamp" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Sammlung</h2>
+      <label>Was ist es?</label>
+      <div class="kind-pick" id="colKinds" role="radiogroup" aria-label="Art"></div>
+      <div><label for="colName">Name</label><input id="colName" maxlength="120" placeholder="z. B. Manhole Card Kyoto oder Bahnhof Nara"></div>
+      <div class="grid2" style="margin-top:8px">
+        <div><label for="colNo">Nummer (falls vorhanden)</label><input id="colNo" maxlength="40" placeholder="z. B. 26-100-A001"></div>
+        <div><label for="colDate">Gesammelt am</label><input type="date" id="colDate"></div>
+      </div>
+      <label class="check col-done"><input type="checkbox" id="colDone"> Schon gesammelt</label>
+      <label style="margin-top:10px">Ort</label>
+      <div class="col-loc">
+        <button type="button" id="colGps"><i class="ti ti-current-location" aria-hidden="true"></i>Mein Standort</button>
+        <select id="colStop" aria-label="Ort aus dem Reiseplan"></select>
+      </div>
+      <form class="search" id="colSearch" autocomplete="off" style="margin-top:8px">
+        <i class="ti ti-search" aria-hidden="true"></i><input id="colQ" placeholder="oder Ort suchen, z. B. Touristen-Info Kyoto"><button type="submit">Suchen</button>
+      </form>
+      <ul class="results" id="colRes"></ul>
+      <div class="target" id="colLocInfo"></div>
+      <label style="margin-top:10px">Foto</label>
+      <div class="col-photo">
+        <div class="col-ph" id="colPh"><i class="ti ti-camera-plus" aria-hidden="true"></i></div>
+        <div class="col-ph-btns">
+          <label class="btn gold-btn"><input type="file" id="colFile" accept="image/*" capture="environment" hidden><i class="ti ti-camera" aria-hidden="true"></i>Foto aufnehmen / wählen</label>
+          <button type="button" id="colPhDel"><i class="ti ti-trash" aria-hidden="true"></i>Foto entfernen</button>
+        </div>
+      </div>
+      <div><label for="colNote">Notiz</label><input id="colNote" maxlength="300" placeholder="z. B. Ausgabe nur 9–17 Uhr, Stempel am Ticketschalter"></div>
+      <div class="dlg-err" id="colErr"></div>
+      <div class="dlg-bar" style="margin-top:12px"><button type="button" class="danger-btn" id="colDel"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button><span class="sp"></span><button type="button" id="colClose">Abbrechen</button><button type="button" class="primary" id="colSave">Speichern</button></div>
     </div>
   </div>
 </div>
@@ -2309,30 +2420,59 @@ function osmIcon(cat, type, extra = {}){
   return null;
 }
 const stopIcon = s => STOP_ICONS[s.icon]?.icon || null;
-// Art der Unterkunft (eigene Auswahl)
+// Art der Unterkunft (eigene Auswahl, in Gruppen). Schlüssel bleiben dauerhaft gleich.
+const STAY_GROUPS = { hotel: 'Hotels', home: 'Wohnen', local: 'Landestypisch', nature: 'Natur & Outdoor', move: 'Unterwegs & Sonstiges' };
 const STAY_KINDS = {
-  hotel:     { label: 'Hotel',           icon: 'building' },
-  apartment: { label: 'Ferienwohnung',   icon: 'building-community' },
-  house:     { label: 'Ferienhaus',      icon: 'home' },
-  bnb:       { label: 'B&B / Pension',   icon: 'coffee' },
-  hostel:    { label: 'Hostel',          icon: 'users-group' },
-  farm:      { label: 'Agriturismo / Hof', icon: 'tractor' },
-  resort:    { label: 'Resort',          icon: 'beach' },
-  camping:   { label: 'Camping',         icon: 'tent' },
-  camper:    { label: 'Wohnmobil',       icon: 'caravan' },
-  friends:   { label: 'Bei Freunden',    icon: 'heart-handshake' },
-  ship:      { label: 'Schiff / Fähre',  icon: 'ship' },
-  nighttrain:{ label: 'Nachtzug',        icon: 'train' },
-  other:     { label: 'Sonstiges',       icon: 'bed' }
+  hotel:     { g: 'hotel', label: 'Hotel',            icon: 'building' },
+  boutique:  { g: 'hotel', label: 'Boutique-Hotel',   icon: 'sparkles' },
+  luxury:    { g: 'hotel', label: 'Luxushotel',       icon: 'crown' },
+  resort:    { g: 'hotel', label: 'Resort',           icon: 'beach' },
+  motel:     { g: 'hotel', label: 'Motel',            icon: 'car' },
+  capsule:   { g: 'hotel', label: 'Kapselhotel',      icon: 'capsule' },
+  hostel:    { g: 'hotel', label: 'Hostel',           icon: 'users-group' },
+  apartment: { g: 'home',  label: 'Ferienwohnung',    icon: 'building-community' },
+  house:     { g: 'home',  label: 'Ferienhaus',       icon: 'home' },
+  villa:     { g: 'home',  label: 'Villa',            icon: 'building-estate' },
+  room:      { g: 'home',  label: 'Privatzimmer',     icon: 'door' },
+  bnb:       { g: 'home',  label: 'B&B / Pension',    icon: 'coffee' },
+  friends:   { g: 'home',  label: 'Bei Freunden',     icon: 'heart-handshake' },
+  couch:     { g: 'home',  label: 'Couchsurfing',     icon: 'sofa' },
+  swap:      { g: 'home',  label: 'Haustausch',       icon: 'home-move' },
+  ryokan:    { g: 'local', label: 'Ryokan / Minshuku', icon: 'building-pavilion' },
+  templestay:{ g: 'local', label: 'Tempel / Kloster', icon: 'torii' },
+  farm:      { g: 'local', label: 'Agriturismo / Hof', icon: 'tractor' },
+  castle:    { g: 'local', label: 'Schlosshotel',     icon: 'building-castle' },
+  chalet:    { g: 'nature', label: 'Chalet / Hütte',  icon: 'building-cottage' },
+  mountainhut:{ g: 'nature', label: 'Berghütte',      icon: 'mountain' },
+  camping:   { g: 'nature', label: 'Camping',         icon: 'tent' },
+  glamping:  { g: 'nature', label: 'Glamping',        icon: 'campfire' },
+  camper:    { g: 'nature', label: 'Wohnmobil',       icon: 'caravan' },
+  treehouse: { g: 'nature', label: 'Baumhaus',        icon: 'tree' },
+  bungalow:  { g: 'nature', label: 'Strandbungalow',  icon: 'umbrella' },
+  houseboat: { g: 'nature', label: 'Hausboot',        icon: 'sailboat' },
+  igloo:     { g: 'nature', label: 'Iglu / Schneehotel', icon: 'snowflake' },
+  ship:      { g: 'move',  label: 'Schiff / Fähre',   icon: 'ship' },
+  nighttrain:{ g: 'move',  label: 'Nachtzug',         icon: 'train' },
+  nightflight:{ g: 'move', label: 'Nachtflug',        icon: 'plane' },
+  other:     { g: 'move',  label: 'Sonstiges',        icon: 'bed' }
 };
 const stayIcon = y => STAY_KINDS[y?.kind]?.icon || 'bed';
 // Art aus dem Namen erraten, solange man nichts gewählt hat
 function guessStayKind(name){
   const n = String(name || '').toLowerCase();
-  const R = [[/hostel/, 'hostel'], [/agriturismo|bauernhof|farm|masseria|finca|quinta/, 'farm'], [/camping|campground|zeltplatz/, 'camping'], [/wohnmobil|camper|stellplatz/, 'camper'],
-    [/b&b|b & b|bed and breakfast|bed & breakfast|pension|guesthouse|guest house|gästehaus|locanda/, 'bnb'], [/ferienhaus|villa|cottage|chalet|casa\b|haus\b/, 'house'],
-    [/apartment|appartement|ferienwohnung|wohnung|flat|suite|loft|studio/, 'apartment'], [/resort|spa\b/, 'resort'], [/fähre|faehre|ferry|schiff|kabine/, 'ship'],
-    [/nachtzug|nightjet|sleeper/, 'nighttrain'], [/hotel|inn\b|albergo|hôtel|motel/, 'hotel']];
+  const R = [[/kapsel|capsule|cabin hotel|pod hotel/, 'capsule'], [/ryokan|minshuku|旅館|民宿/, 'ryokan'], [/shukubo|宿坊|kloster|monast|abbey|abtei|convent|temple stay|templestay/, 'templestay'],
+    [/glamping|safari tent|lodge tent/, 'glamping'], [/baumhaus|treehouse|tree house/, 'treehouse'], [/hausboot|houseboat|house boat|woonboot/, 'houseboat'],
+    [/iglu|igloo|ice hotel|eishotel|snow hotel/, 'igloo'], [/berghütte|rifugio|refuge|refugio|alm\b|alpe\b|mountain hut/, 'mountainhut'], [/chalet|hütte|cabin|blockhaus|log house/, 'chalet'],
+    [/bungalow|beach hut|strandhütte/, 'bungalow'], [/couchsurfing/, 'couch'], [/haustausch|home ?exchange|house ?swap/, 'swap'],
+    [/schloss|castello|château|chateau|castle|burg\b|parador/, 'castle'], [/hostel|jugendherberge|youth hostel|backpacker/, 'hostel'],
+    [/agriturismo|bauernhof|farm|masseria|finca|quinta|cortijo/, 'farm'], [/camping|campground|campsite|zeltplatz/, 'camping'], [/wohnmobil|camper|stellplatz|rv park/, 'camper'],
+    [/b&b|b & b|bed and breakfast|bed & breakfast|pension|guesthouse|guest house|gästehaus|locanda|affittacamere|chambre d'hôte/, 'bnb'],
+    [/privatzimmer|private room|zimmer bei/, 'room'], [/villa/, 'villa'], [/ferienhaus|cottage|casa\b|haus\b|landhaus/, 'house'],
+    [/apartment|appartement|aparthotel|ferienwohnung|wohnung|flat|suite|loft|studio|residence|residenza/, 'apartment'],
+    [/motel|motor inn/, 'motel'], [/resort|all inclusive|club hotel/, 'resort'], [/boutique|design hotel/, 'boutique'],
+    [/luxury|luxus|grand hotel|palace|palazzo|ritz|four seasons|mandarin|kempinski|★★★★★|5\*|5 sterne/, 'luxury'],
+    [/fähre|faehre|ferry|schiff|kabine|kreuzfahrt|cruise/, 'ship'], [/nachtzug|nightjet|sleeper|schlafwagen/, 'nighttrain'], [/nachtflug|red.?eye|overnight flight/, 'nightflight'],
+    [/hotel|inn\b|albergo|hôtel|hostal|ryokan/, 'hotel']];
   return R.find(([re]) => re.test(n))?.[1] || null;
 }
 
@@ -3054,8 +3194,8 @@ $('#yFind').onclick = async () => {
 // Art der Unterkunft im Dialog
 let stayKind = null, stayKindPicked = false;
 function renderStayKinds(){
-  $('#yKinds').innerHTML = Object.entries(STAY_KINDS).map(([k, v]) =>
-    `<button type="button" role="radio" aria-checked="${stayKind === k}" data-k="${k}" class="${stayKind === k ? 'on' : ''}" title="${v.label}">${ti(v.icon)}<span>${v.label}</span></button>`).join('');
+  $('#yKinds').innerHTML = Object.entries(STAY_GROUPS).map(([g, gl]) => `<div class="kind-g">${gl}</div>` + Object.entries(STAY_KINDS).filter(([, v]) => v.g === g).map(([k, v]) =>
+    `<button type="button" role="radio" aria-checked="${stayKind === k}" data-k="${k}" class="${stayKind === k ? 'on' : ''}" title="${v.label}">${ti(v.icon)}<span>${v.label}</span></button>`).join('')).join('');
   $('#yKinds').querySelectorAll('button').forEach(b => b.onclick = () => {
     stayKind = stayKind === b.dataset.k ? null : b.dataset.k; stayKindPicked = !!stayKind; renderStayKinds();
   });
@@ -3241,6 +3381,8 @@ const journal = () => (state.journal ||= {});
 const jEntry = date => (journal()[date] ||= { text: '', mood: '', photos: [] });
 const jHasContent = e => e && (e.text?.trim() || e.mood || e.photos?.length);
 const photoUrls = {};
+// Alle Fotos einer Reise: Tagebuch + Sammlung (Gullideckel-Karten, Stempel …)
+const tripPhotoIds = t => [...Object.values(t.journal || {}).flatMap(e => (e.photos || []).map(p => p.id)), ...(t.collect || []).flatMap(c => c.photo ? [c.photo] : [])];
 async function photoUrl(id){
   if (photoUrls[id]) return photoUrls[id];
   let b = null; try { b = await idb.get('ph-' + id); } catch {}
@@ -3962,7 +4104,7 @@ $('#jView').onclick = async () => {
 // Fotos aufräumen, die zu keiner Reise mehr gehören (z. B. nach dem Löschen einer Reise)
 async function cleanupPhotos(){
   const used = new Set();
-  trips.forEach(t => Object.values(t.journal || {}).forEach(e => (e.photos || []).forEach(p => used.add(p.id))));
+  trips.forEach(t => tripPhotoIds(t).forEach(id => used.add(id)));
   try { for (const k of await idb.keys()) if (String(k).startsWith('ph-') && !used.has(k.slice(3))) await idb.del(k); } catch {}
 }
 
@@ -5010,7 +5152,7 @@ sel.addEventListener('change', () => renderHero(days().length));
 })();
 
 // ---------- Kachelleiste: Bereiche der Reise ----------
-const PANES = ['stays', 'flight', 'plan', 'ideas', 'budget', 'pack', 'journal', 'settings'];
+const PANES = ['stays', 'flight', 'plan', 'ideas', 'budget', 'pack', 'journal', 'collect', 'settings'];
 let curPane = PANES.includes(localStorage.getItem('reiseplaner.pane')) ? localStorage.getItem('reiseplaner.pane') : 'plan';
 function showPane(p){
   if (!PANES.includes(p)) p = 'plan';
@@ -5043,7 +5185,42 @@ function updateRail(){
   $('#rtIdeas').textContent = (state.ideas || []).filter(i => !i.done).length || '';
   const pk = state.packing || [], open = pk.filter(p => !p.done).length;
   $('#rtPack').textContent = pk.length ? open || '✓' : '';
+  const col = state.collect || [];
+  $('#rtCollect').textContent = col.length ? col.filter(c => c.done).length || '' : '';
 }
+
+// ---------- Art des Flugs (Symbol) ----------
+const FLIGHT_TYPES = {
+  scheduled:  { label: 'Linienflug',        icon: 'plane' },
+  lowcost:    { label: 'Billigflieger',     icon: 'coin' },
+  charter:    { label: 'Ferienflieger',     icon: 'sun' },
+  domestic:   { label: 'Inlandsflug',       icon: 'map' },
+  longhaul:   { label: 'Langstrecke',       icon: 'world' },
+  connection: { label: 'Umstieg',           icon: 'arrows-right-left' },
+  night:      { label: 'Nachtflug',         icon: 'moon-stars' },
+  business:   { label: 'Business / First',  icon: 'armchair' },
+  seaplane:   { label: 'Wasserflugzeug',    icon: 'ripple' },
+  heli:       { label: 'Hubschrauber',      icon: 'helicopter' },
+  balloon:    { label: 'Ballonfahrt',       icon: 'balloon' },
+  private:    { label: 'Privatjet',         icon: 'diamond' }
+};
+let flType = null, flTypePicked = false;
+function renderFlTypes(){
+  $('#flTypes').innerHTML = Object.entries(FLIGHT_TYPES).map(([k, v]) =>
+    `<button type="button" role="radio" aria-checked="${flType === k}" data-k="${k}" class="${flType === k ? 'on' : ''}" title="${v.label}">${ti(v.icon)}<span>${v.label}</span></button>`).join('');
+  $('#flTypes').querySelectorAll('button').forEach(b => b.onclick = () => { flType = flType === b.dataset.k ? null : b.dataset.k; flTypePicked = !!flType; renderFlTypes(); });
+}
+// Vorschlag aus Fluggesellschaft und Zeiten, solange man selbst nichts gewählt hat
+function guessFlType(){
+  if (flTypePicked) return;
+  const air = ($('#flAir').value + ' ' + $('#flNo').value).toLowerCase(), dep = $('#flDep').value, arr = $('#flArr').value;
+  let g = null;
+  if (/ryanair|easyjet|wizz|vueling|volotea|transavia|eurowings|norwegian|pegasus|jet2|peach|jetstar|spring|airasia|scoot|zipair|cebu|indigo|flair|spirit|frontier|allegiant|\bfr \d|\bu2 \d|\bw6 \d/.test(air)) g = 'lowcost';
+  else if (/condor|tui|sundair|smartwings|corendon|marabu|discover|edelweiss|neos/.test(air)) g = 'charter';
+  else if (dep && arr && (arr < dep || dep >= '22:00' || dep < '04:00')) g = 'night';
+  if (g !== flType && (g || flType)) { flType = g; renderFlTypes(); }
+}
+['flAir', 'flNo', 'flDep', 'flArr'].forEach(id => $('#' + id).addEventListener('input', guessFlType));
 
 // ---------- Flughäfen: Kürzel → deutscher Name + Name in Landessprache (Wikidata, frei & ohne Schlüssel) ----------
 const AP_KEY = 'reiseplaner.airports';
@@ -5139,8 +5316,8 @@ function renderFlights(){
     el.className = 'fl-card';
     const ap = s => esc((s || '').trim());
     const status = f.no ? `https://www.google.com/search?q=${encodeURIComponent('Flugstatus ' + f.no.replace(/\s+/g, ''))}` : null;
-    el.innerHTML = `<div class="ic">${ti(f.kind === 'back' ? 'plane-arrival' : 'plane-departure')}</div><div style="flex:1;min-width:0">
-      <div class="fl-k">${FL_KIND[f.kind] || 'Flug'}${f.date ? ` · ${wd(f.date)} ${dm(f.date)}` : ''}</div>
+    el.innerHTML = `<div class="ic" title="${esc(FLIGHT_TYPES[f.type]?.label || FL_KIND[f.kind] || 'Flug')}">${ti(FLIGHT_TYPES[f.type]?.icon || (f.kind === 'back' ? 'plane-arrival' : 'plane-departure'))}</div><div style="flex:1;min-width:0">
+      <div class="fl-k">${FL_KIND[f.kind] || 'Flug'}${FLIGHT_TYPES[f.type] ? ` · ${FLIGHT_TYPES[f.type].label}` : ''}${f.date ? ` · ${wd(f.date)} ${dm(f.date)}` : ''}</div>
       <div class="fl-route">${ap(f.from) || '?'} <small>${f.dep || ''}</small> ${ti('arrow-right')} ${ap(f.to) || '?'} <small>${f.arr || ''}</small></div>
       ${[['Ab', f.fromAp], ['An', f.toAp]].filter(([, a]) => a?.de || a?.local).map(([k, a]) => `<div class="tr-line tr-sm fl-ap">${ti('plane-tilt')}<span><b>${k}:</b> ${esc(apText(a))}</span></div>`).join('')}
       <div class="fl-meta">${[f.no && esc(f.no), f.air && esc(f.air), f.code && `Buchungscode <b style="color:var(--gold2)">${esc(f.code)}</b>`, f.price != null && fmtEur(f.price)].filter(Boolean).join(' · ')}${f.note ? `<br>${esc(f.note)}` : ''}</div>
@@ -5168,6 +5345,7 @@ function openFlight(f){
   $('#flPrice').value = f?.price != null ? String(f.price).replace('.', ',') : ''; $('#flNote').value = f?.note || '';
   if (!f && k === 'back') { const o = state.flights.find(x => x.kind === 'out'); if (o) { $('#flFrom').value = o.to || ''; $('#flTo').value = o.from || ''; $('#flAir').value = o.air || ''; $('#flCode').value = o.code || ''; } }
   $('#flDel').hidden = !f;
+  flType = f?.type || null; flTypePicked = !!f?.type; renderFlTypes();
   apHint('flFrom', 'flFromHint'); apHint('flTo', 'flToHint');
   $('#flForm').hidden = false; $('#flAdd').hidden = true;
   $('#flForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -5188,6 +5366,7 @@ $('#flSave').onclick = () => {
     else if (cur?.code !== code) { const c = apCache[code]; if (c) fl[side + 'Ap'] = c; else delete fl[side + 'Ap']; }
   }
   Object.assign(fl, data); if (!flEdit) state.flights.push(fl);
+  if (flType) fl.type = flType; else delete fl.type;
   setTimeout(fillAirports, 50);
   closeFlight(); save(); renderFlights(); renderBudget(); updateRail();
   toast(data.price != null ? 'Flug gespeichert – der Preis steht jetzt auch im Budget.' : 'Flug gespeichert.');
@@ -5242,10 +5421,214 @@ $('#idForm').onsubmit = e => {
   remember(t); $('#idText').value = '';
 };
 
+// ---------- Sammlung: Gullideckel-Karten, Stempel, Goshuin … ----------
+const COLLECT_KINDS = {
+  manholecard: { label: 'Gullideckel-Karte', icon: 'cards' },
+  manhole:     { label: 'Gullideckel (Foto)', icon: 'circle-dot' },
+  pokefuta:    { label: 'Poké-Deckel',        icon: 'pokeball' },
+  ekistamp:    { label: 'Eki-Stempel',        icon: 'train' },
+  goshuin:     { label: 'Goshuin',            icon: 'torii' },
+  stamp:       { label: 'Stempel',            icon: 'rubber-stamp' },
+  other:       { label: 'Sonstiges',          icon: 'star' }
+};
+const colIcon = c => COLLECT_KINDS[c.kind]?.icon || 'star';
+let colView = 'list', colFilter = '';
+const colLayer = L.layerGroup().addTo(map);
+function renderCollectMarkers(){
+  colLayer.clearLayers();
+  if (!state) return;
+  (state.collect || []).filter(c => c.lat != null).forEach(c => {
+    L.marker([c.lat, c.lon], { zIndexOffset: 400, icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], tooltipAnchor: [0, -16],
+      html: `<div class="colpin${c.done ? '' : ' open'}">${ti(colIcon(c))}</div>` }) })
+      .addTo(colLayer).bindTooltip(`${esc(c.name)} · ${COLLECT_KINDS[c.kind]?.label || ''} · ${c.done ? 'gesammelt' : 'noch offen'}`, { direction: 'top' })
+      .on('click', () => openCollect(c));
+  });
+}
+async function renderCollect(){
+  const list = (state.collect ||= []), done = list.filter(c => c.done).length;
+  $('#colSum').textContent = list.length ? `${done} von ${list.length} gesammelt` : '';
+  $('#colProg').style.width = list.length ? (done / list.length * 100) + '%' : '0';
+  document.querySelectorAll('.col-views button').forEach(b => b.classList.toggle('on', b.dataset.v === colView));
+  const box = $('#colList'), fbox = $('#colFilter');
+  // Filter nur für vorhandene Arten
+  const kinds = [...new Set(list.map(c => c.kind))].filter(k => COLLECT_KINDS[k]);
+  if (colFilter && !kinds.includes(colFilter)) colFilter = '';
+  fbox.innerHTML = colView !== 'all' && kinds.length > 1 ? `<button type="button" data-k="" class="${colFilter ? '' : 'on'}">Alle</button>` + kinds.map(k => `<button type="button" data-k="${k}" class="${colFilter === k ? 'on' : ''}">${ti(COLLECT_KINDS[k].icon)} ${COLLECT_KINDS[k].label}</button>`).join('') : '';
+  fbox.querySelectorAll('button').forEach(b => b.onclick = () => { colFilter = b.dataset.k; renderCollect(); });
+  box.innerHTML = '';
+  if (colView === 'all') return renderCollectAll(box);
+  const shown = list.filter(c => !colFilter || c.kind === colFilter).sort((a, b) => (b.done - a.done) || (a.date || '9999').localeCompare(b.date || '9999'));
+  if (!list.length) { box.innerHTML = `<div class="pane-empty">${ti('rubber-stamp')} Noch nichts gesammelt. Lege Gullideckel-Karten, Eki-Stempel oder Goshuin an – als Ziel („noch offen“) oder gleich mit Foto, wenn du sie hast.</div>`; return; }
+  if (colView === 'book') {
+    const grid = document.createElement('div'); grid.className = 'col-book'; box.appendChild(grid);
+    for (const c of shown) {
+      const el = document.createElement('div');
+      el.className = 'col-card' + (c.done ? '' : ' open');
+      el.innerHTML = `<div class="pic">${ti(colIcon(c))}</div>${c.done ? '<span class="seal">✓</span>' : ''}<b>${esc(c.name)}</b><small>${c.done ? (c.date ? dm(c.date) : 'gesammelt') : 'noch offen'}</small>`;
+      el.onclick = () => openCollect(c);
+      grid.appendChild(el);
+      if (c.photo) photoUrl(c.photo).then(u => { if (u) el.querySelector('.pic').innerHTML = `<img alt="" src="${u}">`; });
+    }
+    return;
+  }
+  for (const c of shown) {
+    const el = document.createElement('div');
+    el.className = 'col-row' + (c.done ? '' : ' open');
+    el.innerHTML = `<div class="thumb">${ti(colIcon(c))}</div>
+      <div class="tx"><b>${esc(c.name)}</b><small>${[COLLECT_KINDS[c.kind]?.label, c.no, c.place, c.done && c.date ? dm(c.date) : ''].filter(Boolean).map(esc).join(' · ')}</small></div>
+      <button type="button" class="st${c.done ? ' ok' : ''}" title="${c.done ? 'Gesammelt – antippen zum Zurücksetzen' : 'Als gesammelt markieren'}" aria-label="Gesammelt">${ti('check')}</button>`;
+    el.querySelector('.st').onclick = e => {
+      e.stopPropagation(); c.done = !c.done; if (c.done && !c.date) c.date = isoOf(new Date());
+      save(); renderCollect(); renderCollectMarkers(); updateRail();
+      if (c.done) toast(`„${c.name}“ gesammelt!`);
+    };
+    el.onclick = () => openCollect(c);
+    if (c.lat != null) el.ondblclick = () => map.flyTo([c.lat, c.lon], 16);
+    box.appendChild(el);
+    if (c.photo) photoUrl(c.photo).then(u => { if (u) el.querySelector('.thumb').innerHTML = `<img alt="" src="${u}">`; });
+  }
+}
+// Überblick über alle Reisen
+async function renderCollectAll(box){
+  const all = trips.flatMap(t => (t.collect || []).map(c => ({ c, t }))), got = all.filter(x => x.c.done);
+  if (!all.length) { box.innerHTML = `<div class="pane-empty">In keiner Reise gibt es bisher Sammel-Einträge.</div>`; return; }
+  const per = Object.entries(COLLECT_KINDS).map(([k, v]) => [v, got.filter(x => x.c.kind === k).length, all.filter(x => x.c.kind === k).length]).filter(([, , n]) => n);
+  box.innerHTML = `<div class="col-all-h">Insgesamt</div><div class="col-stats">${per.map(([v, g, n]) => `<span>${ti(v.icon)} ${v.label}: <b>${g}</b> / ${n}</span>`).join('')}</div>`;
+  for (const t of trips.filter(t => (t.collect || []).some(c => c.done))) {
+    box.insertAdjacentHTML('beforeend', `<div class="col-all-h">${esc(tripTitle(t))} <small style="text-transform:none;letter-spacing:0;color:var(--faint)">· ${esc(rangeShort(t))}</small></div>`);
+    const grid = document.createElement('div'); grid.className = 'col-book'; box.appendChild(grid);
+    for (const c of t.collect.filter(c => c.done)) {
+      const el = document.createElement('div'); el.className = 'col-card';
+      el.innerHTML = `<div class="pic">${ti(colIcon(c))}</div><span class="seal">✓</span><b>${esc(c.name)}</b><small>${c.date ? dm(c.date) : ''}</small>`;
+      el.onclick = () => { if (t !== state) openTrip(t.id); showPane('collect'); colView = 'list'; renderCollect(); setTimeout(() => openCollect(c), 100); };
+      grid.appendChild(el);
+      if (c.photo) photoUrl(c.photo).then(u => { if (u) el.querySelector('.pic').innerHTML = `<img alt="" src="${u}">`; });
+    }
+  }
+}
+document.querySelectorAll('.col-views button').forEach(b => b.onclick = () => { colView = b.dataset.v; renderCollect(); });
+
+// Dialog
+let colEdit = null, colKind = 'manholecard', colLoc = null, colPhoto = null, colPhotoNew = null;
+function renderColKinds(){
+  $('#colKinds').innerHTML = Object.entries(COLLECT_KINDS).map(([k, v]) => `<button type="button" role="radio" aria-checked="${colKind === k}" data-k="${k}" class="${colKind === k ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('');
+  $('#colKinds').querySelectorAll('button').forEach(b => b.onclick = () => { colKind = b.dataset.k; renderColKinds(); });
+}
+function setColLoc(loc, label){
+  colLoc = loc;
+  $('#colLocInfo').innerHTML = loc ? `${ti('circle-check')} ${esc(label || 'Ort gesetzt')}` : '';
+}
+async function showColPhoto(){
+  const id = colPhotoNew?.id || colPhoto;
+  const u = colPhotoNew ? URL.createObjectURL(colPhotoNew.blob) : id ? await photoUrl(id) : null;
+  $('#colPh').innerHTML = u ? `<img alt="" src="${u}">` : ti('camera-plus');
+  $('#colPhDel').hidden = !u;
+}
+function openCollect(c, preset = {}){
+  colEdit = c || null;
+  colKind = c?.kind || preset.kind || 'manholecard';
+  renderColKinds();
+  $('#colHead').innerHTML = `${ti('rubber-stamp')} ${c ? 'Sammel-Eintrag' : 'Neu in der Sammlung'}`;
+  $('#colName').value = c?.name || preset.name || '';
+  $('#colNo').value = c?.no || ''; $('#colNote').value = c?.note || '';
+  $('#colDone').checked = c ? !!c.done : !!preset.done;
+  $('#colDate').value = c?.date || '';
+  $('#colStop').innerHTML = '<option value="">Ort aus dem Reiseplan …</option>' + routed().concat(state.stops.filter(s => !routed().includes(s))).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('#colStop').value = c?.stopId || preset.stopId || '';
+  $('#colQ').value = ''; $('#colRes').innerHTML = '';
+  setColLoc(c?.lat != null ? { lat: c.lat, lon: c.lon, place: c.place || '' } : preset.lat != null ? { lat: preset.lat, lon: preset.lon, place: preset.place || '' } : null, c?.place || preset.place || (c?.lat != null ? 'Ort gespeichert' : ''));
+  colPhoto = c?.photo || null; colPhotoNew = null; showColPhoto();
+  $('#colErr').textContent = '';
+  $('#colDel').hidden = !c;
+  $('#colDlg').hidden = false;
+  if (!c) setTimeout(() => $('#colName').focus(), 60);
+}
+const closeCollect = () => { $('#colDlg').hidden = true; colEdit = null; colPhotoNew = null; };
+$('#colAdd').onclick = () => openCollect(null);
+$('#colClose').onclick = closeCollect;
+$('#colDlg').onclick = e => { if (e.target.id === 'colDlg') closeCollect(); };
+$('#colDone').onchange = e => { if (e.target.checked && !$('#colDate').value) $('#colDate').value = isoOf(new Date()); };
+$('#colStop').onchange = e => {
+  const s = state.stops.find(x => x.id === e.target.value); if (!s) return;
+  setColLoc({ lat: s.lat, lon: s.lon, place: s.name, stopId: s.id }, `Beim Stopp „${s.name}“`);
+  if (!$('#colName').value.trim()) $('#colName').value = s.name;
+};
+$('#colGps').onclick = () => {
+  if (!navigator.geolocation) { toast('Dein Gerät kann den Standort nicht bestimmen.', true); return; }
+  $('#colLocInfo').textContent = 'Standort wird bestimmt …';
+  navigator.geolocation.getCurrentPosition(async p => {
+    const lat = Math.round(p.coords.latitude * 1e6) / 1e6, lon = Math.round(p.coords.longitude * 1e6) / 1e6;
+    let place = '';
+    try { const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=17&accept-language=de&lat=${lat}&lon=${lon}`)).json(); place = d.name || d.display_name?.split(',').slice(0, 2).join(',') || ''; } catch {}
+    setColLoc({ lat, lon, place }, place ? `Hier: ${place}` : 'Dein aktueller Standort');
+  }, () => { $('#colLocInfo').textContent = 'Standort nicht verfügbar – bitte erlauben oder Ort suchen.'; }, { enableHighAccuracy: true, timeout: 12000 });
+};
+$('#colSearch').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#colQ').value.trim(); if (!q) return;
+  const ul = $('#colRes'); ul.innerHTML = '<li>Suche …</li>';
+  try {
+    const d = await (await fetch(`${NOM}/search?format=jsonv2&limit=5&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`)).json();
+    if (!d.length) { ul.innerHTML = '<li>Nichts gefunden.</li>'; return; }
+    ul.innerHTML = '';
+    d.forEach(p => {
+      const name = p.name || p.display_name.split(',')[0], li = document.createElement('li');
+      li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b><small>${esc(p.display_name)}</small></span><button type="button">${ti('check', 'Nehmen')}</button>`;
+      li.querySelector('button').onclick = () => { setColLoc({ lat: +p.lat, lon: +p.lon, place: name }, name); ul.innerHTML = ''; if (!$('#colName').value.trim()) $('#colName').value = name; };
+      ul.appendChild(li);
+    });
+  } catch { ul.innerHTML = '<li>Suche fehlgeschlagen – Internetverbindung?</li>'; }
+};
+// Foto: verkleinern, Aufnahmedatum und GPS aus dem Foto übernehmen (wenn noch nichts gesetzt ist)
+$('#colFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const ex = await exifInfo(f), blob = await shrinkImage(f);
+    colPhotoNew = { id: uid(), blob };
+    if (ex.date && !$('#colDate').value) $('#colDate').value = ex.date;
+    if (!$('#colDone').checked) { $('#colDone').checked = true; if (!$('#colDate').value) $('#colDate').value = isoOf(new Date()); }
+    if (ex.lat != null && !colLoc) setColLoc({ lat: ex.lat, lon: ex.lon, place: '' }, 'Ort aus dem Foto übernommen');
+    showColPhoto();
+  } catch { toast('Das Foto ließ sich nicht öffnen (z. B. HEIC – in der Kamera „Kompatibel/JPEG“ wählen).', true); }
+};
+$('#colPhDel').onclick = () => { colPhoto = null; colPhotoNew = null; showColPhoto(); };
+$('#colSave').onclick = async () => {
+  const name = $('#colName').value.trim();
+  if (!name) { $('#colErr').textContent = 'Bitte einen Namen eintragen.'; $('#colName').focus(); return; }
+  const c = colEdit || { id: uid() };
+  if (colPhotoNew) { await idb.set('ph-' + colPhotoNew.id, colPhotoNew.blob); colPhoto = colPhotoNew.id; }
+  Object.assign(c, { kind: colKind, name, no: $('#colNo').value.trim(), note: $('#colNote').value.trim(), done: $('#colDone').checked, date: $('#colDate').value || '' });
+  if (colLoc) Object.assign(c, { lat: colLoc.lat, lon: colLoc.lon, place: colLoc.place || '' }); else { delete c.lat; delete c.lon; delete c.place; }
+  if (colLoc?.stopId || $('#colStop').value) c.stopId = colLoc?.stopId || $('#colStop').value; else delete c.stopId;
+  if (colPhoto) c.photo = colPhoto; else delete c.photo;
+  if (!colEdit) state.collect.push(c);
+  closeCollect(); save(); renderCollect(); renderCollectMarkers(); updateRail(); cleanupPhotos();
+  toast(c.done ? `„${c.name}“ ist in deiner Sammlung.` : `„${c.name}“ steht als Ziel in der Sammlung.`);
+};
+$('#colDel').onclick = () => {
+  if (!colEdit || !confirm(`„${colEdit.name}“ aus der Sammlung löschen?`)) return;
+  state.collect = state.collect.filter(x => x !== colEdit);
+  closeCollect(); save(); renderCollect(); renderCollectMarkers(); updateRail(); cleanupPhotos();
+};
+// Vorschläge aus dem Reiseplan: Gullideckel, Schreine/Tempel (Goshuin), Bahnhöfe (Eki-Stempel), Touristen-Info (Karten)
+$('#colFromPlan').onclick = () => {
+  const map2 = { manhole: 'manhole', shrine: 'goshuin', temple: 'goshuin', station: 'ekistamp', info: 'manholecard' };
+  let n = 0;
+  for (const s of state.stops) {
+    const k = map2[s.icon]; if (!k) continue;
+    if (state.collect.some(c => c.stopId === s.id && c.kind === k)) continue;
+    state.collect.push({ id: uid(), kind: k, name: s.name, lat: s.lat, lon: s.lon, place: s.name, stopId: s.id, done: false, date: '', no: '', note: '' });
+    n++;
+  }
+  if (!n) { toast('Keine passenden Stopps gefunden. Tipp: Stopps mit dem Symbol Gullideckel, Schrein, Tempel, Bahnhof oder Touristen-Info werden übernommen.'); return; }
+  save(); renderCollect(); renderCollectMarkers(); updateRail();
+  toast(`${n} ${n === 1 ? 'Eintrag' : 'Einträge'} als Ziel übernommen.`);
+};
+
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); updateRail(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderCollect(); renderCollectMarkers(); updateRail(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
 }
 
 // ---------- Reise öffnen / Startbildschirm ----------
@@ -5253,7 +5636,7 @@ function openTrip(id, push = true){
   state = trips.find(t => t.id === id);
   if (!state) return showHome(false);
   state.stops ||= []; state.stays ||= []; state.packing ||= []; state.journal ||= {}; state.roads ??= true;
-  state.flights ||= []; state.ideas ||= [];
+  state.flights ||= []; state.ideas ||= []; state.collect ||= [];
   openJDays.clear(); closeFlight();
   upgradeTrip();
   applyTripToUi();
@@ -5637,8 +6020,8 @@ async function exportTrips(list, name){
   }
   // Tagebuchfotos mit in die Datei (sie sind das Wertvollste) – die Datei wird dadurch größer
   const photos = {};
-  for (const t of list) for (const e of Object.values(t.journal || {})) for (const p of e.photos || []) {
-    try { const b = await idb.get('ph-' + p.id); if (b) photos[p.id] = await blobToDataUrl(b); } catch {}
+  for (const t of list) for (const id of tripPhotoIds(t)) {
+    try { const b = await idb.get('ph-' + id); if (b) photos[id] = await blobToDataUrl(b); } catch {}
   }
   const tpl = ownTpls();
   const data = { app: 'reiseplaner', version: 1, exported: new Date().toISOString(), trips: list, images, photos, ...(tpl.length ? { packTemplates: tpl } : {}) };
@@ -5793,12 +6176,13 @@ const PRINT_PARTS = {
   budget:  { label: 'Budget',        icon: 'cash-banknote' },
   flight:  { label: 'Flug',          icon: 'plane' },
   ideas:   { label: 'Merkliste',     icon: 'list-check' },
-  journal: { label: 'Reisetagebuch', icon: 'book' }
+  journal: { label: 'Reisetagebuch', icon: 'book' },
+  collect: { label: 'Sammlung',      icon: 'rubber-stamp' }
 };
 function prCounts(t){
   return { plan: t.stops?.length, days: t.start && t.end ? nightsBetween(t.start, t.end) + 1 : 0, stays: t.stays?.length, pack: t.packing?.length,
     budget: (t.budget?.items?.length || 0) + (t.stays || []).filter(y => y.price != null).length + (t.flights || []).filter(f => f.price != null).length,
-    flight: t.flights?.length, ideas: t.ideas?.length, journal: Object.values(t.journal || {}).filter(jHasContent).length };
+    flight: t.flights?.length, ideas: t.ideas?.length, collect: t.collect?.length, journal: Object.values(t.journal || {}).filter(jHasContent).length };
 }
 function renderPrintParts(){
   const t = pickedTrip('#prTrip'); if (!t) return;
@@ -5896,7 +6280,7 @@ async function buildPrint(t, parts, withPhotos){
   }
   if (on('flight')) {
     const fl = (t.flights || []).slice().sort(flSort);
-    body += box('flight', fl.length ? fl.map(f => `<div class="fl"><div class="fk">${FL_KIND[f.kind] || 'Flug'}${f.date ? ` · ${wd(f.date)} ${dm(f.date)}` : ''}</div>
+    body += box('flight', fl.length ? fl.map(f => `<div class="fl"><div class="fk">${pIc(FLIGHT_TYPES[f.type])}${FL_KIND[f.kind] || 'Flug'}${FLIGHT_TYPES[f.type] ? ` · ${FLIGHT_TYPES[f.type].label}` : ''}${f.date ? ` · ${wd(f.date)} ${dm(f.date)}` : ''}</div>
       <div class="fr">${esc(f.from || '?')} <small>${f.dep || ''}</small> → ${esc(f.to || '?')} <small>${f.arr || ''}</small></div>
       ${[['Ab', f.fromAp], ['An', f.toAp]].filter(([, x]) => x?.de || x?.local).map(([k, x]) => `<div class="note">✈ ${k}: ${esc(apText(x))}</div>`).join('')}
       <div class="note">${[f.no && `Flug ${esc(f.no)}`, f.air && esc(f.air), f.code && `Buchungscode <b>${esc(f.code)}</b>`, f.price != null && fmtEur(f.price)].filter(Boolean).join(' · ')}${f.note ? `<br>${esc(f.note)}` : ''}</div></div>`).join('') : empty('Noch kein Flug eingetragen.'));
@@ -5918,6 +6302,15 @@ async function buildPrint(t, parts, withPhotos){
   if (on('ideas')) {
     const l = t.ideas || [];
     body += box('ideas', l.length ? `<ul class="chk">${l.map(i => `<li><span class="box${i.done ? ' x' : ''}"></span>${pIc(STOP_ICONS[i.icon])}<b>${esc(i.name)}</b>${i.lat != null && trTxt(i) ? ` <small>${trTxt(i)}</small>` : ''}${i.note ? ` <small>· ${esc(i.note)}</small>` : ''}</li>`).join('')}</ul>` : empty('Die Merkliste ist leer.'));
+  }
+  if (on('collect')) {
+    const l = (t.collect || []).slice().sort((x, y) => (y.done - x.done) || (x.date || '9999').localeCompare(y.date || '9999'));
+    let inner = '';
+    for (const c of l) {
+      const u = withPhotos && c.photo ? await photoUrl(c.photo) : null;
+      inner += `<div class="cc${c.done ? '' : ' open'}">${u ? `<img src="${u}" alt="">` : `<div class="ci">${pIc(COLLECT_KINDS[c.kind])}</div>`}${c.done ? '<span class="seal">✓</span>' : ''}<b>${esc(c.name)}</b><small>${esc([COLLECT_KINDS[c.kind]?.label, c.no].filter(Boolean).join(' · '))}</small><small>${c.done ? (c.date ? dm(c.date) : 'gesammelt') : 'noch offen'}${c.place ? ' · ' + esc(c.place) : ''}</small></div>`;
+    }
+    body += box('collect', l.length ? `<div class="cgrid">${inner}</div>` : empty('Noch nichts in der Sammlung.'), l.length ? `${l.filter(c => c.done).length} von ${l.length} gesammelt` : '');
   }
   if (on('journal')) {
     let inner = '';
@@ -5962,6 +6355,7 @@ table.cats{width:auto;min-width:50%}
 figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:6px;display:block}figcaption{font-size:11px;color:#6d6250}
 .pi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#f3ead6;color:#8a6420;margin-right:6px;vertical-align:-4px;flex:none}.pi .ti{font-size:14px;line-height:1}
 small.oh{color:#2f7d4a;font-size:11px}small.kind{color:#7a6d55;font-size:11px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.cc{position:relative;border:1px solid #e6e0d4;border-radius:10px;padding:6px;text-align:center;break-inside:avoid}.cc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block}.cc .ci{aspect-ratio:1;display:grid;place-items:center;background:#f6f1e6;border-radius:7px}.cc .ci .pi{width:44px;height:44px}.cc .ci .pi .ti{font-size:28px}.cc.open{border-style:dashed;opacity:.8}.cc b{display:block;font-size:12px;margin-top:5px}.cc small{display:block;font-size:10.5px;color:#7a6d55}.cc .seal{position:absolute;top:10px;right:10px;transform:rotate(-14deg);color:#c62f3e;border:2px solid #c62f3e;border-radius:5px;padding:1px 5px;font-weight:700;background:#fff}
 .foot{margin-top:30px;font-size:10px;color:#9a8f7a;text-align:center}
 @media print{.bar{display:none}body{padding:0}}
 </style></head><body><div class="bar"><button onclick="close()">Schließen</button><button class="p" onclick="print()">Drucken / als PDF speichern</button></div>${body}
@@ -6032,12 +6426,18 @@ function cleanTrip(t){
       return { id: str(f?.id, 40) || uid(), kind: FL_KIND[f?.kind] ? f.kind : 'other', from: str(f?.from, 60), to: str(f?.to, 60), date: isDate(f?.date),
         dep: tm(f?.dep), arr: tm(f?.arr), no: str(f?.no, 20), air: str(f?.air, 40), code: str(f?.code, 20),
         price: Number.isFinite(price) && price > 0 ? Math.round(price * 100) / 100 : null, note: str(f?.note, 200), ...whoClean(f || {}),
-        ...apClean('fromAp', f?.fromAp), ...apClean('toAp', f?.toAp) };
+        ...apClean('fromAp', f?.fromAp), ...apClean('toAp', f?.toAp), ...(FLIGHT_TYPES[f?.type] ? { type: f.type } : {}) };
     }),
     ideas: (Array.isArray(t.ideas) ? t.ideas : []).slice(0, 300).map(i => {
       const lat = Number(i?.lat), lon = Number(i?.lon), has = i?.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
       const name = str(i?.name, 120).trim(); if (!name) return null;
       return { id: str(i.id, 40) || uid(), name, note: str(i.note, 200), ...(has ? { lat, lon } : {}), ...(STOP_ICONS[i.icon] ? { icon: i.icon } : {}), ...transClean(i), done: !!i.done };
+    }).filter(Boolean),
+    collect: (Array.isArray(t.collect) ? t.collect : []).slice(0, 500).map(c => {
+      const name = str(c?.name, 120).trim(); if (!name) return null;
+      const lat = Number(c.lat), lon = Number(c.lon), has = c.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
+      return { id: str(c.id, 40) || uid(), kind: COLLECT_KINDS[c.kind] ? c.kind : 'other', name, no: str(c.no, 40), note: str(c.note, 300), done: !!c.done, date: isDate(c.date),
+        ...(has ? { lat, lon, place: str(c.place, 120) } : {}), ...(/^[\w-]{1,40}$/.test(c.photo || '') ? { photo: c.photo } : {}), ...(str(c.stopId, 40) ? { stopId: str(c.stopId, 40) } : {}) };
     }).filter(Boolean),
     packing: (Array.isArray(t.packing) ? t.packing : []).slice(0, 500).map(p => {
       const text = str(p?.text, 80).trim(); if (!text) return null;
@@ -6249,7 +6649,7 @@ async function runSync(){
     // 2b. Tagebuchfotos: fehlende hochladen bzw. herunterladen (pro Durchgang höchstens 12, der Rest folgt)
     if (Array.isArray(d.photos)) {
       const there = new Set(d.photos), used = [];
-      trips.forEach(t => Object.values(t.journal || {}).forEach(e => (e.photos || []).forEach(p => used.push(p.id))));
+      trips.forEach(t => used.push(...tripPhotoIds(t)));
       const here = new Set((await idb.keys()).filter(k => String(k).startsWith('ph-')).map(k => k.slice(3)));
       let moved = 0;
       for (const id of used) {
@@ -6265,7 +6665,7 @@ async function runSync(){
       }
       sync.photosOld = false;
       await cleanupPhotos();
-    } else sync.photosOld = trips.some(t => Object.values(t.journal || {}).some(e => e.photos?.length));   // altes Skript ohne Fotos
+    } else sync.photosOld = trips.some(t => tripPhotoIds(t).length);   // altes Skript ohne Fotos
 
     // 2c. Packlisten-Vorlagen (nur mit neuer Code.gs – ältere Skripte schicken keine „templates“ zurück)
     if (Array.isArray(d.templates)) {
