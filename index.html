@@ -288,7 +288,7 @@ aside{display:flex;align-items:flex-start}
 aside[data-pane] section[data-pane]{display:none}
 aside[data-pane="stays"] section[data-pane="stays"],aside[data-pane="flight"] section[data-pane="flight"],aside[data-pane="plan"] section[data-pane="plan"],
 aside[data-pane="ideas"] section[data-pane="ideas"],aside[data-pane="budget"] section[data-pane="budget"],aside[data-pane="pack"] section[data-pane="pack"],
-aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"],aside[data-pane="notes"] section[data-pane="notes"]{display:block}
+aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"],aside[data-pane="notes"] section[data-pane="notes"],aside[data-pane="japan"] section[data-pane="japan"]{display:block}
 aside section[data-pane]{border-top:1px solid var(--line)}
 #journalSec:not(.no-dates) #jEmpty{display:none}
 #journalSec.no-dates>:not(.sec-title):not(#jEmpty){display:none}
@@ -535,6 +535,76 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .near-it.hot{box-shadow:inset 3px 0 0 #e0505f}
 .near-empty{font-size:12.5px;color:var(--faint);padding:6px}
 @media (max-width:800px){.near{left:10px;right:10px;width:auto;bottom:calc(var(--sheet,50vh) + 10px);max-height:34vh}}
+/* Japan */
+.jp-variants{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.jp-variants button{flex-direction:column;gap:2px;padding:8px;border-radius:12px;color:var(--muted)}
+.jp-variants button b{font-size:13.5px;color:var(--ink);font-weight:600}
+.jp-variants button small{font-size:12px}
+.jp-variants button.on{border-color:var(--gold);background:var(--goldbg);color:var(--gold2)}
+.jp-leg{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 9px;margin-top:6px}
+.jp-leg>.ti{color:var(--gold);font-size:18px}
+.jp-leg .tx{flex:1;min-width:0}
+.jp-leg b{display:block;font-weight:500;font-size:13.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.jp-leg small{font-size:11px;color:var(--faint)}
+.jp-leg input{width:96px;flex:none;text-align:right;padding:6px 8px;font-size:13px}
+.jp-leg .x{border:0;padding:4px;color:var(--faint)}
+.jp-add{display:flex;gap:6px;margin-top:8px}
+.jp-add input{padding:7px 9px;font-size:13px}
+.jp-add input:nth-child(2){flex:0 0 96px}
+.jp-add button{padding:6px 11px}
+.jp-result{margin-top:10px;border-radius:12px;padding:10px 12px;background:var(--card)}
+.jp-result:empty{display:none}
+.jp-result.yes{border:1px solid #47b56c;background:rgba(47,138,78,.14)}
+.jp-result.no{border:1px solid #c2465a;background:rgba(138,35,51,.16)}
+.jp-cmp{display:flex;gap:10px}
+.jp-cmp span{flex:1;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
+.jp-cmp b{display:block;font-size:18px;color:var(--ink);letter-spacing:0;font-variant-numeric:tabular-nums}
+.jp-verdict{margin-top:6px;font-size:13.5px}
+.jp-ic{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.jp-bal{background:linear-gradient(135deg,#1f8a5a,#14614a);color:#fff;border-radius:14px;padding:10px 14px;min-width:140px}
+.jp-bal small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.jp-bal b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.jp-bal span{font-size:11.5px;opacity:.85}
+.jp-ic-btns{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.jp-ic-btns button{font-size:12px;padding:6px 10px;border-radius:999px}
+.ic-row{display:grid;grid-template-columns:52px 1fr auto;gap:8px;font-size:12.5px;padding:5px 2px;border-bottom:1px solid var(--line)}
+.ic-row span:first-child{color:var(--faint)}
+.ic-row b{font-variant-numeric:tabular-nums}
+.ic-row b.p{color:#5fd083}.ic-row b.m{color:#ff9aa8}
+.eki{width:100%;justify-content:flex-start;gap:9px;margin-top:6px;padding:9px 11px;border-radius:11px;border-style:dashed;text-align:left;white-space:normal}
+.eki>.ti{color:var(--gold);font-size:18px}
+.eki span{flex:1}
+.eki em{font-style:normal;font-size:11.5px;color:var(--faint)}
+.eki.done{border-style:solid;border-color:#e0505f;background:rgba(224,80,95,.1)}
+.eki.done em{color:#ff9aa8}
+/* Reisebilanz & Abzeichen */
+.home-stats{width:100%;margin-top:12px;justify-content:flex-start;gap:14px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;border-color:var(--line2);background:var(--card);color:var(--muted);font-size:13px;white-space:normal;text-align:left}
+.home-stats span{display:inline-flex;align-items:center;gap:5px}
+.home-stats .ti{color:var(--gold)}
+.home-stats b{color:var(--ink);font-size:15px}
+.home-stats small{color:#3fd0c9;font-size:11.5px}
+.home-stats>.ti:last-child{margin-left:auto}
+.stat-dlg{width:min(640px,94vw)}
+.st-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.st-t{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.st-t .ti{color:var(--gold);font-size:18px}
+.st-t b{display:block;font-family:var(--serif);font-size:20px;font-weight:500;color:var(--head)}
+.st-t span{font-size:10.5px;color:var(--faint)}
+.st-countries{display:flex;flex-wrap:wrap;gap:5px}
+.cty{font-size:12px;border:1px solid rgba(226,184,74,.6);background:rgba(226,184,74,.12);color:var(--gold2);border-radius:999px;padding:3px 10px;display:inline-flex;gap:4px;align-items:center}
+.cty.plan{border-color:rgba(63,208,201,.5);background:rgba(63,208,201,.1);color:#8ff0ea}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.bdg{border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;background:var(--card)}
+.bdg-ic{position:relative;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--bc);background:color-mix(in srgb,var(--bc) 18%,transparent);color:var(--bc)}
+.bdg-ic .ti{font-size:26px}
+.bdg-ic em{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;letter-spacing:-1px;color:var(--bc);background:var(--card);padding:0 3px;border-radius:6px;white-space:nowrap}
+.bdg b{display:block;font-size:12.5px;font-weight:600}
+.bdg small{display:block;font-size:10.5px;color:var(--faint)}
+.bdg-bar{height:4px;border-radius:2px;background:var(--line);margin:6px 4px 3px;overflow:hidden}
+.bdg-bar i{display:block;height:100%;background:var(--bc)}
+.bdg.locked{opacity:.62}
+.bdg.locked .bdg-ic{filter:grayscale(1)}
+@media (max-width:560px){.st-grid{grid-template-columns:repeat(3,1fr)}}
 /* Punkte unter der Wischreihe (nur Handy) */
 .tile-dots{display:none}
 .tile-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:transparent;transition:background .2s,transform .2s}
@@ -725,6 +795,14 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 .pl-photo{background:#fff;padding:7px 7px 24px;border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.55);width:min(170px,28vw);transform:translateY(40px) rotate(var(--r)) scale(.8);opacity:0;transition:all .6s cubic-bezier(.2,.8,.2,1);position:relative}
 .pl-photo.show{transform:translateY(0) rotate(var(--r)) scale(1);opacity:1}
 .pl-photo img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pl-stamp{background:#fffaf0}
+.pl-stamp .pl-st-ic{aspect-ratio:1;display:grid;place-items:center;color:#8a2333;background:#f6ecd6;border-radius:2px}
+.pl-stamp .pl-st-ic .ti{font-size:56px}
+.pl-seal{position:absolute;top:12px;right:10px;transform:rotate(-14deg);font:700 15px/1 var(--sans);font-style:normal;color:#d8323f;border:3px solid #d8323f;border-radius:7px;padding:2px 6px;background:rgba(255,255,255,.75)}
+.pl-video{width:min(420px,80vw);background:#000;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 18px 44px rgba(0,0,0,.6);transform:translateY(40px) scale(.9);opacity:0;transition:all .5s cubic-bezier(.2,.8,.2,1);position:relative}
+.pl-video.show{transform:none;opacity:1}
+.pl-video video{width:100%;display:block;max-height:46vh;object-fit:cover}
+.pl-video span{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 6px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-size:13px}
 .pl-photo span{position:absolute;left:6px;right:6px;bottom:4px;font:italic 11px/1.2 Georgia,serif;color:#444;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-ctrl{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);pointer-events:auto;background:rgba(11,17,32,.88);backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:999px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .pl-dots{display:flex;gap:5px}
@@ -1151,6 +1229,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <button type="button" class="rt" data-pane="budget"><i class="ti ti-cash-banknote" aria-hidden="true"></i><span>Budget</span></button>
     <button type="button" class="rt" data-pane="pack"><i class="ti ti-luggage" aria-hidden="true"></i><span>Packliste</span><em class="rt-n" id="rtPack"></em></button>
     <button type="button" class="rt" data-pane="journal"><i class="ti ti-book" aria-hidden="true"></i><span>Tagebuch</span></button>
+    <button type="button" class="rt" data-pane="japan" id="rtJapanBtn" hidden><i class="ti ti-torii" aria-hidden="true"></i><span>Japan</span></button>
     <button type="button" class="rt" data-pane="collect"><i class="ti ti-rubber-stamp" aria-hidden="true"></i><span>Sammeln</span><em class="rt-n" id="rtCollect"></em></button>
     <button type="button" class="rt" data-pane="settings"><i class="ti ti-settings" aria-hidden="true"></i><span>Einstellungen</span></button>
   </nav>
@@ -1331,6 +1410,30 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     </div>
   </section>
 
+  <!-- Japan-Extras (nur bei Reisen nach Japan) -->
+  <section data-pane="japan" id="japanSec">
+    <div class="sec-title"><span>JR-Pass – lohnt er sich?</span><span id="jrSum"></span></div>
+    <div class="jp-pass" id="jrPass">
+      <div class="jp-variants" id="jrVariants"></div>
+      <label class="check" style="margin:6px 0 0"><input type="checkbox" id="jrGreen"> Green Car (1. Klasse)</label>
+    </div>
+    <div id="jrLegs"></div>
+    <div class="jp-add"><input id="jrExName" placeholder="Weitere Fahrt, z. B. Tagesausflug Nikko" maxlength="60"><input id="jrExYen" inputmode="numeric" placeholder="¥ Preis"><button type="button" class="primary" id="jrExAdd" aria-label="Fahrt hinzufügen"><i class="ti ti-plus" aria-hidden="true"></i></button></div>
+    <div class="jp-result" id="jrResult"></div>
+    <p class="j-note">Preise der Einzelfahrten sind grob geschätzt (Shinkansen, reserviert) – trag die echten Preise ein, z. B. aus der Fahrplanauskunft. Nozomi und Mizuho kosten mit dem Pass extra.</p>
+  </section>
+  <section data-pane="japan">
+    <div class="sec-title"><span>IC-Karte (Suica / Pasmo / ICOCA)</span><span id="icSum"></span></div>
+    <div class="jp-ic"><div class="jp-bal"><small>Guthaben</small><b id="icBal">¥ 0</b><span id="icEur"></span></div>
+      <div class="jp-ic-btns"><button type="button" data-a="1000">+1.000</button><button type="button" data-a="2000">+2.000</button><button type="button" data-a="5000">+5.000</button><button type="button" id="icSpend">Ausgabe …</button><button type="button" id="icSet">Guthaben setzen</button></div></div>
+    <div id="icLog"></div>
+  </section>
+  <section data-pane="japan">
+    <div class="sec-title"><span>Eki-Stempel an meinen Bahnhöfen</span><span id="ekiSum"></span></div>
+    <div id="ekiList"></div>
+    <p class="j-note">Bahnhöfe aus deinem Reiseplan (Symbol Bahnhof oder Eki-Stempel, oder „駅/Station/Bahnhof“ im Namen). Antippen = Stempel gesammelt – er landet automatisch in deiner Sammlung.</p>
+  </section>
+
   <!-- Sammlung: Gullideckel-Karten, Stempel, Goshuin … -->
   <section data-pane="collect" id="collectSec">
     <div class="sec-title"><span>Sammlung</span><span id="colSum"></span></div>
@@ -1339,6 +1442,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <button type="button" data-v="list" class="on"><i class="ti ti-list" aria-hidden="true"></i>Liste</button>
       <button type="button" data-v="book"><i class="ti ti-layout-grid" aria-hidden="true"></i>Stempelheft</button>
       <button type="button" data-v="all"><i class="ti ti-world" aria-hidden="true"></i>Alle Reisen</button>
+      <button type="button" data-v="badges"><i class="ti ti-award" aria-hidden="true"></i>Abzeichen</button>
     </div>
     <div class="col-filter" id="colFilter"></div>
     <div id="colList"></div>
@@ -1453,6 +1557,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <p class="backup-note" id="backupNote"></p>
       <div id="homePending"></div>
       <div id="homeToday"></div>
+      <button type="button" class="home-stats" id="homeStats" hidden></button>
     </header>
     <div class="tiles" id="tiles"></div>
     <div class="tile-dots" id="tileDots" aria-label="Position in der Reiseliste"></div>
@@ -1521,6 +1626,21 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <div><label for="colNote">Notiz</label><input id="colNote" maxlength="300" placeholder="z. B. Ausgabe nur 9–17 Uhr, Stempel am Ticketschalter"></div>
       <div class="dlg-err" id="colErr"></div>
       <div class="dlg-bar" style="margin-top:12px"><button type="button" class="danger-btn" id="colDel"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button><span class="sp"></span><button type="button" id="colClose">Abbrechen</button><button type="button" class="primary" id="colSave">Speichern</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: Reisebilanz & Abzeichen -->
+<div class="modal" id="statDlg" hidden>
+  <div class="dlg stat-dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-chart-bar" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Deine Reisebilanz</h2>
+      <div class="st-grid" id="stGrid"></div>
+      <div class="set-h">Bereiste Länder</div>
+      <div class="st-countries" id="stCountries"></div>
+      <div class="set-h">Abzeichen</div>
+      <div class="badge-grid" id="stBadges"></div>
+      <div class="dlg-bar" style="margin-top:14px"><span class="sp"></span><button type="button" id="statClose">Schließen</button></div>
     </div>
   </div>
 </div>
@@ -4237,6 +4357,7 @@ function plStopPin(s, num, color){
 async function plPhotos(date, token){
   const ps = (journal()[date]?.photos || []).slice(0, 4);
   const box = $('#plPhotos'); box.innerHTML = '';
+  await plExtras(date, token);                                    // Stempelheft und Videos dieses Tages
   if (!ps.length) return false;
   for (const [k, p] of ps.entries()) {
     const u = await photoUrl(p.id); if (!u) continue;
@@ -4251,6 +4372,41 @@ async function plPhotos(date, token){
   await pwait(500, token);
   box.innerHTML = '';
   return true;
+}
+// Reisefilm-Extras: an diesem Tag gesammelte Stempel/Karten (als Stempel mit rotem Siegel) und das erste Video des Tages
+async function plExtras(date, token){
+  const box = $('#plPhotos');
+  const col = (state.collect || []).filter(c => c.done && c.date === date).slice(0, 4);
+  if (col.length) {
+    box.innerHTML = '';
+    for (const [k, c] of col.entries()) {
+      const u = c.photo ? await photoUrl(c.photo) : null;
+      const el = document.createElement('div');
+      el.className = 'pl-photo pl-stamp'; el.style.setProperty('--r', `${(k % 2 ? -1 : 1) * (3 + k * 2)}deg`);
+      el.innerHTML = `${u ? `<img alt="" src="${u}">` : `<div class="pl-st-ic">${ti(colIcon(c))}</div>`}<i class="pl-seal">✓</i><span>${esc(c.name)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.classList.add('show'), 60 + k * 260);
+    }
+    await pwait(3000, token);
+    box.querySelectorAll('.pl-photo').forEach(el => el.classList.remove('show'));
+    await pwait(500, token); box.innerHTML = '';
+  }
+  const vids = journal()[date]?.videos || [];
+  for (const v of vids) {
+    let bl = null; try { bl = await idb.get('vd-' + v.id); } catch {}
+    if (!bl) continue;
+    const u = URL.createObjectURL(bl), el = document.createElement('div');
+    el.className = 'pl-video';
+    el.innerHTML = `<video muted playsinline autoplay src="${u}"></video><span>${ti('movie')} ${esc(v.name || 'Video')}</span>`;
+    box.innerHTML = ''; box.appendChild(el);
+    const vd = el.querySelector('video'); vd.playbackRate = Math.min(2, P.speed);
+    try { await vd.play(); } catch {}
+    setTimeout(() => el.classList.add('show'), 40);
+    await pwait(Math.min(7000, Math.max(3000, (v.dur || 6) * 1000)), token);
+    el.classList.remove('show'); await pwait(400, token);
+    vd.pause(); URL.revokeObjectURL(u); box.innerHTML = '';
+    break;                                                         // ein Video pro Tag reicht für den Film
+  }
 }
 function plDots(i, n){ $('#plDots').innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join(''); }
 
@@ -5651,7 +5807,7 @@ sel.addEventListener('change', () => renderHero(days().length));
 })();
 
 // ---------- Kachelleiste: Bereiche der Reise ----------
-const PANES = ['stays', 'flight', 'plan', 'ideas', 'notes', 'budget', 'pack', 'journal', 'collect', 'settings'];
+const PANES = ['stays', 'flight', 'plan', 'ideas', 'notes', 'budget', 'pack', 'journal', 'collect', 'japan', 'settings'];
 let curPane = PANES.includes(localStorage.getItem('reiseplaner.pane')) ? localStorage.getItem('reiseplaner.pane') : 'plan';
 function showPane(p){
   if (!PANES.includes(p)) p = 'plan';
@@ -6037,6 +6193,90 @@ $('#ntBody').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && 
 // Beim Wechsel des Bereichs oder der Reise nichts verlieren
 addEventListener('beforeunload', () => { if (ntDirty) saveNote(); });
 
+// ---------- Japan-Extras ----------
+// JR-Pass (Stand 10/2023): 7 Tage ¥50.000, 14 Tage ¥80.000, 21 Tage ¥100.000 – Green Car ¥70.000 / ¥110.000 / ¥140.000
+const JR_PASS = { 7: [50000, 70000], 14: [80000, 110000], 21: [100000, 140000] };
+const jp = () => (state.japan ||= { fares: {}, extra: [], pass: '7', green: false, ic: { balance: 0, log: [] } });
+const yen = v => '¥ ' + Math.round(v).toLocaleString('de-DE');
+const yenEur = v => rates?.rates?.JPY ? ` ≈ ${fmtEur(v / rates.rates.JPY)}` : '';
+// grobe Schätzung für eine einfache Fahrt (reservierter Shinkansen bzw. Regionalzug)
+const jrEstimate = km => km >= 100 ? Math.round((km * 25 + 1000) / 10) * 10 : Math.round((km * 20 + 200) / 10) * 10;
+function trainLegs(){
+  const route = routed();
+  return route.slice(1).map((b, k) => ({ a: route[k], b })).filter(l => legMode(l.b) === 'train').map(l => {
+    const lg = legFor(l.b), km = Math.round((lg?.dist || airDist(l.a, l.b) * 1.25) / 1000);
+    return { key: l.a.id + '>' + l.b.id, a: l.a, b: l.b, km, est: jrEstimate(km) };
+  });
+}
+function renderJapan(){
+  const isJP = state?.country === 'JP';
+  $('#rtJapanBtn').hidden = !isJP;
+  if (!isJP) { if (curPane === 'japan') showPane('plan'); return; }
+  const J = jp(), legs = trainLegs(), green = !!J.green;
+  // Varianten
+  $('#jrVariants').innerHTML = Object.entries(JR_PASS).map(([d, pr]) => `<button type="button" data-d="${d}" class="${J.pass === d ? 'on' : ''}"><b>${d} Tage</b><small>${yen(pr[green ? 1 : 0])}</small></button>`).join('');
+  $('#jrVariants').querySelectorAll('button').forEach(b => b.onclick = () => { J.pass = b.dataset.d; save(); renderJapan(); });
+  $('#jrGreen').checked = green;
+  // Fahrten
+  const rows = legs.map(l => ({ ...l, fare: Number.isFinite(J.fares[l.key]) ? J.fares[l.key] : l.est, own: Number.isFinite(J.fares[l.key]) }));
+  const box = $('#jrLegs');
+  box.innerHTML = rows.length || J.extra.length ? '' : `<div class="pane-empty">${ti('train')} Noch keine Bahnfahrten im Reiseplan. Stell das Verkehrsmittel zwischen zwei Stopps auf „Bahn“, dann erscheinen sie hier.</div>`;
+  rows.forEach(r => {
+    const el = document.createElement('div'); el.className = 'jp-leg';
+    el.innerHTML = `${ti('train')}<span class="tx"><b>${esc(r.a.name)} → ${esc(r.b.name)}</b><small>${r.km} km${r.own ? '' : ' · Preis geschätzt'}</small></span><input inputmode="numeric" value="${r.fare}" aria-label="Preis in Yen">`;
+    el.querySelector('input').onchange = e => { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); if (Number.isFinite(v)) J.fares[r.key] = v; else delete J.fares[r.key]; save(); renderJapan(); };
+    box.appendChild(el);
+  });
+  J.extra.forEach(x => {
+    const el = document.createElement('div'); el.className = 'jp-leg';
+    el.innerHTML = `${ti('ticket')}<span class="tx"><b>${esc(x.name)}</b><small>zusätzliche Fahrt</small></span><input inputmode="numeric" value="${x.yen}" aria-label="Preis in Yen"><button type="button" class="x" aria-label="Entfernen">${ti('x')}</button>`;
+    el.querySelector('input').onchange = e => { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); if (Number.isFinite(v)) x.yen = v; save(); renderJapan(); };
+    el.querySelector('.x').onclick = () => { J.extra = J.extra.filter(y => y !== x); save(); renderJapan(); };
+    box.appendChild(el);
+  });
+  const sum = rows.reduce((a, r) => a + r.fare, 0) + J.extra.reduce((a, x) => a + x.yen, 0);
+  const price = JR_PASS[J.pass][green ? 1 : 0], diff = sum - price;
+  const res = $('#jrResult');
+  res.className = 'jp-result' + (sum ? diff >= 0 ? ' yes' : ' no' : '');
+  res.innerHTML = sum ? `<div class="jp-cmp"><span>Einzeltickets<b>${yen(sum)}</b></span><span>JR-Pass ${J.pass} Tage<b>${yen(price)}</b></span></div>
+    <div class="jp-verdict">${diff >= 0 ? `${ti('circle-check')} Der Pass lohnt sich – du sparst ca. <b>${yen(diff)}</b>${yenEur(diff)}.` : `${ti('x')} Einzeltickets sind günstiger – um ca. <b>${yen(-diff)}</b>${yenEur(-diff)}.`}</div>` : '';
+  $('#jrSum').textContent = sum ? (diff >= 0 ? 'lohnt sich' : 'lohnt sich nicht') : '';
+  // IC-Karte
+  const ic = J.ic;
+  $('#icBal').textContent = yen(ic.balance); $('#icEur').textContent = yenEur(ic.balance).replace(' ≈ ', '≈ ');
+  $('#icSum').textContent = ic.log.length ? `${ic.log.length} Buchungen` : '';
+  $('#icLog').innerHTML = ic.log.slice().reverse().slice(0, 12).map(x => `<div class="ic-row"><span>${dm(x.date)}</span><span>${esc(x.note || (x.amt > 0 ? 'Aufgeladen' : 'Ausgabe'))}</span><b class="${x.amt > 0 ? 'p' : 'm'}">${x.amt > 0 ? '+' : '−'}${yen(Math.abs(x.amt)).slice(2)}</b></div>`).join('');
+  // Eki-Stempel
+  const st = state.stops.filter(x => stopIcons(x).some(k => k === 'station' || k === 'ekistamp') || /駅|station|bahnhof|\beki\b/i.test(x.name));
+  const ekiDone = x => state.collect.some(c => c.kind === 'ekistamp' && c.stopId === x.id && c.done);
+  $('#ekiSum').textContent = st.length ? `${st.filter(ekiDone).length} von ${st.length}` : '';
+  $('#ekiList').innerHTML = st.length ? '' : `<div class="pane-empty">Noch keine Bahnhöfe im Reiseplan.</div>`;
+  st.forEach(x => {
+    const done = ekiDone(x), el = document.createElement('button');
+    el.type = 'button'; el.className = 'eki' + (done ? ' done' : '');
+    el.innerHTML = `${ti('train')}<span>${esc(x.name)}</span>${done ? `<em>${ti('rubber-stamp')} gesammelt</em>` : '<em>offen</em>'}`;
+    el.onclick = () => {
+      let c = state.collect.find(c => c.kind === 'ekistamp' && c.stopId === x.id);
+      if (!c) { c = { id: uid(), kind: 'ekistamp', name: x.name, lat: x.lat, lon: x.lon, place: x.name, stopId: x.id, done: false, date: '', no: '', note: '' }; state.collect.push(c); }
+      c.done = !c.done; if (c.done && !c.date) c.date = isoOf(new Date());
+      save(); renderJapan(); renderCollect(); renderCollectMarkers(); updateRail(); checkBadges();
+      if (c.done) toast(`Eki-Stempel „${x.name}“ gesammelt!`);
+    };
+    $('#ekiList').appendChild(el);
+  });
+}
+$('#jrGreen').onchange = e => { jp().green = e.target.checked; save(); renderJapan(); };
+$('#jrExAdd').onclick = () => {
+  const name = $('#jrExName').value.trim(), v = parseInt($('#jrExYen').value.replace(/\D/g, ''), 10);
+  if (!name || !Number.isFinite(v)) { toast('Bitte Fahrt und Preis in Yen eintragen.', true); return; }
+  jp().extra.push({ id: uid(), name: name.slice(0, 60), yen: v }); $('#jrExName').value = ''; $('#jrExYen').value = '';
+  save(); renderJapan();
+};
+const icBook = (amt, note) => { const ic = jp().ic; ic.balance = Math.max(0, ic.balance + amt); ic.log.push({ id: uid(), date: isoOf(new Date()), amt, note: note || '' }); ic.log = ic.log.slice(-200); save(); renderJapan(); };
+document.querySelectorAll('.jp-ic-btns [data-a]').forEach(b => b.onclick = () => icBook(+b.dataset.a, 'Aufgeladen'));
+$('#icSpend').onclick = () => { const v = parseInt((prompt('Ausgabe in Yen (z. B. 210 für eine Fahrt):', '') || '').replace(/\D/g, ''), 10); if (!Number.isFinite(v) || v <= 0) return; const note = (prompt('Wofür? (optional)', 'Fahrt') || '').slice(0, 40); icBook(-v, note); };
+$('#icSet').onclick = () => { const v = parseInt((prompt('Aktuelles Guthaben laut Automat/App in Yen:', String(jp().ic.balance)) || '').replace(/\D/g, ''), 10); if (!Number.isFinite(v)) return; const ic = jp().ic; icBook(v - ic.balance, 'Guthaben abgeglichen'); };
+
 // ---------- Sammlung: Gullideckel-Karten, Stempel, Goshuin … ----------
 const COLLECT_GROUPS = { japan: 'Japan', stamp: 'Stempel', keep: 'Andenken' };
 const COLLECT_KINDS = {
@@ -6091,6 +6331,7 @@ async function renderCollect(){
   fbox.querySelectorAll('button').forEach(b => b.onclick = () => { colFilter = b.dataset.k; renderCollect(); });
   box.innerHTML = '';
   if (colView === 'all') return renderCollectAll(box);
+  if (colView === 'badges') { fbox.innerHTML = ''; box.innerHTML = `<div class="badge-grid">${badgeGrid(badgeState())}</div>`; return; }
   const shown = list.filter(c => !colFilter || c.kind === colFilter).sort((a, b) => (b.done - a.done) || (a.date || '9999').localeCompare(b.date || '9999'));
   if (!list.length) { box.innerHTML = `<div class="pane-empty">${ti('rubber-stamp')} Noch nichts gesammelt. Lege Gullideckel-Karten, Eki-Stempel oder Goshuin an – als Ziel („noch offen“) oder gleich mit Foto, wenn du sie hast.</div>`; return; }
   if (colView === 'book') {
@@ -6114,7 +6355,7 @@ async function renderCollect(){
     el.querySelector('.st').onclick = e => {
       e.stopPropagation(); c.done = !c.done; if (c.done && !c.date) c.date = isoOf(new Date());
       save(); renderCollect(); renderCollectMarkers(); updateRail();
-      if (c.done) toast(`„${c.name}“ gesammelt!`);
+      if (c.done) { toast(`„${c.name}“ gesammelt!`); setTimeout(checkBadges, 2500); }
     };
     el.onclick = () => openCollect(c);
     if (c.lat != null) el.ondblclick = () => map.flyTo([c.lat, c.lon], 16);
@@ -6238,6 +6479,7 @@ $('#colSave').onclick = async () => {
   if (colPhoto) c.photo = colPhoto; else delete c.photo;
   if (!colEdit) state.collect.push(c);
   closeCollect(); save(); renderCollect(); renderCollectMarkers(); updateRail(); cleanupPhotos();
+  setTimeout(checkBadges, 2500);
   toast(c.done ? `„${c.name}“ ist in deiner Sammlung.` : `„${c.name}“ steht als Ziel in der Sammlung.`);
 };
 $('#colDel').onclick = () => {
@@ -6264,7 +6506,7 @@ $('#colFromPlan').onclick = () => {
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
 }
 
 // ---------- Heute-Ansicht (während der Reise) ----------
@@ -6381,6 +6623,94 @@ function renderNear(){
   });
 }
 
+// ---------- Reisebilanz & Abzeichen ----------
+function tripKm(t){
+  const n = t.start && t.end ? nightsBetween(t.start, t.end) + 1 : 0;
+  const st = (t.stops || []).map((s, k) => ({ s, k, d: n && +s.day >= 1 && +s.day <= n ? +s.day : (n ? 999 : 0) })).filter(x => !n || x.d !== 999).sort((a, b) => a.d - b.d || a.k - b.k).map(x => x.s);
+  let m = 0; for (let i = 1; i < st.length; i++) m += airDist(st[i - 1], st[i]);
+  return m / 1000;
+}
+const tripStatus = t => { const d = todayIso(); return !t.start ? 'idea' : t.start > d ? 'planned' : 'done'; };   // done = vorbei oder gerade unterwegs
+function totals(){
+  const T = { countries: new Set(), planned: new Set(), trips: trips.length, past: 0, days: 0, km: 0, stops: 0, visited: 0, photos: 0, videos: 0, entries: 0, notes: 0, col: {}, colAll: 0, japan: 0 };
+  for (const t of trips) {
+    const st = tripStatus(t);
+    if (st === 'done') {
+      T.past++; T.countries.add(t.country); T.km += tripKm(t);
+      const end = t.end && t.end < todayIso() ? t.end : todayIso();
+      if (t.start) T.days += Math.max(0, nightsBetween(t.start, end) + 1);
+      if (t.country === 'JP') T.japan++;
+    } else if (st === 'planned') T.planned.add(t.country);
+    T.stops += (t.stops || []).length; T.visited += (t.stops || []).filter(s => s.visited).length;
+    Object.values(t.journal || {}).forEach(e => { T.photos += e.photos?.length || 0; T.videos += e.videos?.length || 0; if (e.text?.trim()) T.entries++; });
+    T.notes += (t.notes || []).length;
+    (t.collect || []).filter(c => c.done).forEach(c => { T.col[c.kind] = (T.col[c.kind] || 0) + 1; T.colAll++; });
+  }
+  T.planned = new Set([...T.planned].filter(c => !T.countries.has(c)));
+  return T;
+}
+const cnt = (T, ...k) => k.reduce((a, x) => a + (T.col[x] || 0), 0);
+const BADGES = [
+  { id: 'countries', label: 'Weltenbummler',     icon: 'world',            unit: 'Länder',     tiers: [1, 3, 5, 10, 20],      v: T => T.countries.size },
+  { id: 'trips',     label: 'Reiselust',         icon: 'plane-departure',  unit: 'Reisen',     tiers: [1, 3, 5, 10, 20],      v: T => T.past },
+  { id: 'days',      label: 'Unterwegs',         icon: 'calendar-event',   unit: 'Tage',       tiers: [7, 30, 100, 200, 365], v: T => T.days },
+  { id: 'km',        label: 'Kilometerfresser',  icon: 'route',            unit: 'km',         tiers: [100, 1000, 5000, 20000, 40075], v: T => Math.round(T.km) },
+  { id: 'visited',   label: 'Entdecker',         icon: 'map-pin-check',    unit: 'besuchte Stopps', tiers: [10, 25, 50, 100, 250], v: T => T.visited },
+  { id: 'photos',    label: 'Fotograf',          icon: 'camera',           unit: 'Fotos',      tiers: [10, 50, 200, 500, 1000], v: T => T.photos },
+  { id: 'diary',     label: 'Tagebuchschreiber', icon: 'book',             unit: 'Einträge',   tiers: [3, 10, 25, 50, 100],   v: T => T.entries },
+  { id: 'goshuin',   label: 'Goshuin-Sammler',   icon: 'torii',            unit: 'Goshuin',    tiers: [1, 5, 10, 25, 50],     v: T => cnt(T, 'goshuin') },
+  { id: 'manhole',   label: 'Gullideckel-Jäger', icon: 'circle-dot',       unit: 'Gullideckel & Karten', tiers: [1, 5, 10, 25, 50], v: T => cnt(T, 'manhole', 'manholecard', 'pokefuta') },
+  { id: 'eki',       label: 'Eki-Stempel-Profi', icon: 'train',            unit: 'Eki-Stempel', tiers: [1, 5, 10, 25, 50],    v: T => cnt(T, 'ekistamp') },
+  { id: 'castle',    label: 'Burgherr',          icon: 'building-castle',  unit: 'Burgen-Stempel', tiers: [1, 10, 25, 50, 100], v: T => cnt(T, 'castlestamp') },
+  { id: 'stamps',    label: 'Stempelheft',       icon: 'rubber-stamp',     unit: 'Stempel',    tiers: [5, 15, 30, 60, 100],   v: T => cnt(T, 'stamp', 'hikestamp', 'passstamp', 'ekistamp', 'castlestamp', 'roadstation') },
+  { id: 'keep',      label: 'Andenken-Sammler',  icon: 'gift',             unit: 'Andenken',   tiers: [3, 10, 25, 50, 100],   v: T => cnt(T, 'pin', 'magnet', 'postcard', 'coin', 'patch', 'sticker', 'ticket', 'polaroid', 'omamori', 'damcard') },
+  { id: 'japan',     label: 'Japan-Fan',         icon: 'torii',            unit: 'Japanreisen', tiers: [1, 2, 3, 5, 10],      v: T => T.japan }
+];
+const TIER_NAMES = ['Bronze', 'Silber', 'Gold', 'Platin', 'Diamant'];
+const TIER_COLORS = ['#c58a4a', '#c9d1dc', '#e2b84a', '#7fd6d0', '#b48cff'];
+function badgeState(T = totals()){
+  return BADGES.map(b => { const v = b.v(T), tier = b.tiers.filter(x => v >= x).length; return { ...b, val: v, tier, next: b.tiers[tier] }; });
+}
+function badgeGrid(list){
+  return list.map(b => `<div class="bdg${b.tier ? '' : ' locked'}" style="--bc:${b.tier ? TIER_COLORS[b.tier - 1] : 'var(--line2)'}" title="${esc(b.label)}: ${b.val} ${esc(b.unit)}">
+    <div class="bdg-ic">${ti(b.icon)}${b.tier ? `<em>${'★'.repeat(b.tier)}</em>` : ''}</div>
+    <b>${esc(b.label)}</b><small>${b.tier ? TIER_NAMES[b.tier - 1] : 'noch nicht'}</small>
+    <div class="bdg-bar"><i style="width:${b.next ? Math.min(100, b.val / b.next * 100) : 100}%"></i></div>
+    <small>${b.next ? `${b.val.toLocaleString('de-DE')} / ${b.next.toLocaleString('de-DE')} ${esc(b.unit)}` : `${b.val.toLocaleString('de-DE')} ${esc(b.unit)} – alles erreicht!`}</small></div>`).join('');
+}
+// Neue Abzeichen melden (beim allerersten Mal still merken)
+const BADGE_KEY = 'reiseplaner.badges';
+function checkBadges(){
+  const list = badgeState(), stored = readJson(BADGE_KEY, null), now = Object.fromEntries(list.map(b => [b.id, b.tier]));
+  if (stored) {
+    const up = list.filter(b => b.tier > (stored[b.id] || 0));
+    if (up.length) { const b = up[0]; toast(`🏅 Neues Abzeichen: ${b.label} (${TIER_NAMES[b.tier - 1]})${up.length > 1 ? ` + ${up.length - 1} weitere` : ''}`, false, { label: 'Ansehen', fn: openStats }); }
+  }
+  localStorage.setItem(BADGE_KEY, JSON.stringify(now));
+}
+function renderHomeStats(){
+  const T = totals(), el = $('#homeStats');
+  if (!trips.length) { el.hidden = true; return; }
+  const earned = badgeState(T).filter(b => b.tier).length;
+  el.hidden = false;
+  el.innerHTML = `<span>${ti('world')} <b>${T.countries.size}</b> ${T.countries.size === 1 ? 'Land' : 'Länder'}${T.planned.size ? ` <small>+${T.planned.size} geplant</small>` : ''}</span>
+    <span>${ti('plane-departure')} <b>${T.trips}</b> ${T.trips === 1 ? 'Reise' : 'Reisen'}</span><span>${ti('calendar-event')} <b>${T.days}</b> Tage</span>
+    <span>${ti('route')} <b>${Math.round(T.km).toLocaleString('de-DE')}</b> km</span><span>${ti('award')} <b>${earned}</b> Abzeichen</span>${ti('chevron-right')}`;
+}
+function openStats(){
+  const T = totals(), dn2 = new Intl.DisplayNames(['de'], { type: 'region' });
+  const tile = (icon, val, lbl) => `<div class="st-t">${ti(icon)}<b>${val}</b><span>${lbl}</span></div>`;
+  $('#stGrid').innerHTML = [tile('world', T.countries.size, 'Länder bereist'), tile('plane-departure', T.past, 'Reisen gemacht'), tile('calendar-event', T.days, 'Tage unterwegs'),
+    tile('route', Math.round(T.km).toLocaleString('de-DE'), 'km (Luftlinie)'), tile('map-pin', T.stops, 'Stopps geplant'), tile('map-pin-check', T.visited, 'Stopps besucht'),
+    tile('camera', T.photos, 'Fotos'), tile('movie', T.videos, 'Videos'), tile('book', T.entries, 'Tagebuchtage'), tile('rubber-stamp', T.colAll, 'gesammelt')].join('');
+  $('#stCountries').innerHTML = [...T.countries].map(c => `<span class="cty">${ti('circle-check')} ${esc(dn2.of(c))}</span>`).join('') + [...T.planned].map(c => `<span class="cty plan">${ti('clock')} ${esc(dn2.of(c))}</span>`).join('') || '<span class="cty plan">Noch keine Reise abgeschlossen.</span>';
+  $('#stBadges').innerHTML = badgeGrid(badgeState(T));
+  $('#statDlg').hidden = false;
+}
+$('#homeStats').onclick = openStats;
+$('#statClose').onclick = () => { $('#statDlg').hidden = true; };
+$('#statDlg').onclick = e => { if (e.target.id === 'statDlg') $('#statDlg').hidden = true; };
+
 // ---------- Reise öffnen / Startbildschirm ----------
 function openTrip(id, push = true){
   state = trips.find(t => t.id === id);
@@ -6434,7 +6764,7 @@ function countdown(t){
 }
 
 async function renderHome(){
-  renderHomeToday();
+  renderHomeToday(); renderHomeStats(); checkBadges();
   const list = trips.slice().sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
   $('#homeCount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'Reise' : 'Reisen'}` : 'Noch keine Reise geplant';
   renderBackupNote();
@@ -7189,6 +7519,11 @@ function cleanTrip(t){
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
+    ...(t.japan && typeof t.japan === 'object' ? { japan: (() => { const j = t.japan, num = v => Number.isFinite(+v) ? Math.max(0, Math.round(+v)) : null;
+      return { fares: Object.fromEntries(Object.entries(j.fares || {}).slice(0, 200).filter(([k, v]) => str(k, 90) && num(v) != null).map(([k, v]) => [str(k, 90), num(v)])),
+        extra: (Array.isArray(j.extra) ? j.extra : []).slice(0, 100).map(x => ({ id: str(x?.id, 40) || uid(), name: str(x?.name, 60), yen: num(x?.yen) ?? 0 })).filter(x => x.name),
+        pass: ['7', '14', '21'].includes(String(j.pass)) ? String(j.pass) : '7', green: !!j.green,
+        ic: { balance: num(j.ic?.balance) ?? 0, log: (Array.isArray(j.ic?.log) ? j.ic.log : []).slice(-200).map(x => ({ id: str(x?.id, 40) || uid(), date: isDate(x?.date) || isoOf(new Date()), amt: Number.isFinite(+x?.amt) ? Math.round(+x.amt) : 0, note: str(x?.note, 40) })) } }; })() } : {}),
     ...(t.dayStart && typeof t.dayStart === 'object' ? { dayStart: Object.fromEntries(Object.entries(t.dayStart).filter(([k, v]) => /^\d{1,3}$/.test(k) && /^\d{2}:\d{2}$/.test(v))) } : {}),
     ...(str(t.musicName, 60).trim() ? { musicName: str(t.musicName, 60).trim() } : {}),
     flights: (Array.isArray(t.flights) ? t.flights : []).slice(0, 50).map(f => {
@@ -7593,6 +7928,24 @@ function placeHome(){
   if (homePlace && !globe.animating) globe.rot = targetRot(homePlace);
   drawGlobe();
 }
+// Länder-Flächen der Reisen (über einen Ort der Reise, sonst über den englischen Ländernamen)
+const GLOBE_NAMES = { US: 'United States of America', CZ: 'Czechia', KR: 'South Korea', KP: 'North Korea', RU: 'Russia', BA: 'Bosnia and Herz.', CD: 'Dem. Rep. Congo', CF: 'Central African Rep.', DO: 'Dominican Rep.', SS: 'S. Sudan', GQ: 'Eq. Guinea', MK: 'Macedonia', SZ: 'eSwatini', CI: "Côte d'Ivoire", LA: 'Laos', VN: 'Vietnam', TZ: 'Tanzania', BO: 'Bolivia', VE: 'Venezuela', IR: 'Iran', SY: 'Syria', MD: 'Moldova', TW: 'Taiwan' };
+let featCache = {};
+function countryFeature(t){
+  const key = t.country + '|' + (tripPoint(t) ? tripPoint(t).lat.toFixed(2) : '');
+  if (key in featCache) return featCache[key];
+  let f = null;
+  const p = tripPoint(t);
+  if (p) f = globe.countries.find(x => d3.geoContains(x, [p.lon, p.lat])) || null;
+  if (!f) { const en = GLOBE_NAMES[t.country] || new Intl.DisplayNames(['en'], { type: 'region' }).of(t.country); f = globe.countries.find(x => x.properties?.name === en) || null; }
+  return featCache[key] = f;
+}
+function tripFeatures(){
+  const done = new Set(), planned = new Set();
+  trips.forEach(t => { const f = countryFeature(t); if (!f) return; const st = tripStatus(t); if (st === 'done') done.add(f); else planned.add(f); });
+  planned.forEach(f => { if (done.has(f)) planned.delete(f); });
+  return { done: [...done], planned: [...planned] };
+}
 const tripPoint = t => {
   const s = (t.stops || []).find(x => Number.isFinite(x.lat)) || (t.stays || []).find(y => y.lat != null);
   return s ? { lat: s.lat, lon: s.lon } : null;
@@ -7649,6 +8002,10 @@ function drawGlobe(){
   ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(212,176,106,.09)'; ctx.lineWidth = .6; ctx.stroke();
   // Länder
   ctx.beginPath(); globe.countries.forEach(f => path(f)); ctx.fillStyle = '#34466f'; ctx.fill();
+  // bereiste Länder (gold) und geplante (türkis)
+  const vf = tripFeatures();
+  if (vf.planned.length) { ctx.beginPath(); vf.planned.forEach(f => path(f)); ctx.fillStyle = 'rgba(63,208,201,.38)'; ctx.fill(); }
+  if (vf.done.length) { ctx.beginPath(); vf.done.forEach(f => path(f)); ctx.fillStyle = 'rgba(226,184,74,.62)'; ctx.fill(); }
   if (globe.homeFeature) { ctx.beginPath(); path(globe.homeFeature); ctx.fillStyle = 'rgba(212,176,106,.7)'; ctx.fill(); }
   ctx.beginPath(); path(globe.borders); ctx.strokeStyle = 'rgba(10,18,40,.85)'; ctx.lineWidth = .7; ctx.stroke();
 
