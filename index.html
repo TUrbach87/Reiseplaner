@@ -287,6 +287,59 @@ aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="setting
 aside section[data-pane]{border-top:1px solid var(--line)}
 #journalSec:not(.no-dates) #jEmpty{display:none}
 #journalSec.no-dates>:not(.sec-title):not(#jEmpty){display:none}
+/* Stopp-Karte: Symbol, Notiz, Öffnungszeiten, Hervorheben */
+.sicon{width:30px;height:30px;padding:0;justify-content:center;border-radius:9px;border:1px dashed var(--line2);color:var(--faint);flex:none}
+.sicon .ti{font-size:17px}
+.sicon.set{border-style:solid;border-color:color-mix(in srgb,var(--c) 70%,transparent);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.stop-row{flex-wrap:wrap;gap:6px}
+.stop-row>.chip{flex:1 1 120px}
+.chip{font-size:12.5px;padding:7px 10px;border-radius:9px;border-color:var(--line);color:var(--faint);min-width:0;justify-content:flex-start}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.set{color:var(--ink);border-color:var(--line2)}
+.chip.set .ti{color:var(--gold)}
+.chip.closed{color:#ff9aa8;border-color:rgba(255,120,140,.45)}
+.stop.hl{border-color:var(--c,var(--gold));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--gold)) 45%,transparent)}
+.pin{transition:transform .18s}
+.pin.hl{transform:scale(1.35);transform-origin:50% 100%;z-index:9}
+.pin.hl::after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--c);animation:pinPulse 1.2s ease-out infinite;pointer-events:none}
+@keyframes pinPulse{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.pin-sym{position:absolute;right:-9px;top:-9px;width:19px;height:19px;border-radius:50%;background:#0b1120;border:1.5px solid var(--c);color:var(--c);display:grid;place-items:center;z-index:2}
+.pin-sym .ti{font-size:11px}
+.results li.hl{background:var(--card2);box-shadow:inset 3px 0 0 #ff2e6a}
+.res-sym{color:var(--gold);margin-right:5px;font-size:15px}
+/* Symbolauswahl */
+.icon-pick{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px!important;width:min(340px,94vw);max-height:70vh;overflow-y:auto}
+.icon-pick .wp-h{grid-column:1/-1;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:4px 4px 2px}
+.icon-pick button{font-size:10.5px!important;min-width:0!important;white-space:normal;line-height:1.15;padding:7px 3px!important;text-align:center}
+.icon-pick button .ti{font-size:21px!important;color:var(--gold)}
+/* Notiz / Öffnungszeiten */
+.dlg-sub{display:block;font-family:var(--sans);font-size:13px;color:var(--faint);font-weight:400;margin-top:2px}
+#noteText{width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;font-size:14px;line-height:1.5;resize:vertical;outline:none}
+#noteText:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--goldbg)}
+.oh-auto{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:10px 0 6px}
+.oh-auto button{padding:8px 12px;font-size:13px}
+#ohInfo{font-size:12px;color:var(--faint);line-height:1.4;flex:1;min-width:150px}
+#ohInfo code{font-size:11px;color:var(--muted)}
+.oh-grid{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.oh-row{display:grid;grid-template-columns:30px 1fr 12px 1fr 30px 74px;gap:5px;align-items:center}
+.oh-row b{font-size:13px;color:var(--gold2)}
+.oh-row input[type=time]{padding:6px 6px;font-size:13px;border-radius:8px}
+.oh-row .dash{text-align:center;color:var(--faint)}
+.oh-row .plus{padding:5px;justify-content:center;border-radius:8px;font-size:12px}
+.oh-row.second b{visibility:hidden}
+.oh-row.closed input[type=time],.oh-row.closed .dash,.oh-row.closed .plus{opacity:.3;pointer-events:none}
+.oh-row label.check{margin:0;font-size:12px;gap:5px}
+.oh-tools{margin-top:8px}
+.oh-tools button{font-size:12px;padding:6px 10px;border-radius:999px}
+/* Unterkunft im Reiseplan: gebucht / noch nicht gebucht */
+.bk{font-size:10px;letter-spacing:.05em;padding:2px 7px;border-radius:999px;font-weight:600;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.bk.ok{background:#2f8a4e;color:#fff}
+.bk.no{background:#8a2333;color:#ffe1e5}
+/* Punkte unter der Wischreihe (nur Handy) */
+.tile-dots{display:none}
+.tile-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:transparent;transition:background .2s,transform .2s}
+.tile-dots button.on{background:var(--gold);transform:scale(1.15)}
+@media (max-width:800px){.tile-dots{display:flex}}
 /* Menü auf dem Startbildschirm */
 .hm-wrap{position:relative}
 .hm-btn{border-color:var(--gold);color:var(--gold2)}
@@ -843,6 +896,13 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
   .home-head h1{font-size:34px}
   .tiles{gap:16px;margin-top:24px;grid-template-columns:1fr}
   .hero.has-img h1{margin-top:56px}
+  /* Reisen zum Wischen */
+  .tiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:24px -16px 0;padding:4px 16px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tiles::-webkit-scrollbar{display:none}
+  .tiles>.tile{flex:0 0 84%;scroll-snap-align:center;min-height:0}
+  .tiles>.tile.add{min-height:auto}
+  .tile:hover,.tile:focus-visible{transform:none}
+  .tile-dots{display:flex;justify-content:center;gap:9px;margin-top:12px}
   /* Kachelleiste als waagerechte Reihe oben im Panel */
   aside{display:block}
   .rail{position:sticky;top:26px;width:auto;height:auto;flex-direction:row;overflow-x:auto;padding:4px 10px 10px;border-right:0;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -1120,6 +1180,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <div id="homePending"></div>
     </header>
     <div class="tiles" id="tiles"></div>
+    <div class="tile-dots" id="tileDots" aria-label="Position in der Reiseliste"></div>
   </div>
   <!-- Erdkugel unten am Rand: antippen = Wohnort festlegen -->
   <div class="globe-wrap" id="globeWrap" hidden>
@@ -1147,6 +1208,34 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <div class="set-h">Drucken</div>
       <button type="button" class="gold-btn set-print" id="setPrint"><i class="ti ti-printer" aria-hidden="true"></i>Drucken …</button>
       <div class="dlg-bar" style="margin-top:16px"><span class="sp"></span><button type="button" id="setClose">Schließen</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: Notiz zu einem Stopp -->
+<div class="modal" id="noteDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-notes" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Notiz <small class="dlg-sub" id="noteFor"></small></h2>
+      <textarea id="noteText" rows="8" maxlength="1000" placeholder="z. B. Tickets für 10:30 gebucht · Eingang Via Celio Vibenna · Wasser mitnehmen"></textarea>
+      <div class="dlg-bar" style="margin-top:12px"><button type="button" class="danger-btn" id="noteDel"><i class="ti ti-trash" aria-hidden="true"></i>Leeren</button><span class="sp"></span><button type="button" id="noteClose">Abbrechen</button><button type="button" class="primary" id="noteSave">Speichern</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog: Öffnungszeiten eines Stopps -->
+<div class="modal" id="hoursDlg" hidden>
+  <div class="dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-clock" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Öffnungszeiten <small class="dlg-sub" id="hoursFor"></small></h2>
+      <div class="oh-auto">
+        <button type="button" class="gold-btn" id="ohAuto"><i class="ti ti-wand" aria-hidden="true"></i>Automatisch eintragen</button>
+        <span id="ohInfo"></span>
+      </div>
+      <div class="oh-grid" id="ohGrid"></div>
+      <div class="oh-tools"><button type="button" id="ohCopy"><i class="ti ti-copy" aria-hidden="true"></i>Montag für alle Tage übernehmen</button></div>
+      <div class="dlg-err" id="ohErr"></div>
+      <div class="dlg-bar" style="margin-top:12px"><button type="button" class="danger-btn" id="ohDel"><i class="ti ti-trash" aria-hidden="true"></i>Entfernen</button><span class="sp"></span><button type="button" id="ohClose">Abbrechen</button><button type="button" class="primary" id="ohSave">Speichern</button></div>
     </div>
   </div>
 </div>
@@ -1758,7 +1847,7 @@ $('#searchForm').onsubmit = async e => {
   ul.innerHTML = '<li>Suche …</li>';
   searchLayer.clearLayers();
   try {
-    const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&namedetails=1&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
+    const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&namedetails=1&extratags=1&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
     const d = await r.json();
     if (!d.length) { ul.innerHTML = `<li>Nichts gefunden in ${esc(dn.of(state.country))}.</li>`; return; }
     ul.innerHTML = '';
@@ -1770,14 +1859,22 @@ $('#searchForm').onsubmit = async e => {
       const same = x => [name, other, local, de].some(v => v && v.toLowerCase() === x.toLowerCase());
       const where = p.display_name.split(',').map(x => x.trim()).filter(x => x && !same(x)).slice(0, 3).join(', ');
       const ll = [+p.lat, +p.lon];
-      L.circleMarker(ll, { radius: 7, color: '#ff7aa2', fillColor: '#ff7aa2', fillOpacity: .35, weight: 2 }).addTo(searchLayer).bindTooltip(name + (other ? ` (${other})` : ''));
+      const cm = L.circleMarker(ll, { radius: 7, color: '#ff7aa2', fillColor: '#ff7aa2', fillOpacity: .35, weight: 2 }).addTo(searchLayer).bindTooltip(name + (other ? ` (${other})` : ''));
+      const sym = osmIcon(p.category, p.type), oh = p.extratags?.opening_hours;
       const li = document.createElement('li');
       li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b>${other ? `<small class="trl">${ti('language')} ${esc(other)}</small>` : ''}<small>${esc(where || p.display_name)}</small></span>
         <button type="button" class="mk" title="Auf die Merkliste" aria-label="Auf die Merkliste">${ti('bookmark')}</button><button type="button" class="add">${ti('plus', esc(targetLabel()))}</button>`;
-      li.querySelector('span').onclick = () => map.flyTo(ll, 15);
+      if (sym) li.querySelector('span b').insertAdjacentHTML('beforebegin', `<i class="ti ti-${STOP_ICONS[sym].icon} res-sym" title="${STOP_ICONS[sym].label}" aria-hidden="true"></i>`);
+      // Vorschlag in der Karte hervorheben: Maus darüber bzw. antippen
+      const hl = on => { cm.setStyle(on ? { radius: 13, weight: 4, fillOpacity: .7, color: '#fff', fillColor: '#ff2e6a' } : { radius: 7, weight: 2, fillOpacity: .35, color: '#ff7aa2', fillColor: '#ff7aa2' }); if (on) { cm.bringToFront(); cm.openTooltip(); } else cm.closeTooltip(); li.classList.toggle('hl', on); };
+      li.addEventListener('mouseenter', () => hl(true));
+      li.addEventListener('mouseleave', () => hl(false));
+      li.querySelector('span').onclick = () => { ul.querySelectorAll('li.hl').forEach(x => x.dispatchEvent(new Event('mouseleave'))); hl(true); map.flyTo(ll, 15); };
       li.querySelector('.mk').onclick = () => remember(name, ll[0], ll[1], [other, where.split(',')[0]].filter(Boolean).join(' · '));
       li.querySelector('.add').onclick = () => {
-        addStop(name, ll[0], ll[1]);
+        const a = activeDay(), ref = state.start ? new Date(addDaysIso(state.start, a ? a - 1 : 0) + 'T12:00') : new Date();
+        const ph = oh && parseOsmHours(oh, ref);
+        addStop(name, ll[0], ll[1], { ...(sym ? { icon: sym } : {}), ...(ph ? { hours: { days: ph.days, raw: String(oh).slice(0, 300), src: 'osm' } } : {}) });
         ul.innerHTML = ''; searchLayer.clearLayers(); $('#q').value = '';
       };
       ul.appendChild(li);
@@ -1787,19 +1884,38 @@ $('#searchForm').onsubmit = async e => {
 };
 
 // ---------- Stopps ----------
-function addStop(name, lat, lon){
+function addStop(name, lat, lon, extra = {}){
   const a = activeDay();
-  const s = { id: uid(), name, lat, lon, note: '', day: a === null ? '' : a, videos: [] };
+  const s = { id: uid(), name, lat, lon, note: '', day: a === null ? '' : a, videos: [], ...extra };
   if (pendingVideo) { s.videos.push(pendingVideo); pendingVideo = null; renderPending(); }
   state.stops.push(s);
   save(); render();
 }
 
 // Stecknadel mit Spitze unten links (wird um 45° gedreht, Spitze zeigt auf den Ort)
-const icon = (txt, color, dim) => L.divIcon({
+const icon = (txt, color, dim, sym) => L.divIcon({
   className: '', iconSize: [32, 32], iconAnchor: [16, 38], tooltipAnchor: [0, -38],
-  html: `<div class="pin${dim ? ' dim' : ''}" style="--c:${color}"><div class="b"></div><div class="t">${txt}</div></div>`
+  html: `<div class="pin${dim ? ' dim' : ''}" style="--c:${color}"><div class="b"></div><div class="t">${txt}</div>${sym ? `<span class="pin-sym">${ti(sym)}</span>` : ''}</div>`
 });
+// Stecknadeln der Stopps (für das Hervorheben aus der Liste)
+const stopMarkers = new Map();
+let hlId = null;
+function highlightStop(id, on, pan){
+  if (!on && hlId !== id) return;
+  if (hlId && hlId !== id) stopMarkers.get(hlId)?.getElement()?.querySelector('.pin')?.classList.remove('hl');
+  const m = stopMarkers.get(id), el = m?.getElement()?.querySelector('.pin');
+  document.querySelectorAll('.stop.hl').forEach(c => c.classList.remove('hl'));
+  if (!m || !el) { hlId = null; return; }
+  el.classList.toggle('hl', on);
+  m.setZIndexOffset(on ? 5000 : (el.classList.contains('dim') ? 0 : 1000));
+  hlId = on ? id : null;
+  if (on) {
+    document.querySelector(`[data-id="${id}"] > .stop`)?.classList.add('hl');
+    if (pan) { const o = fitOpts(); map.panInside(m.getLatLng(), { paddingTopLeft: [40, 60], paddingBottomRight: [40, o.paddingBottomRight[1] + 40] }); m.openTooltip(); }
+  }
+}
+// Klick in die Karte hebt die Hervorhebung wieder auf
+map.on('click', () => { if (hlId) highlightStop(hlId, false); });
 
 function gmapsUrl(list){
   if (list.length < 2) return null;
@@ -1825,12 +1941,16 @@ function render(){
   $('#target').innerHTML = `${ti('map-pin-plus')}<span>Neue Orte kommen in <b style="--tc:${tc}">${esc(targetLabel())}</b>${n ? ' · Tag antippen zum Wechseln' : ''}</span>`;
 
   // Marker
-  markerLayer.clearLayers();
+  markerLayer.clearLayers(); stopMarkers.clear(); hlId = null;
   state.stops.forEach(s => {
     const d = effDay(s, n);
     const color = n ? dayColor(d) : COLORS[0];
     const dim = n && act !== null && d !== act;
-    const m = L.marker([s.lat, s.lon], { draggable: true, icon: icon(numOf[s.id] ?? '☆', color, dim), zIndexOffset: dim ? 0 : 1000 })
+    const m = L.marker([s.lat, s.lon], { draggable: true, icon: icon(numOf[s.id] ?? '☆', color, dim, stopIcon(s)), zIndexOffset: dim ? 0 : 1000 });
+    stopMarkers.set(s.id, m);
+    m.on('mouseover', () => document.querySelector(`[data-id="${s.id}"] > .stop`)?.classList.add('hl'));
+    m.on('mouseout', () => { if (hlId !== s.id) document.querySelector(`[data-id="${s.id}"] > .stop`)?.classList.remove('hl'); });
+    m
       .addTo(markerLayer).bindTooltip(esc(s.name) + (n ? ` · ${d ? 'Tag ' + d : 'Merkliste'}` : '') + (s.videos?.length ? ` · ${ti('brand-tiktok')} ${s.videos.length}` : ''), { direction: 'top' });
     m.on('dragend', () => { const p = m.getLatLng(); s.lat = p.lat; s.lon = p.lng; save(); render(); });
   });
@@ -1918,6 +2038,271 @@ function render(){
   scheduleRoute();
 }
 
+// ---------- Symbole für Stopps ----------
+const STOP_ICONS = {
+  sight:    { label: 'Sehenswürdigkeit', icon: 'building-monument' },
+  museum:   { label: 'Museum',           icon: 'building-bank' },
+  castle:   { label: 'Burg & Schloss',   icon: 'building-castle' },
+  church:   { label: 'Kirche',           icon: 'building-church' },
+  view:     { label: 'Aussicht',         icon: 'binoculars' },
+  park:     { label: 'Park & Garten',    icon: 'trees' },
+  beach:    { label: 'Strand',           icon: 'beach' },
+  hike:     { label: 'Wandern',          icon: 'trekking' },
+  pool:     { label: 'Baden',            icon: 'swimming' },
+  zoo:      { label: 'Zoo & Tiere',      icon: 'paw' },
+  fun:      { label: 'Freizeitpark',     icon: 'carousel-horizontal' },
+  arcade:   { label: 'Arcade-Halle',     icon: 'device-gamepad-2' },
+  theater:  { label: 'Theater & Show',   icon: 'masks-theater' },
+  cinema:   { label: 'Kino',             icon: 'movie' },
+  restaurant:{ label: 'Restaurant',      icon: 'tools-kitchen-2' },
+  cafe:     { label: 'Café',             icon: 'coffee' },
+  icecream: { label: 'Eis',              icon: 'ice-cream' },
+  bar:      { label: 'Bar & Nachtleben', icon: 'glass-cocktail' },
+  market:   { label: 'Supermarkt',       icon: 'shopping-cart' },
+  shop:     { label: 'Shopping',         icon: 'shopping-bag' },
+  bazaar:   { label: 'Markt',            icon: 'building-store' },
+  hotel:    { label: 'Unterkunft',       icon: 'bed' },
+  station:  { label: 'Bahnhof',          icon: 'train' },
+  airport:  { label: 'Flughafen',        icon: 'plane' },
+  parking:  { label: 'Parken',           icon: 'parking' },
+  fuel:     { label: 'Tankstelle',       icon: 'gas-station' },
+  photo:    { label: 'Fotospot',         icon: 'camera' },
+  other:    { label: 'Sonstiges',        icon: 'map-pin' }
+};
+// Ortsart aus OpenStreetMap (Nominatim „category“/„type“) → passendes Symbol
+function osmIcon(cat, type){
+  const t = type || '', c = cat || '';
+  const M = { museum: 'museum', gallery: 'museum', artwork: 'sight', attraction: 'sight', monument: 'sight', memorial: 'sight', ruins: 'sight', archaeological_site: 'sight',
+    castle: 'castle', fort: 'castle', palace: 'castle', place_of_worship: 'church', church: 'church', cathedral: 'church', chapel: 'church', basilica: 'church', mosque: 'church', temple: 'church',
+    viewpoint: 'view', park: 'park', garden: 'park', nature_reserve: 'park', beach: 'beach', peak: 'hike', swimming_pool: 'pool', water_park: 'pool', zoo: 'zoo', aquarium: 'zoo',
+    theme_park: 'fun', amusement_arcade: 'arcade', theatre: 'theater', arts_centre: 'theater', cinema: 'cinema', restaurant: 'restaurant', fast_food: 'restaurant', food_court: 'restaurant',
+    cafe: 'cafe', ice_cream: 'icecream', bar: 'bar', pub: 'bar', nightclub: 'bar', biergarten: 'bar', supermarket: 'market', convenience: 'market', marketplace: 'bazaar',
+    mall: 'shop', department_store: 'shop', clothes: 'shop', gift: 'shop', hotel: 'hotel', hostel: 'hotel', guest_house: 'hotel', apartment: 'hotel', camp_site: 'hotel',
+    station: 'station', halt: 'station', aerodrome: 'airport', parking: 'parking', fuel: 'fuel' };
+  if (M[t]) return M[t];
+  if (c === 'shop') return 'shop';
+  if (c === 'historic') return 'sight';
+  if (c === 'tourism') return 'sight';
+  if (c === 'leisure') return 'park';
+  if (c === 'railway') return 'station';
+  return null;
+}
+const stopIcon = s => STOP_ICONS[s.icon]?.icon || null;
+
+// ---------- Öffnungszeiten ----------
+// s.hours = { days: [Mo..So] je [[von, bis], …] (leer = geschlossen), raw: OSM-Text, src: 'osm' | '' }
+const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const OSM_WD = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+// OSM-Format wie „Mo-Fr 09:00-18:00; Sa 10:00-14:00; Su off“ → 7 Tage. Unklares (Saisonzeiten, Feiertage) → partial.
+const OSM_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// ref = Datum (Date), für das Saisonzeiten („Mar 29-Sep 30 08:30-19:15“) ausgewählt werden – i. d. R. der Besuchstag
+function parseOsmHours(raw, ref = new Date()){
+  const days = Array.from({ length: 7 }, () => null);
+  let partial = false, season = '';
+  const txt = String(raw || '').trim();
+  if (!txt) return null;
+  if (/^24\/7$/.test(txt)) return { days: days.map(() => [['00:00', '24:00']]), partial: false };
+  const md = (m, d) => m * 100 + d, refMd = md(ref.getMonth() + 1, ref.getDate());
+  for (let rule of txt.split(/\s*;\s*|\s*\|\|\s*/)) {
+    rule = rule.trim(); if (!rule) continue;
+    // Saison/Datum vorne: „Mar 29-Sep 30 …“, „Apr-Oct …“, „Dec 25 off“
+    const sm = /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s+(\d{1,2}))?(?:\s*-\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)?\s*(\d{1,2})?)?\s*:?\s+(.*)$/.exec(rule);
+    if (sm) {
+      const m1 = OSM_MON.indexOf(sm[1]) + 1, d1 = sm[2] ? +sm[2] : 1;
+      const single = sm[2] && !sm[3] && !sm[4];                       // einzelner Tag, z. B. Feiertag
+      if (single) { partial = true; continue; }
+      const m2 = sm[3] ? OSM_MON.indexOf(sm[3]) + 1 : m1, d2 = sm[4] ? +sm[4] : (sm[3] || !sm[2] ? 31 : d1);
+      const a = md(m1, d1), b = md(m2, d2);
+      const inside = a <= b ? refMd >= a && refMd <= b : refMd >= a || refMd <= b;
+      partial = true;
+      if (!inside) continue;
+      season = `${String(d1).padStart(2, '0')}.${String(m1).padStart(2, '0')}. – ${String(Math.min(d2, 31)).padStart(2, '0')}.${String(m2).padStart(2, '0')}.`;
+      rule = sm[5].trim();
+    }
+    if (/^(PH|SH)\b/.test(rule) || /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|week|easter|sunrise|sunset)\b/i.test(rule)) { partial = true; continue; }
+    const m = /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)?(?:,PH)?\s*(.*)$/.exec(rule);
+    if (!m) { partial = true; continue; }
+    const sel = new Set();
+    if (m[1]) m[1].split(',').forEach(part => {
+      const [a, b] = part.split('-').map(x => OSM_WD.indexOf(x));
+      if (a < 0) return;
+      if (b == null || b < 0) sel.add(a); else for (let i = a; ; i = (i + 1) % 7) { sel.add(i); if (i === b) break; }
+    }); else for (let i = 0; i < 7; i++) sel.add(i);
+    const tp = m[2].replace(/"[^"]*"/g, '').trim();
+    let ranges;
+    if (/^(off|closed)$/i.test(tp)) ranges = [];
+    else {
+      ranges = [];
+      for (const r of tp.split(/\s*,\s*/)) {
+        const t = /^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/.exec(r);
+        if (!t) { partial = true; ranges = null; break; }
+        ranges.push([`${t[1].padStart(2, '0')}:${t[2]}`, `${t[3].padStart(2, '0')}:${t[4]}`]);
+      }
+      if (!ranges) continue;
+    }
+    sel.forEach(i => days[i] = ranges.slice(0, 2));
+  }
+  if (days.every(d => d === null)) return null;
+  return { days: days.map(d => d || []), partial, season };          // nicht genannte Tage = geschlossen (OSM-Regel)
+}
+const fmtT = t => t.replace(/^0(\d)/, '$1').replace(/:00$/, '');
+const dayHoursText = r => !r?.length ? 'geschlossen' : r.map(([a, b]) => `${fmtT(a)}–${fmtT(b)}`).join(', ') + ' Uhr';
+// Wochentag (0 = Mo) für den Besuchstag des Stopps, sonst heute
+function visitDate(s){
+  const n = days().length, d = n ? effDay(s, n) : '';
+  return d ? new Date(addDaysIso(state.start, d - 1) + 'T12:00') : (state.start ? new Date(state.start + 'T12:00') : new Date());
+}
+const visitWeekday = s => (visitDate(s).getDay() + 6) % 7;
+function hoursChip(s){
+  if (!s.hours?.days) return { html: `${ti('clock')}<span>Öffnungszeiten</span>`, cls: '' };
+  const w = visitWeekday(s), r = s.hours.days[w];
+  return { html: `${ti('clock')}<span>${WD[w]} ${dayHoursText(r)}</span>`, cls: r?.length ? ' set' : ' closed' };
+}
+
+// Symbol wählen (kleines Auswahlfeld am Knopf)
+function openIconPicker(btn, s){
+  closeModePicker();
+  const menu = document.createElement('div');
+  menu.className = 'mode-pick icon-pick'; menu.id = 'modePick';
+  menu.innerHTML = `<div class="wp-h">Was ist „${esc(s.name)}“?</div>` + Object.entries(STOP_ICONS).map(([k, v]) =>
+    `<button type="button" data-k="${k}" class="${s.icon === k ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('')
+    + (s.icon ? `<button type="button" data-k="" style="grid-column:1/-1;flex-direction:row!important">${ti('x')}<span>Kein Symbol</span></button>` : '');
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px';
+  menu.style.top = (r.bottom + 6 + menu.offsetHeight > innerHeight ? Math.max(8, r.top - menu.offsetHeight - 6) : r.bottom + 6) + 'px';
+  menu.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    if (b.dataset.k) s.icon = b.dataset.k; else delete s.icon;
+    closeModePicker(); save(); render();
+  });
+  setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
+}
+
+// Notiz-Fenster
+let noteStop = null;
+function openNote(s){
+  noteStop = s;
+  $('#noteFor').textContent = s.name;
+  $('#noteText').value = s.note || '';
+  $('#noteDlg').hidden = false;
+  setTimeout(() => { const t = $('#noteText'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 50);
+}
+const closeNote = () => { $('#noteDlg').hidden = true; noteStop = null; };
+$('#noteSave').onclick = () => { if (noteStop) { noteStop.note = $('#noteText').value.trim(); save(); render(); } closeNote(); };
+$('#noteDel').onclick = () => { $('#noteText').value = ''; $('#noteText').focus(); };
+$('#noteClose').onclick = closeNote;
+$('#noteDlg').onclick = e => { if (e.target.id === 'noteDlg') closeNote(); };
+$('#noteText').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#noteSave').click(); if (e.key === 'Escape') closeNote(); };
+
+// Öffnungszeiten-Fenster: Mo–So vorbereitet, je Tag bis zu 2 Zeiträume (z. B. Mittagspause)
+let hoursStop = null, ohDraft = null, ohRaw = '', ohSrc = '';
+function renderOhGrid(){
+  const g = $('#ohGrid'); g.innerHTML = '';
+  ohDraft.forEach((r, i) => {
+    const closed = r.closed;
+    const row = (k, a, b) => `<div class="oh-row${closed ? ' closed' : ''}${k ? ' second' : ''}" data-i="${i}" data-k="${k}">
+      <b>${WD[i]}</b><input type="time" class="f" value="${a || ''}" aria-label="${WD[i]} ab"><span class="dash">–</span><input type="time" class="t" value="${b || ''}" aria-label="${WD[i]} bis">
+      ${k ? `<button type="button" class="plus rm" title="Zweiten Zeitraum entfernen" aria-label="Zweiten Zeitraum entfernen">${ti('minus')}</button><span></span>`
+          : `<button type="button" class="plus add" title="Zweiten Zeitraum (z. B. nach der Mittagspause)" aria-label="Zweiten Zeitraum hinzufügen" ${r.r.length > 1 ? 'style="visibility:hidden"' : ''}>${ti('plus')}</button>
+             <label class="check"><input type="checkbox" class="cl" ${closed ? 'checked' : ''}> zu</label>`}</div>`;
+    g.insertAdjacentHTML('beforeend', row(0, r.r[0]?.[0], r.r[0]?.[1]) + (r.r.length > 1 && !closed ? row(1, r.r[1][0], r.r[1][1]) : ''));
+  });
+  g.querySelectorAll('.oh-row').forEach(el => {
+    const i = +el.dataset.i, k = +el.dataset.k;
+    el.querySelector('.f').onchange = e => { (ohDraft[i].r[k] ||= ['', ''])[0] = e.target.value; };
+    el.querySelector('.t').onchange = e => { (ohDraft[i].r[k] ||= ['', ''])[1] = e.target.value; };
+    el.querySelector('.cl')?.addEventListener('change', e => { ohDraft[i].closed = e.target.checked; renderOhGrid(); });
+    el.querySelector('.add')?.addEventListener('click', () => { ohDraft[i].r[0] ||= ['', '']; ohDraft[i].r[1] = ['', '']; renderOhGrid(); });
+    el.querySelector('.rm')?.addEventListener('click', () => { ohDraft[i].r.length = 1; renderOhGrid(); });
+  });
+}
+function setOhInfo(){
+  $('#ohInfo').innerHTML = ohSrc === 'osm' ? `${ti('circle-check')} Aus OpenStreetMap übernommen – ohne Gewähr, vor Ort ggf. abweichend (z. B. Feiertage).${ohRaw ? `<br><code>${esc(ohRaw)}</code>` : ''}` : 'Sucht die Zeiten in OpenStreetMap. Nicht gefunden? Einfach selbst eintragen.';
+}
+function openHours(s){
+  hoursStop = s;
+  const d = s.hours?.days;
+  ohDraft = WD.map((_, i) => ({ r: d ? (d[i] || []).map(x => x.slice()) : [], closed: d ? !(d[i] || []).length : false }));
+  ohDraft.forEach(x => { if (!x.r.length) x.r = [['', '']]; });
+  ohRaw = s.hours?.raw || ''; ohSrc = s.hours?.src || '';
+  $('#hoursFor').textContent = s.name;
+  $('#ohErr').textContent = '';
+  $('#ohDel').hidden = !s.hours;
+  setOhInfo(); renderOhGrid();
+  $('#hoursDlg').hidden = false;
+}
+const closeHours = () => { $('#hoursDlg').hidden = true; hoursStop = null; };
+$('#ohClose').onclick = closeHours;
+$('#hoursDlg').onclick = e => { if (e.target.id === 'hoursDlg') closeHours(); };
+$('#ohCopy').onclick = () => { const m = ohDraft[0]; ohDraft = ohDraft.map(() => ({ r: m.r.map(x => x.slice()), closed: m.closed })); ohSrc = ''; setOhInfo(); renderOhGrid(); };
+$('#ohDel').onclick = () => { if (!hoursStop) return; delete hoursStop.hours; save(); render(); closeHours(); };
+$('#ohSave').onclick = () => {
+  const out = [];
+  for (const [i, x] of ohDraft.entries()) {
+    if (x.closed) { out.push([]); continue; }
+    const r = x.r.filter(([a, b]) => a || b);
+    for (const [a, b] of r) if (!a || !b) { $('#ohErr').textContent = `${WD[i]}: bitte „ab“ und „bis“ ausfüllen – oder „zu“ ankreuzen.`; return; }
+    out.push(r.map(([a, b]) => [a, b === '00:00' ? '24:00' : b]));
+  }
+  // nichts eingetragen und nichts geschlossen → als „keine Angabe“ behandeln
+  if (out.every((r, i) => !r.length && !ohDraft[i].closed)) { delete hoursStop.hours; }
+  else if (out.some((r, i) => !r.length && !ohDraft[i].closed)) { $('#ohErr').textContent = 'Bitte für jeden Tag Zeiten eintragen oder „zu“ ankreuzen (oder „Montag für alle Tage übernehmen“).'; return; }
+  else hoursStop.hours = { days: out, raw: ohSrc === 'osm' ? ohRaw : '', src: ohSrc };
+  save(); render(); closeHours();
+};
+// Automatisch: Ort mit Öffnungszeiten in OpenStreetMap (Overpass) in der Nähe suchen, Name möglichst passend
+const normName = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+async function fetchOsmHours(s){
+  const q = `[out:json][timeout:15];nwr(around:150,${s.lat.toFixed(6)},${s.lon.toFixed(6)})["opening_hours"];out tags center 40;`;
+  // Hauptserver, bei Störung (überlastet/keine Antwort nach 15 s) ein Ersatzserver
+  let els = null;
+  for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+    try {
+      const c = new AbortController(), tm = setTimeout(() => c.abort(), 15000);
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: c.signal });
+      clearTimeout(tm);
+      if (!r.ok) continue;
+      els = (await r.json()).elements || []; break;
+    } catch {}
+  }
+  if (!els) throw new Error('Overpass nicht erreichbar');
+  const want = normName(s.name), words = want.split(' ').filter(w => w.length > 2);
+  const dist = e => { const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; return la == null ? 1e9 : kmBetween(s, { lat: la, lon: lo }) * 1000; };
+  const score = e => {
+    const names = Object.entries(e.tags || {}).filter(([k]) => k === 'name' || k.startsWith('name:') || k === 'alt_name' || k === 'official_name').map(([, v]) => normName(v));
+    let best = 0;
+    for (const nm of names) {
+      if (!nm) continue;
+      if (nm === want) best = Math.max(best, 100);
+      else if (nm.includes(want) || want.includes(nm)) best = Math.max(best, 70);
+      else { const hit = words.filter(w => nm.includes(w)).length; if (hit) best = Math.max(best, 30 + 30 * hit / words.length); }
+    }
+    return best - dist(e) / 15;
+  };
+  const ranked = els.map(e => ({ e, sc: score(e), d: dist(e) })).sort((a, b) => b.sc - a.sc);
+  const pick = ranked.find(x => x.sc > 20) || (ranked.length === 1 && ranked[0].d < 40 ? ranked[0] : null);
+  return pick ? { raw: pick.e.tags.opening_hours, name: pick.e.tags.name || '' } : null;
+}
+$('#ohAuto').onclick = async () => {
+  const s = hoursStop; if (!s) return;
+  const b = $('#ohAuto'); b.disabled = true; $('#ohInfo').textContent = 'Suche in OpenStreetMap …';
+  try {
+    const f = await fetchOsmHours(s);
+    if (hoursStop !== s) return;
+    if (!f) { $('#ohInfo').textContent = 'Für diesen Ort sind in OpenStreetMap keine Öffnungszeiten hinterlegt – bitte selbst eintragen.'; return; }
+    const p = parseOsmHours(f.raw, visitDate(s));
+    if (!p) { ohRaw = f.raw; $('#ohInfo').innerHTML = `Gefunden, aber in einem Format, das ich nicht in Tage aufteilen kann:<br><code>${esc(f.raw)}</code><br>Bitte danach selbst eintragen.`; return; }
+    ohDraft = p.days.map(r => ({ r: r.length ? r.map(x => x.slice()) : [['', '']], closed: !r.length }));
+    ohRaw = f.raw; ohSrc = 'osm';
+    setOhInfo();
+    if (f.name && normName(f.name) !== normName(s.name)) $('#ohInfo').insertAdjacentHTML('afterbegin', `Gefunden für „${esc(f.name)}“. `);
+    if (p.season) $('#ohInfo').insertAdjacentHTML('beforeend', `<br><b style="color:var(--gold2)">Saisonzeiten: eingetragen sind die Zeiten für ${p.season}, passend zu deinem Besuchstag ${visitDate(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}.</b>`);
+    if (p.partial) $('#ohInfo').insertAdjacentHTML('beforeend', '<br>Achtung: Es gibt Sonderzeiten (Saison/Feiertage) – bitte prüfen.');
+    renderOhGrid();
+  } catch { $('#ohInfo').textContent = 'Die Suche hat nicht geklappt – Internetverbindung? Später noch einmal versuchen.'; }
+  finally { b.disabled = false; }
+};
+
 function stopCard(s, num, ds, color){
   const n = ds.length;
   const wrap = document.createElement('div');
@@ -1927,13 +2312,15 @@ function stopCard(s, num, ds, color){
     <div class="stop">
       <div class="stop-top">
         <span class="handle" title="Ziehen zum Sortieren oder auf einen anderen Tag">${ti('grip-vertical')}</span>
+        <button type="button" class="sicon${s.icon ? ' set' : ''}" title="${s.icon ? esc(STOP_ICONS[s.icon]?.label || '') + ' – Symbol ändern' : 'Symbol wählen (Museum, Supermarkt …)'}" aria-label="Symbol wählen">${ti(stopIcon(s) || 'category-plus')}</button>
         <span class="num">${num ?? '☆'}</span>
         <input class="name" value="${esc(s.name)}" aria-label="Name">
         <button class="del" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>
       </div>
-      <div class="row">
+      <div class="row stop-row">
         ${n ? `<select class="daysel" aria-label="Tag"><option value="">Merkliste</option>${ds.map(d => `<option value="${d.i}" ${effDay(s, n) === d.i ? 'selected' : ''}>${d.label} · ${d.date.replace(/\.$/, '')}</option>`).join('')}</select>` : ''}
-        <input class="note" placeholder="Notiz (Hotel, Uhrzeit …)" value="${esc(s.note)}">
+        <button type="button" class="chip nbtn${s.note?.trim() ? ' set' : ''}" title="${s.note?.trim() ? esc(s.note) : 'Notiz eintragen'}">${ti('notes')}<span>${s.note?.trim() ? esc(s.note.trim().split('\n')[0]) : 'Notiz'}</span></button>
+        <button type="button" class="chip hbtn${hoursChip(s).cls}" title="Öffnungszeiten">${hoursChip(s).html}</button>
       </div>
       <div class="actions">
         <button class="show" title="Auf der Karte zeigen">${ti('focus-2', 'Zeigen')}</button>
@@ -1951,7 +2338,17 @@ function stopCard(s, num, ds, color){
     </div>
     <div class="leg" data-leg="${s.id}"></div>`;
   wrap.querySelector('.name').onchange = e => { s.name = e.target.value; save(); render(); };
-  wrap.querySelector('.note').oninput = e => { s.note = e.target.value; save(); };
+  wrap.querySelector('.nbtn').onclick = () => openNote(s);
+  wrap.querySelector('.hbtn').onclick = () => openHours(s);
+  wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, s);
+  // Hervorheben auf der Karte: Maus darüber (PC) bzw. Antippen der Karte (Handy)
+  const card = wrap.querySelector('.stop');
+  card.addEventListener('mouseenter', () => highlightStop(s.id, true));
+  card.addEventListener('mouseleave', () => highlightStop(s.id, false));
+  card.addEventListener('click', e => {
+    if (e.target.closest('button,a,input,select,textarea,.handle,.vid')) return;
+    highlightStop(s.id, true, true);
+  });
   const daySel = wrap.querySelector('.daysel');
   if (daySel) daySel.onchange = e => {
     s.day = e.target.value === '' ? '' : +e.target.value;
@@ -2314,7 +2711,7 @@ function dayStayLine(i, n){
   const ys = staysOn(date);
   const el = document.createElement('div');
   el.className = 'day-stay' + (ys.length ? '' : ' miss');
-  el.innerHTML = ys.length ? `${ti('bed')} ${ys.map(y => esc(y.name)).join(' + ')}` : `${ti('alert-triangle')} Übernachtung fehlt – antippen zum Eintragen`;
+  el.innerHTML = ys.length ? `${ti('bed')} ${ys.map(y => `${esc(y.name)}<span class="bk ${y.booked ? 'ok' : 'no'}">${y.booked ? 'gebucht' : 'noch nicht gebucht'}</span>`).join(' + ')}` : `${ti('alert-triangle')} Übernachtung fehlt – antippen zum Eintragen`;
   el.onclick = () => ys.length ? openStay(ys[0]) : openStay(null, date);
   return el;
 }
@@ -3626,7 +4023,11 @@ async function loadWeather(){
 function wxText(e){
   const [icon, label] = wxInfo(e.code);
   const t = `${Math.round(e.max)}° / ${Math.round(e.min)}°`;
-  if (e.kind === 'climate') return { icon, main: `Ø ${t}`, sub: `typisch · Regen an ${e.rainy} von ${e.years} Jahren`, tip: `Typisches Wetter: Mittel aus denselben Tagen der letzten ${e.years} Jahre. Meist: ${label}.` };
+  if (e.kind === 'climate') {
+    const q = e.years ? e.rainy / e.years : 0, risk = !e.rainy ? 'kaum Regen' : q <= .34 ? 'Regenrisiko gering' : q < .67 ? 'Regenrisiko mittel' : 'oft Regen';
+    return { icon, main: `Ø ${t}`, sub: `typisch · ${risk} (${e.rainy} von ${e.years} Jahren)`,
+      tip: `Für diesen Tag gibt es noch keine Vorhersage. Typisches Wetter = so war es an diesem Kalendertag in den letzten ${e.years} Jahren: Ø ${t}, meist ${label}. In ${e.rainy} von ${e.years} Jahren hat es an diesem Tag geregnet.` };
+  }
   if (e.kind === 'actual') return { icon, main: t, sub: `${label}${e.rain >= .1 ? ` · ${String(Math.round(e.rain * 10) / 10).replace('.', ',')} mm Regen` : ''} · gemessen`, tip: 'Tatsächliches Wetter an diesem Tag' };
   return { icon, main: t, sub: `${label}${e.pop != null ? ` · ${e.pop} % Regen` : ''} · Vorhersage`, tip: 'Wettervorhersage (Open-Meteo)' };
 }
@@ -4126,7 +4527,13 @@ const cleanTpl = x => {
   return items.length ? { id: str(x.id, 40) || uid(), name, items, updated: Number.isFinite(+x.updated) ? +x.updated : Date.now() } : null;
 };
 const ownTpls = () => { try { return (JSON.parse(localStorage.getItem(TPL_KEY)) || []).map(cleanTpl).filter(Boolean); } catch { return []; } };
-const setOwnTpls = l => localStorage.setItem(TPL_KEY, JSON.stringify(l));
+// Speichern = Änderung → Google-Drive-Abgleich anstoßen (beim Abgleich selbst: writeTpls ohne Anstoß)
+const writeTpls = l => localStorage.setItem(TPL_KEY, JSON.stringify(l));
+const setOwnTpls = l => { writeTpls(l); scheduleSync(); };
+// Löschvermerke für Vorlagen, damit sie auch auf den anderen Geräten verschwinden
+const TPL_DEL_KEY = 'reiseplaner.tplDeleted';
+const tplTomb = () => { try { return JSON.parse(localStorage.getItem(TPL_DEL_KEY)) || {}; } catch { return {}; } };
+const markTplDeleted = id => { const d = tplTomb(); d[id] = Date.now(); localStorage.setItem(TPL_DEL_KEY, JSON.stringify(d)); };
 const allTpls = () => ownTpls().sort((a, b) => b.updated - a.updated).concat(BUILTIN_TPL);
 const catCount = items => Object.keys(PACK_CATS).map(k => [k, items.filter(i => (PACK_CATS[i.cat] ? i.cat : 'misc') === k).length]).filter(([, c]) => c);
 
@@ -4185,7 +4592,7 @@ function renderTplList(){
     el.onclick = e => {
       if (e.target.closest('.del')) {
         const t = ownTpls().find(x => x.id === id);
-        if (t && confirm(`Vorlage „${t.name}“ löschen?`)) { setOwnTpls(ownTpls().filter(x => x.id !== id)); renderTplList(); toast('Vorlage gelöscht.'); }
+        if (t && confirm(`Vorlage „${t.name}“ löschen?`)) { markTplDeleted(id); setOwnTpls(ownTpls().filter(x => x.id !== id)); renderTplList(); toast('Vorlage gelöscht.'); }
         return;
       }
       if (e.target.closest('.ren')) {
@@ -4303,7 +4710,7 @@ sel.addEventListener('change', () => renderHero(days().length));
 // ---------- Handy: Panel hochziehen ----------
 (() => {
   const sheet = $('#sheet'), grab = $('#grab');
-  const stops = [0.18, 0.5, 0.88];               // Anteil der Bildschirmhöhe
+  const stops = [0.18, 0.5, 1];                  // Anteil der Bildschirmhöhe – ganz oben = volle Höhe
   let cur = 1, startY = 0, startH = 0, moved = false;
   const root = document.documentElement.style;   // an der Wurzel, damit auch die Kartenbeschriftung (Leaflet) mitwandert
   const setH = px => root.setProperty('--sheet', px + 'px');
@@ -4316,7 +4723,7 @@ sel.addEventListener('change', () => renderHero(days().length));
     if (!sheet.classList.contains('dragging')) return;
     const dy = startY - e.clientY;
     if (Math.abs(dy) > 4) moved = true;
-    setH(Math.min(innerHeight * 0.94, Math.max(innerHeight * 0.12, startH + dy)));
+    setH(Math.min(innerHeight, Math.max(innerHeight * 0.12, startH + dy)));
   });
   grab.addEventListener('pointerup', () => {
     sheet.classList.remove('dragging');
@@ -4564,7 +4971,22 @@ async function renderHome(){
   add.innerHTML = `<span class="plus">${ti('plus')}</span><b>Neue Reise</b><small>Land, Zeitraum und Titelbild festlegen</small>`;
   add.onclick = () => openDialog(null);
   box.appendChild(add);
+  renderTileDots();
 }
+// Handy: Reisen als Wischreihe – Punkte darunter zeigen die Position (ausgefüllt = aktuelle Reise)
+function renderTileDots(){
+  const box = $('#tiles'), dots = $('#tileDots'), n = box.children.length;
+  dots.innerHTML = Array.from({ length: n }, (_, i) => `<button type="button" aria-label="${i < n - 1 ? 'Reise ' + (i + 1) : 'Neue Reise'}"></button>`).join('');
+  dots.querySelectorAll('button').forEach((b, i) => b.onclick = () => box.children[i]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }));
+  updateTileDots();
+}
+function updateTileDots(){
+  const box = $('#tiles'), mid = box.scrollLeft + box.clientWidth / 2;
+  let best = 0, bd = Infinity;
+  [...box.children].forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+  $('#tileDots').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === best); b.setAttribute('aria-current', i === best); });
+}
+$('#tiles').addEventListener('scroll', () => requestAnimationFrame(updateTileDots), { passive: true });
 
 // ---------- Dialog: Reise anlegen / bearbeiten ----------
 let dlgTrip = null, dlgBlob = undefined;   // undefined = Bild unverändert, null = Bild entfernen
@@ -5192,6 +5614,13 @@ function cleanTrip(t){
       day: Number.isInteger(s.day) && s.day > 0 ? s.day : '',
       ...(MODES[s.mode] ? { mode: s.mode } : {}),
       ...(str(s.wiki, 150).trim() ? { wiki: str(s.wiki, 150).trim() } : {}),
+      ...(STOP_ICONS[s.icon] ? { icon: s.icon } : {}),
+      ...(() => {
+        const d = s.hours?.days, tm = v => /^([01]\d|2[0-4]):[0-5]\d$/.test(v);
+        if (!Array.isArray(d) || d.length !== 7) return {};
+        const days = d.map(r => (Array.isArray(r) ? r : []).slice(0, 2).filter(x => Array.isArray(x) && tm(x[0]) && tm(x[1])).map(x => [x[0], x[1]]));
+        return { hours: { days, raw: str(s.hours.raw, 300), src: s.hours.src === 'osm' ? 'osm' : '' } };
+      })(),
       videos: (Array.isArray(s.videos) ? s.videos : []).filter(v => isTikTok(str(v?.url))).map(v => ({
         url: str(v.url), id: /^\d+$/.test(v.id) ? v.id : null, title: str(v.title), author: str(v.author, 100),
         thumb: /^https:\/\//.test(v.thumb) ? str(v.thumb, 2000) : ''
@@ -5389,7 +5818,8 @@ async function runSync(){
   const started = Date.now();
   try {
     const sentTomb = { ...tomb };
-    const d = await callScript({ action: 'sync', trips, deleted: sentTomb });
+    const sentTplTomb = tplTomb();
+    const d = await callScript({ action: 'sync', trips, deleted: sentTomb, templates: ownTpls(), tplDeleted: sentTplTomb });
 
     // 1. Reisen zusammenführen
     const local = Object.fromEntries(trips.map(t => [t.id, t]));
@@ -5455,6 +5885,27 @@ async function runSync(){
       await cleanupPhotos();
     } else sync.photosOld = trips.some(t => Object.values(t.journal || {}).some(e => e.photos?.length));   // altes Skript ohne Fotos
 
+    // 2c. Packlisten-Vorlagen (nur mit neuer Code.gs – ältere Skripte schicken keine „templates“ zurück)
+    if (Array.isArray(d.templates)) {
+      const loc = Object.fromEntries(ownTpls().map(t => [t.id, t])), out = [];
+      for (const raw of d.templates) {
+        const t = cleanTpl(raw); if (!t) continue;
+        const l = loc[t.id]; delete loc[t.id];
+        if (l && l.updated >= t.updated) { out.push(l); if (l.updated > t.updated) syncAgain = true; } else out.push(t);
+      }
+      for (const l of Object.values(loc)) {
+        const del = d.tplDeleted?.[l.id];
+        if (del && l.updated <= del) continue;               // auf einem anderen Gerät gelöscht
+        out.push(l); syncAgain = true;                       // nur hier vorhanden – gleich hochschicken
+      }
+      writeTpls(out);
+      const tt = tplTomb();
+      for (const id in sentTplTomb) if (tt[id] === sentTplTomb[id]) delete tt[id];   // drüben angekommen
+      localStorage.setItem(TPL_DEL_KEY, JSON.stringify(tt));
+      sync.tplOld = false;
+      if (!$('#pkDlg').hidden && tplMode === 'load') renderTplList();
+    } else sync.tplOld = ownTpls().length > 0;
+
     // 3. Ansicht auffrischen
     if (state) {
       const now = trips.find(t => t.id === state.id);
@@ -5498,6 +5949,7 @@ function openSyncDlg(){
   $('#syncInfo').innerHTML = on
     ? `Verbunden mit deinem Google Drive (Ordner „Reiseplaner Sync“).<br>Letzter Abgleich: <b>${sync.last ? new Date(sync.last).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'noch keiner'}</b>.<br>Änderungen werden nach wenigen Sekunden automatisch übertragen.`
       + (sync.photosOld ? `<br><span style="color:var(--gold2)">Tagebuchfotos werden noch nicht gesichert – bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Tagebuchfotos“).</span>` : '')
+      + (sync.tplOld ? `<br><span style="color:var(--gold2)">Packlisten-Vorlagen werden noch nicht abgeglichen – bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Packlisten-Vorlagen“).</span>` : '')
     : 'Gleicht deine Reisen samt Titelbildern zwischen PC und Handy ab und sichert sie in deinem Google Drive. Einmalig brauchst du dafür ein eigenes Google-Skript – die Schritte stehen in <b>ANLEITUNG-Google-Drive.md</b> im Ordner Reiseplaner.';
   if (!on) { $('#sUrl').value = ''; $('#sKey').value = ''; }
   $('#syncDlg').hidden = false;
