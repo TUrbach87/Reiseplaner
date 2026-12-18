@@ -478,6 +478,63 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 #vdDlg .dlg-bar .btn,#vdDlg .dlg-bar button{padding:8px 11px}
 #vdPlayer{width:100%;max-height:60vh;border-radius:12px;background:#000;display:block}
 .vd-away{padding:24px 14px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5;background:var(--card);border-radius:12px}
+/* Zeitplan */
+.chip.tbtn.warn{color:#ffd27a;border-color:rgba(255,190,80,.5)}
+.chip.tbtn.warn .ti{color:#ffbe50}
+.day-head .dstart,.day-head .opt-btn{font-size:11px;padding:4px 8px;border-radius:999px;border-color:var(--line);color:var(--faint);gap:4px}
+.day-head .dstart .ti,.day-head .opt-btn .ti{font-size:14px}
+.day-head .opt-btn:hover,.day-head .dstart:hover{color:var(--gold2);border-color:var(--gold)}
+.time-pick{flex-direction:column;width:min(300px,94vw);gap:8px!important;padding:10px!important}
+.time-pick .wp-h{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.time-pick .tp-row{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;margin:0}
+.time-pick .tp-row small{color:var(--faint);font-size:11px}
+.time-pick .tp-stays{display:flex;flex-wrap:wrap;gap:4px}
+.time-pick .tp-stays button{flex:none!important;min-width:0!important;flex-direction:row!important;font-size:12px!important;padding:5px 9px!important;border-radius:999px}
+.time-pick .tp-ok{flex-direction:row!important;justify-content:center}
+/* Heute-Ansicht */
+.today{margin:12px 22px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));border:1px solid var(--gold)}
+.today[hidden]{display:none}
+.td-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.td-k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.td-wx{margin-left:auto}
+.td-next{margin-top:8px}
+.td-lbl{font-size:11.5px;color:var(--faint)}
+.td-name{display:flex;align-items:center;gap:8px;margin-top:2px}
+.td-name .ti{color:var(--gold);font-size:20px}
+.td-name b{font-family:var(--serif);font-weight:500;font-size:20px;color:var(--head)}
+.td-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.td-meta .ok{color:#5fd083}.td-meta .no{color:#ff9aa8}
+.td-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.td-acts .btn,.td-acts button{font-size:12.5px;padding:7px 11px;border-radius:999px}
+.td-stay{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.td-stay a{color:var(--gold)}
+.td-stay.no{color:#ff9aa8}
+.td-reset{margin-top:6px;border:0;background:none;color:var(--faint);font-size:11.5px;padding:2px 0}
+.home-today{width:100%;margin-top:14px;justify-content:flex-start;gap:10px;padding:12px 14px;border-radius:14px;border-color:var(--gold);background:var(--goldbg);color:var(--ink);font-size:14px;white-space:normal;text-align:left}
+.home-today .ti{color:var(--gold);font-size:20px}
+.home-today span{flex:1}
+/* In meiner Nähe */
+.near-btn{width:36px;height:36px;display:grid!important;place-items:center;background:var(--card)!important;color:var(--gold)!important;border:1px solid var(--line)!important;cursor:pointer;padding:0}
+.near-btn .ti{font-size:20px}
+.near-btn.on{background:#3b82f6!important;color:#fff!important}
+.me-dot{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25),0 2px 6px rgba(0,0,0,.4)}
+.near{position:fixed;left:536px;bottom:26px;z-index:900;width:min(320px,calc(100vw - 560px));max-height:50vh;overflow-y:auto;background:var(--card);border:1px solid var(--line2);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.5);padding:8px}
+.near[hidden]{display:none}
+.near-h{display:flex;align-items:center;gap:6px;padding:4px 6px 8px;font-size:13px}
+.near-h .ti{color:#3b82f6;font-size:18px}
+.near-h span{font-size:11px;color:var(--faint);margin-left:auto}
+.near-h button{border:0;padding:4px;color:var(--faint)}
+.near-it{width:100%;justify-content:flex-start;gap:9px;padding:7px 8px;border:0;border-radius:10px;text-align:left;white-space:normal;color:var(--ink)}
+.near-it:hover{background:var(--card2)}
+.near-it>.ti{font-size:19px;color:var(--gold);flex:none}
+.near-it span{flex:1;min-width:0}
+.near-it b{display:block;font-weight:500;font-size:13.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.near-it small{display:block;font-size:11px;color:var(--faint)}
+.near-it em{font-style:normal;font-size:12px;text-align:right;color:var(--gold2);white-space:nowrap}
+.near-it em .ti{font-size:12px}
+.near-it.hot{box-shadow:inset 3px 0 0 #e0505f}
+.near-empty{font-size:12.5px;color:var(--faint);padding:6px}
+@media (max-width:800px){.near{left:10px;right:10px;width:auto;bottom:calc(var(--sheet,50vh) + 10px);max-height:34vh}}
 /* Punkte unter der Wischreihe (nur Handy) */
 .tile-dots{display:none}
 .tile-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:transparent;transition:background .2s,transform .2s}
@@ -1118,6 +1175,8 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     </div>
   </div>
 
+  <div class="today" id="todayBox" hidden></div>
+
   <section data-pane="settings">
     <div class="sec-title">Reise</div>
     <label for="country">Reiseland</label>
@@ -1359,6 +1418,11 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     </div>
   </div>
 </div>
+<!-- In meiner Nähe -->
+<div class="near" id="nearBox" hidden>
+  <div class="near-h"><i class="ti ti-radar" aria-hidden="true"></i><b>In deiner Nähe</b><span id="nearAcc"></span><button type="button" id="nearClose" title="Standort ausschalten" aria-label="Standort ausschalten"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+  <div id="nearList"></div>
+</div>
 <div class="offline-badge" id="offlineBadge" hidden><i class="ti ti-wifi-off" aria-hidden="true"></i>Offline – die Karte zeigt nur Bereiche, die du dir schon angesehen hast</div>
 
 <!-- Startbildschirm: alle Reisen als Kacheln -->
@@ -1388,6 +1452,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       </div>
       <p class="backup-note" id="backupNote"></p>
       <div id="homePending"></div>
+      <div id="homeToday"></div>
     </header>
     <div class="tiles" id="tiles"></div>
     <div class="tile-dots" id="tileDots" aria-label="Position in der Reiseliste"></div>
@@ -2279,6 +2344,137 @@ async function showCoordResult(co, ul){
   li.querySelector('.add').onclick = () => { addStop(name, ll[0], ll[1], sym ? { icon: sym } : {}); ul.innerHTML = ''; searchLayer.clearLayers(); $('#q').value = ''; };
 }
 
+// ---------- Zeitplan pro Tag ----------
+// Ankunft = Abfahrt am vorigen Stopp + Wegzeit (aus der Route) – oder die feste Ankunftszeit, falls eingetragen.
+// Aufenthalt pro Stopp (Standard 60 Min). Start des Tages einstellbar (Standard 9:00).
+const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const fromMin = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+const fmtClock = m => fromMin(m).replace(/^0(\d)/, '$1');
+const dayStart = i => (state.dayStart || {})[i] || '09:00';
+function legFor(s){
+  const l = lastLegs.find(x => x.b === s || x.b?.id === s.id);
+  if (l?.dur != null) return l;
+  const route = routed(), k = route.indexOf(s); if (k < 1) return null;
+  const a = route[k - 1], air = airDist(a, s), mode = legMode(s), m = MODES[mode];
+  const dist = mode === 'train' ? air * (m.detour || 1.25) : mode === 'plane' ? air : air * 1.3;
+  const dur = mode === 'plane' ? air / 1000 / m.speed * 3600 + (m.extra || 0) : mode === 'train' ? dist / 1000 / m.speed * 3600 : dist / 1000 / ({ car: 70, bus: 45, walk: 4.5 }[mode] || 40) * 3600;
+  return { a, b: s, mode, dist, dur, est: true };
+}
+function daySchedule(i){
+  const n = days().length, route = routed(), stops = route.filter(s => effDay(s, n) === i);
+  const out = {};
+  let t = toMin(dayStart(i));
+  const date = addDaysIso(state.start, i - 1), w = (new Date(date + 'T12:00').getDay() + 6) % 7;
+  stops.forEach((s, k) => {
+    const lg = legFor(s), prev = route[route.indexOf(s) - 1];
+    // erster Stopp des Tages: Anreise vom Vortag zählt nur, wenn der vorige Stopp am Vortag liegt
+    const travel = lg ? Math.round(lg.dur / 60) : 0;
+    let arr = k === 0 && !(prev && effDay(prev, n) !== i) ? t : t + travel;
+    const fixed = toMin(s.time);
+    if (fixed != null) arr = Math.max(fixed, k === 0 ? 0 : arr);
+    const stay = Number.isInteger(s.stay) ? s.stay : 60, dep = arr + stay;
+    // Öffnungszeiten prüfen
+    let warn = '', level = '';
+    const r = s.hours?.days?.[w];
+    if (s.hours?.days) {
+      if (!r?.length) { warn = `${WD[w]} geschlossen`; level = 'bad'; }
+      else {
+        const rs = r.map(([a, b]) => [toMin(a), toMin(b) === 0 ? 1440 : toMin(b)]);
+        const inR = rs.find(([a, b]) => arr >= a && arr < b);
+        if (!inR) {
+          const later = rs.find(([a]) => a > arr);
+          if (later) { warn = `öffnet erst ${fmtClock(later[0])}`; level = 'warn'; }
+          else { warn = `schon geschlossen (bis ${fmtClock(rs[rs.length - 1][1])})`; level = 'bad'; }
+        } else if (dep > inR[1]) { warn = `schließt ${fmtClock(inR[1])} – nur ${inR[1] - arr} Min`; level = 'warn'; }
+      }
+    }
+    out[s.id] = { arr, dep, stay, travel, warn, level, fixed: fixed != null };
+    t = dep;
+  });
+  return out;
+}
+function updateSchedule(){
+  if (!state) return;
+  const n = days().length; if (!n) return;
+  const cache = {};
+  document.querySelectorAll('.tbtn[data-sid]').forEach(b => {
+    const s = state.stops.find(x => x.id === b.dataset.sid); if (!s) return;
+    const i = effDay(s, n); if (!i) return;
+    const sc = (cache[i] ||= daySchedule(i))[s.id]; if (!sc) return;
+    b.classList.toggle('set', true);
+    b.classList.toggle('warn', sc.level === 'warn'); b.classList.toggle('closed', sc.level === 'bad');
+    b.innerHTML = `${ti(sc.level ? 'clock-exclamation' : 'calendar-time')}<span>${fmtClock(sc.arr)}–${fmtClock(sc.dep)}${sc.warn ? ' · ' + esc(sc.warn) : ''}</span>`;
+    b.title = `${sc.fixed ? 'Feste Ankunft' : 'Geplante Ankunft'} ${fmtClock(sc.arr)} Uhr, Aufenthalt ${sc.stay} Min${sc.travel ? `, Weg dorthin ca. ${sc.travel} Min` : ''}${sc.warn ? ' – Achtung: ' + sc.warn : ''}`;
+  });
+}
+// Kleines Auswahlfeld: Ankunft (leer = automatisch) und Aufenthalt
+function openTimePicker(btn, s){
+  closeModePicker();
+  const menu = document.createElement('div');
+  menu.className = 'mode-pick time-pick'; menu.id = 'modePick';
+  const stays = [15, 30, 45, 60, 90, 120, 180, 240, 300, 480];
+  const cur = Number.isInteger(s.stay) ? s.stay : 60;
+  menu.innerHTML = `<div class="wp-h">Zeit für „${esc(s.name)}“</div>
+    <label class="tp-row">Ankunft<input type="time" class="tp-arr" value="${s.time || ''}"><small>leer = automatisch</small></label>
+    <div class="tp-row">Aufenthalt<div class="tp-stays">${stays.map(m => `<button type="button" data-m="${m}" class="${m === cur ? 'on' : ''}">${m < 60 ? m + ' Min' : (m / 60) + ' Std'}</button>`).join('')}</div></div>
+    <button type="button" class="primary tp-ok">${ti('check', 'Fertig')}</button>`;
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px';
+  menu.style.top = (r.bottom + 6 + menu.offsetHeight > innerHeight ? Math.max(8, r.top - menu.offsetHeight - 6) : r.bottom + 6) + 'px';
+  menu.querySelector('.tp-arr').onchange = e => { if (e.target.value) s.time = e.target.value; else delete s.time; save(); updateSchedule(); };
+  menu.querySelectorAll('.tp-stays button').forEach(b => b.onclick = () => { s.stay = +b.dataset.m; menu.querySelectorAll('.tp-stays button').forEach(x => x.classList.toggle('on', x === b)); save(); updateSchedule(); });
+  menu.querySelector('.tp-ok').onclick = () => closeModePicker();
+  setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
+}
+function openDayStart(btn, i){
+  closeModePicker();
+  const menu = document.createElement('div');
+  menu.className = 'mode-pick time-pick'; menu.id = 'modePick';
+  menu.innerHTML = `<div class="wp-h">Tag ${i}: Start um</div><label class="tp-row">Los geht's<input type="time" class="tp-arr" value="${dayStart(i)}"></label><button type="button" class="primary tp-ok">${ti('check', 'Fertig')}</button>`;
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px';
+  menu.style.top = (r.bottom + 6) + 'px';
+  menu.querySelector('.tp-arr').onchange = e => { (state.dayStart ||= {})[i] = e.target.value || '09:00'; btn.querySelector('span').textContent = dayStart(i); save(); updateSchedule(); };
+  menu.querySelector('.tp-ok').onclick = () => closeModePicker();
+  setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
+}
+
+// ---------- Route eines Tages optimieren ----------
+// Start: letzter Stopp des Vortags (sonst der erste Stopp des Tages, der bleibt dann vorn). Nächster-Nachbar + 2-opt.
+function optimizeDay(i){
+  const n = days().length, route = routed(), stops = route.filter(s => effDay(s, n) === i);
+  if (stops.length < 3) return;
+  const firstIdx = route.indexOf(stops[0]), prev = firstIdx > 0 ? route[firstIdx - 1] : null;
+  const anchor = prev && effDay(prev, n) !== i ? prev : null;
+  const fixedFirst = anchor ? null : stops[0];
+  let rest = fixedFirst ? stops.slice(1) : stops.slice();
+  const start = anchor || fixedFirst;
+  const d = (a, b) => airDist(a, b);
+  const len = order => order.reduce((sum, s, k) => sum + d(k ? order[k - 1] : start, s), 0);
+  // Nächster Nachbar
+  let order = [], cur = start, pool = rest.slice();
+  while (pool.length) { pool.sort((a, b) => d(cur, a) - d(cur, b)); cur = pool.shift(); order.push(cur); }
+  // 2-opt (offener Weg, Start fest)
+  for (let improved = true, guard = 0; improved && guard < 50; guard++) {
+    improved = false;
+    for (let a = 0; a < order.length - 1; a++) for (let b = a + 1; b < order.length; b++) {
+      const cand = order.slice(0, a).concat(order.slice(a, b + 1).reverse(), order.slice(b + 1));
+      if (len(cand) + 1 < len(order)) { order = cand; improved = true; }
+    }
+  }
+  const before = len(rest), after = len(order);
+  if (before - after < Math.max(50, before * .01)) { toast('Die Reihenfolge ist schon (fast) optimal.'); return; }
+  const newDay = fixedFirst ? [fixedFirst, ...order] : order;
+  const oldIds = state.stops.map(s => s.id);
+  // Plätze der Tages-Stopps im Gesamtarray in neuer Reihenfolge belegen
+  const slots = state.stops.map((s, k) => stops.includes(s) ? k : -1).filter(k => k >= 0);
+  const arr = state.stops.slice(); slots.forEach((k, j) => { arr[k] = newDay[j]; });
+  state.stops = arr; save(); render();
+  toast(`Tag ${i} umsortiert – ca. ${km(before - after)} kürzer (Luftlinie).`, false, { label: 'Rückgängig', fn: () => { state.stops = oldIds.map(id => arr.find(s => s.id === id)); save(); render(); } });
+}
+
 // ---------- Stopps ----------
 function addStop(name, lat, lon, extra = {}){
   const a = activeDay();
@@ -2436,11 +2632,15 @@ function render(){
       box.innerHTML = `<div class="day-head">
           <button class="day-title" title="Als Ziel für neue Orte wählen"><span class="dot"></span><span class="dn">${esc(g.title)}</span><span class="dd">${esc(g.sub)}</span></button>
           <span class="daystats" data-day="${g.key}">${g.stops.length ? g.stops.length + (g.stops.length === 1 ? ' Stopp' : ' Stopps') : ''}</span>
+          ${!g.ideas && g.stops.length ? `<button class="dstart" type="button" data-day="${g.key}" title="Startzeit des Tages">${ti('sun')}<span>${dayStart(g.key)}</span></button>` : ''}
+          ${!g.ideas && g.stops.length > 2 ? `<button class="opt-btn" type="button" title="Reihenfolge der Stopps dieses Tages optimieren (kürzester Weg)" aria-label="Route optimieren">${ti('route')}</button>` : ''}
           ${!g.ideas && n > 1 ? `<button class="swap-btn" type="button" title="Ganzen Tag mit einem anderen tauschen" aria-label="Tag tauschen">${ti('arrows-exchange')}</button>` : ''}
           ${nav ? `<a class="btn" target="_blank" rel="noopener" href="${nav}" title="Diesen Tag in Google Maps navigieren">${ti('navigation', 'Navi')}</a>` : ''}
         </div>`;
       const sw = box.querySelector('.swap-btn');
       if (sw) sw.onclick = () => openSwap(g.key);
+      box.querySelector('.opt-btn')?.addEventListener('click', () => optimizeDay(g.key));
+      box.querySelector('.dstart')?.addEventListener('click', e => openDayStart(e.currentTarget, g.key));
       box.querySelector('.day-title').onclick = () => {
         state.activeDay = g.key; save(); render();
         if (g.stops.length) map.fitBounds(L.latLngBounds(g.stops.map(s => [s.lat, s.lon])).pad(0.3), fitOpts(14));
@@ -2916,6 +3116,7 @@ function stopCard(s, num, ds, color){
         ${n ? `<select class="daysel" aria-label="Tag"><option value="">Merkliste</option>${ds.map(d => `<option value="${d.i}" ${effDay(s, n) === d.i ? 'selected' : ''}>${d.label} · ${d.date.replace(/\.$/, '')}</option>`).join('')}</select>` : ''}
         <button type="button" class="chip nbtn${s.note?.trim() ? ' set' : ''}" title="${s.note?.trim() ? esc(s.note) : 'Notiz eintragen'}">${ti('notes')}<span>${s.note?.trim() ? esc(s.note.trim().split('\n')[0]) : 'Notiz'}</span></button>
         <button type="button" class="chip hbtn${hoursChip(s).cls}" title="Öffnungszeiten">${hoursChip(s).html}</button>
+        ${n && effDay(s, n) ? `<button type="button" class="chip tbtn" data-sid="${s.id}" title="Ankunft und Aufenthalt planen">${ti('calendar-time')}<span>Zeit</span></button>` : ''}
       </div>
       <div class="actions">
         <button class="show" title="Auf der Karte zeigen">${ti('focus-2', 'Zeigen')}</button>
@@ -2935,6 +3136,7 @@ function stopCard(s, num, ds, color){
   wrap.querySelector('.name').onchange = e => { s.name = e.target.value; if (!s.local) { delete s.trans; delete s.localMt; } save(); render(); };
   wrap.querySelector('.nbtn').onclick = () => openNote(s);
   wrap.querySelector('.hbtn').onclick = () => openHours(s);
+  wrap.querySelector('.tbtn')?.addEventListener('click', e => openTimePicker(e.currentTarget, s));
   wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, s, { multi: true });
   // Hervorheben auf der Karte: Maus darüber (PC) bzw. Antippen der Karte (Handy)
   const card = wrap.querySelector('.stop');
@@ -3130,6 +3332,7 @@ async function drawRoute(){
     if (p) el.textContent += ` · ${km(p.m)} · ${durShort(p.s)}`;
   });
   setTravelStats(sumM, sumS);
+  updateSchedule();
   if (fallback) $('#total').textContent = 'Für einige Wege war keine Route verfügbar – dort ist die Luftlinie eingezeichnet.';
 }
 
@@ -6061,7 +6264,121 @@ $('#colFromPlan').onclick = () => {
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderCollectMarkers(); updateRail(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
+}
+
+// ---------- Heute-Ansicht (während der Reise) ----------
+const todayIso = () => window.__today || isoOf(new Date());
+const nowMin = () => window.__nowMin ?? (new Date().getHours() * 60 + new Date().getMinutes());
+const tripDayToday = t => { const d = todayIso(); return t?.start && t?.end && d >= t.start && d <= t.end ? nightsBetween(t.start, d) + 1 : 0; };
+function hoursNow(s, w, m){
+  const r = s.hours?.days?.[w]; if (!s.hours?.days) return null;
+  if (!r?.length) return { open: false, txt: 'heute geschlossen' };
+  const rs = r.map(([a, b]) => [toMin(a), toMin(b) === 0 ? 1440 : toMin(b)]);
+  const cur = rs.find(([a, b]) => m >= a && m < b);
+  if (cur) return { open: true, txt: `geöffnet bis ${fmtClock(cur[1])}` };
+  const nx = rs.find(([a]) => a > m);
+  return { open: false, txt: nx ? `öffnet ${fmtClock(nx[0])}` : 'heute schon geschlossen' };
+}
+const navUrl = (s, mode) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat.toFixed(6)},${s.lon.toFixed(6)}&travelmode=${{ walk: 'walking', car: 'driving', bus: 'transit', train: 'transit' }[mode] || 'transit'}`;
+function renderToday(){
+  const box = $('#todayBox');
+  const i = tripDayToday(state);
+  if (!i) { box.hidden = true; return; }
+  const n = days().length, date = todayIso(), w = (new Date(date + 'T12:00').getDay() + 6) % 7, m = nowMin();
+  const stops = routed().filter(s => effDay(s, n) === i), sc = daySchedule(i);
+  const next = stops.find(s => !s.visited && (sc[s.id]?.dep ?? 0) > m) || stops.find(s => !s.visited);
+  const done = stops.filter(s => s.visited).length;
+  const p = dayPlace(i, n), wxe = p && wxCache[wxKey(p, date)], wx = wxe && wxText(wxe);
+  const stay = i < n ? staysOn(date)[0] : null;
+  const hn = next && hoursNow(next, w, m);
+  box.hidden = false;
+  box.innerHTML = `<div class="td-h"><span class="td-k">${ti('sun')} Heute · Tag ${i}</span><span>${new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>${wx ? `<span class="td-wx">${wx.icon} ${wx.main}</span>` : ''}</div>
+    ${next ? `<div class="td-next" data-id="${next.id}">
+      <div class="td-lbl">${done ? `${done} von ${stops.length} geschafft · ` : ''}Als Nächstes</div>
+      <div class="td-name">${stopIcon(next) ? ti(stopIcon(next)) : ''}<b>${esc(next.name)}</b></div>
+      <div class="td-meta">${sc[next.id] ? `${ti('calendar-time')} ${fmtClock(sc[next.id].arr)}–${fmtClock(sc[next.id].dep)}` : ''}${hn ? ` <span class="${hn.open ? 'ok' : 'no'}">· ${hn.txt}</span>` : ''}${sc[next.id]?.warn ? ` <span class="no">· ${esc(sc[next.id].warn)}</span>` : ''}</div>
+      <div class="td-acts">
+        <a class="btn gold-btn" target="_blank" rel="noopener" href="${navUrl(next, legMode(next))}">${ti('navigation', 'Hinführen')}</a>
+        <button type="button" class="td-done">${ti('check', 'War da')}</button>
+        <button type="button" class="td-show">${ti('focus-2', 'Karte')}</button>
+      </div></div>`
+    : `<div class="td-next"><div class="td-lbl">${stops.length ? `Alle ${stops.length} Stopps geschafft 🎉` : 'Für heute ist nichts geplant.'}</div></div>`}
+    ${stay ? `<div class="td-stay">${ti(stayIcon(stay))} Heute Nacht: <b>${esc(stay.name)}</b>${stay.lat != null ? ` <a target="_blank" rel="noopener" href="${navUrl(stay, 'walk')}">${ti('navigation')}</a>` : ''}</div>` : (i < n ? `<div class="td-stay no">${ti('alert-triangle')} Für heute Nacht ist noch keine Unterkunft eingetragen.</div>` : '')}
+    ${stops.some(s => s.visited) ? `<button type="button" class="td-reset">Häkchen „war da“ zurücksetzen</button>` : ''}`;
+  if (next) {
+    box.querySelector('.td-done').onclick = () => { next.visited = true; save(); render(); toast(`„${next.name}“ abgehakt.`, false, { label: 'Rückgängig', fn: () => { delete next.visited; save(); render(); } }); };
+    box.querySelector('.td-show').onclick = () => { highlightStop(next.id, true, true); map.flyTo([next.lat, next.lon], 16); };
+  }
+  box.querySelector('.td-reset')?.addEventListener('click', () => { stops.forEach(s => delete s.visited); save(); render(); });
+}
+// Startbildschirm: Hinweis, wenn gerade eine Reise läuft
+function renderHomeToday(){
+  const t = trips.find(x => tripDayToday(x)), el = $('#homeToday');
+  if (!t) { el.innerHTML = ''; return; }
+  el.innerHTML = `<button type="button" class="home-today">${ti('plane-departure')}<span>Du bist gerade unterwegs: <b>${esc(tripTitle(t))}</b> · Tag ${tripDayToday(t)}</span>${ti('arrow-right')}</button>`;
+  el.querySelector('button').onclick = () => openTrip(t.id);
+}
+setInterval(() => { if (state && !$('#home').hidden === false && tripDayToday(state)) renderToday(); }, 60000);
+
+// ---------- In meiner Nähe ----------
+let nearOn = false, nearWatch = null, nearPos = null, nearMarker = null, nearCircle = null;
+const nearSeen = new Set();
+const NearCtl = L.Control.extend({ options: { position: 'topleft' }, onAdd(){
+  const b = L.DomUtil.create('button', 'near-btn leaflet-bar');
+  b.type = 'button'; b.title = 'In meiner Nähe – Standort anzeigen'; b.setAttribute('aria-label', 'In meiner Nähe'); b.innerHTML = ti('current-location');
+  L.DomEvent.disableClickPropagation(b);
+  b.onclick = () => nearOn ? stopNear() : startNear();
+  return b;
+} });
+const nearCtl = new NearCtl().addTo(map);
+function startNear(){
+  if (!navigator.geolocation) { toast('Dein Gerät kann den Standort nicht bestimmen.', true); return; }
+  nearOn = true; nearCtl.getContainer().classList.add('on');
+  $('#nearBox').hidden = false; $('#nearList').innerHTML = '<div class="near-empty">Standort wird bestimmt …</div>';
+  let first = true;
+  nearWatch = navigator.geolocation.watchPosition(p => {
+    nearPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy };
+    const ll = [nearPos.lat, nearPos.lon];
+    if (!nearMarker) {
+      nearCircle = L.circle(ll, { radius: nearPos.acc, color: '#3b82f6', weight: 1, fillOpacity: .12, interactive: false }).addTo(map);
+      nearMarker = L.marker(ll, { interactive: false, zIndexOffset: 3000, icon: L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me-dot"></div>' }) }).addTo(map);
+    } else { nearMarker.setLatLng(ll); nearCircle.setLatLng(ll).setRadius(nearPos.acc); }
+    if (first) { first = false; map.flyTo(ll, Math.max(map.getZoom(), 15)); }
+    renderNear();
+  }, () => { toast('Standort nicht verfügbar – bitte in den Browser-Einstellungen erlauben.', true); stopNear(); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+}
+function stopNear(){
+  nearOn = false; nearCtl.getContainer().classList.remove('on');
+  if (nearWatch != null) navigator.geolocation.clearWatch(nearWatch);
+  nearWatch = null; nearPos = null;
+  nearMarker?.remove(); nearCircle?.remove(); nearMarker = nearCircle = null;
+  $('#nearBox').hidden = true;
+}
+$('#nearClose').onclick = stopNear;
+function renderNear(){
+  if (!nearPos || !state) return;
+  $('#nearAcc').textContent = `± ${Math.round(nearPos.acc)} m`;
+  const items = [
+    ...state.stops.map(s => ({ kind: 'stop', o: s, icon: stopIcon(s) || 'map-pin', sub: s.visited ? 'Stopp · war da' : 'Stopp' })),
+    ...(state.ideas || []).filter(x => x.lat != null && !x.done).map(x => ({ kind: 'idea', o: x, icon: STOP_ICONS[x.icon]?.icon || 'bookmark', sub: 'Merkliste' })),
+    ...(state.collect || []).filter(x => x.lat != null).map(x => ({ kind: 'col', o: x, icon: colIcon(x), sub: `${COLLECT_KINDS[x.kind]?.label || 'Sammlung'}${x.done ? ' · gesammelt' : ' · noch offen'}` })),
+    ...(state.stays || []).filter(x => x.lat != null).map(x => ({ kind: 'stay', o: x, icon: stayIcon(x), sub: 'Unterkunft' }))
+  ].map(it => ({ ...it, d: airDist(nearPos, it.o) })).filter(it => it.d <= 2000).sort((a, b) => a.d - b.d).slice(0, 12);
+  const box = $('#nearList');
+  box.innerHTML = items.length ? '' : '<div class="near-empty">Nichts aus deiner Reise im Umkreis von 2 km.</div>';
+  items.forEach(it => {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'near-it' + (it.kind === 'col' && !it.o.done || it.kind === 'idea' ? ' hot' : '');
+    el.innerHTML = `${ti(it.icon)}<span><b>${esc(it.o.name)}</b><small>${esc(it.sub)}</small></span><em>${it.d < 1000 ? Math.round(it.d / 10) * 10 + ' m' : (it.d / 1000).toFixed(1).replace('.', ',') + ' km'}<br><small>${Math.max(1, Math.round(it.d * 1.25 / 75))} Min ${ti('walk')}</small></em>`;
+    el.onclick = () => { map.flyTo([it.o.lat, it.o.lon], 17); if (it.kind === 'stop') highlightStop(it.o.id, true); if (it.kind === 'col') openCollect(it.o); };
+    box.appendChild(el);
+    // Hinweis, wenn ein offenes Sammel-Ziel oder ein Merklisten-Ort nahe ist (einmal pro Ort)
+    if ((it.kind === 'col' && !it.o.done || it.kind === 'idea') && it.d <= 250 && !nearSeen.has(it.o.id)) {
+      nearSeen.add(it.o.id);
+      toast(`📍 In der Nähe: ${it.o.name} (${Math.round(it.d)} m) – ${it.sub}`, false, { label: 'Zeigen', fn: () => el.click() });
+      try { navigator.vibrate?.(120); } catch {}
+    }
+  });
 }
 
 // ---------- Reise öffnen / Startbildschirm ----------
@@ -6117,6 +6434,7 @@ function countdown(t){
 }
 
 async function renderHome(){
+  renderHomeToday();
   const list = trips.slice().sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
   $('#homeCount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'Reise' : 'Reisen'}` : 'Noch keine Reise geplant';
   renderBackupNote();
@@ -6835,6 +7153,9 @@ function cleanTrip(t){
       ...(() => { const l = [...new Set((Array.isArray(s.icons) ? s.icons : []).concat(s.icon ? [s.icon] : []))].filter(k => STOP_ICONS[k]).slice(0, 8);
         const first = STOP_ICONS[s.icon] ? s.icon : l[0];
         return l.length ? { icon: first, ...(l.length > 1 ? { icons: [first, ...l.filter(k => k !== first)] } : {}) } : {}; })(),
+      ...(/^\d{2}:\d{2}$/.test(s.time || '') ? { time: s.time } : {}),
+      ...(Number.isInteger(s.stay) && s.stay > 0 && s.stay <= 1440 ? { stay: s.stay } : {}),
+      ...(s.visited ? { visited: true } : {}),
       ...(str(s.local, 150).trim() ? { local: str(s.local, 150).trim() } : {}),
       ...(typeof s.trans === 'string' ? { trans: str(s.trans, 150) } : {}),
       ...(str(s.localMt, 150).trim() ? { localMt: str(s.localMt, 150).trim() } : {}),
@@ -6868,6 +7189,7 @@ function cleanTrip(t){
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
+    ...(t.dayStart && typeof t.dayStart === 'object' ? { dayStart: Object.fromEntries(Object.entries(t.dayStart).filter(([k, v]) => /^\d{1,3}$/.test(k) && /^\d{2}:\d{2}$/.test(v))) } : {}),
     ...(str(t.musicName, 60).trim() ? { musicName: str(t.musicName, 60).trim() } : {}),
     flights: (Array.isArray(t.flights) ? t.flights : []).slice(0, 50).map(f => {
       const price = f?.price == null || f.price === '' ? null : Number(f.price);
