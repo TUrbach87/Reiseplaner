@@ -310,6 +310,64 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
 .ph-bar button,.ph-bar a.btn{padding:8px 10px}
 #phPos{font-size:12px;color:var(--muted);white-space:nowrap}
 
+/* Abspieler (Reise als Film) */
+body.playing .app{grid-template-columns:0 1fr}
+body.playing aside{visibility:hidden}
+body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge{display:none}
+@media (max-width:800px){body.playing aside{height:0!important}body.playing .leaflet-bottom{bottom:0}}
+.player{position:fixed;inset:0;z-index:1500;pointer-events:none;font-family:var(--sans)}
+.player[hidden]{display:none}
+.pl-banner{position:absolute;top:22px;left:50%;transform:translate(-50%,-20px);opacity:0;transition:all .5s cubic-bezier(.2,.8,.2,1);background:rgba(11,17,32,.86);backdrop-filter:blur(8px);border:1px solid var(--gold);border-radius:18px;padding:12px 22px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:min(560px,92vw)}
+.pl-banner.show{opacity:1;transform:translate(-50%,0)}
+.pl-banner .h{font-family:var(--serif);font-size:26px;color:#f6efdc;line-height:1.15}
+.pl-banner .s{font-size:13px;color:var(--gold2);margin-top:3px}
+.pl-banner .q{font-family:var(--serif);font-style:italic;font-size:14px;color:#e4e7ee;margin-top:6px;line-height:1.45}
+.pl-card{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .7s;background:radial-gradient(ellipse at center,rgba(11,17,32,.55),rgba(11,17,32,.92))}
+.pl-card.show{opacity:1}
+.pl-card .in{text-align:center;color:#fff;padding:30px;max-width:92vw}
+.pl-card .cov{width:min(460px,80vw);aspect-ratio:16/9;border-radius:16px;background:var(--img) center/cover;border:2px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.6);margin:0 auto 18px}
+.pl-card .k{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.pl-card h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,7vw,58px);margin:8px 0 4px;color:#f6efdc}
+.pl-card .d{color:#d3d8e3;font-size:16px}
+.pl-card .stats{display:flex;gap:26px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.pl-card .stats b{display:block;font-family:var(--serif);font-size:32px;font-weight:500;color:var(--gold2)}
+.pl-card .stats span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pl-photos{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content:center;gap:14px;padding:0 12px;flex-wrap:wrap}
+.pl-photo{background:#fff;padding:7px 7px 24px;border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.55);width:min(170px,28vw);transform:translateY(40px) rotate(var(--r)) scale(.8);opacity:0;transition:all .6s cubic-bezier(.2,.8,.2,1);position:relative}
+.pl-photo.show{transform:translateY(0) rotate(var(--r)) scale(1);opacity:1}
+.pl-photo img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pl-photo span{position:absolute;left:6px;right:6px;bottom:4px;font:italic 11px/1.2 Georgia,serif;color:#444;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-ctrl{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);pointer-events:auto;background:rgba(11,17,32,.88);backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:999px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pl-dots{display:flex;gap:5px}
+.pl-dots i{width:8px;height:8px;border-radius:50%;background:var(--line2);transition:all .3s}
+.pl-dots i.done{background:var(--gold)}
+.pl-dots i.now{background:var(--gold2);transform:scale(1.4)}
+.pl-btns{display:flex;gap:6px}
+.pl-btns button{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+.pl-btns #plSpeed{width:auto;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600}
+.pl-btns #plRec.on{background:#e0245e;border-color:#e0245e;color:#fff}
+.player.rec .pl-ctrl{opacity:.0}
+.pl-stop{display:flex;align-items:center;gap:6px;transform:scale(0);transform-origin:14px 50%;animation:plPop .45s cubic-bezier(.2,1.6,.4,1) forwards}
+.pl-stop .n{width:28px;height:28px;border-radius:50%;background:var(--c);color:#0b1120;display:grid;place-items:center;font:700 13px var(--sans);border:2px solid #0b1120;box-shadow:0 4px 12px rgba(0,0,0,.55);flex:none}
+.pl-stop .t{background:rgba(11,17,32,.88);color:#fff;border:1px solid var(--c);border-radius:999px;padding:4px 10px;font:600 12.5px var(--sans);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+@keyframes plPop{to{transform:scale(1)}}
+.pl-mover{font-size:26px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));transform:translate(-50%,-50%);line-height:1}
+
+/* Fotos auf der Karte */
+.phpin{position:relative;width:52px;height:52px;border-radius:12px;border:3px solid var(--gold);background:#1a2440;box-shadow:0 6px 16px rgba(0,0,0,.5);cursor:pointer;transition:transform .15s}
+.phpin:hover{transform:scale(1.12);z-index:2}
+.phpin img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
+.phpin img:not([src]){visibility:hidden}
+.phpin::after{content:'';position:absolute;left:50%;bottom:-10px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--gold);border-bottom:0}
+.phpin.approx{border-style:dashed}
+.phpin .cnt{position:absolute;top:-9px;right:-9px;background:var(--gold);color:#141007;border-radius:999px;min-width:21px;height:21px;padding:0 5px;font:700 11px/21px var(--sans);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.phpin .cnt:empty{display:none}
+.photo-ctl{width:40px;height:40px;border-radius:10px;padding:0;justify-content:center;background:var(--card)!important;border:1px solid var(--line2)!important;color:var(--gold)!important;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.photo-ctl .ti{font-size:20px}
+.photo-ctl.off{color:var(--faint)!important}
+.photo-ctl.off::after{content:'';position:absolute;width:24px;height:2px;background:var(--faint);transform:rotate(-45deg)}
+.photo-ctl:not(.has){display:none}
+
 /* Kostenaufteilung */
 .split{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .split-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;font-weight:600}
@@ -640,6 +698,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
     <div class="hero-top">
       <button class="back" id="back"><i class="ti ti-arrow-left" aria-hidden="true"></i>Meine Reisen</button>
       <span class="hero-acts">
+        <button class="back" id="playBtn" title="Reise als Film abspielen"><i class="ti ti-player-play" aria-hidden="true"></i>Abspielen</button>
         <button class="back" id="calBtn" title="Reise in den Kalender übertragen"><i class="ti ti-calendar-plus" aria-hidden="true"></i>Kalender</button>
         <button class="back" id="editTrip"><i class="ti ti-pencil" aria-hidden="true"></i>Bearbeiten</button>
       </span>
@@ -755,6 +814,23 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
   </section>
 </aside>
 <div id="map"></div>
+</div>
+<!-- Abspieler: Reise als Film -->
+<div class="player" id="tripPlayer" hidden>
+  <div class="pl-banner" id="plBanner"></div>
+  <div class="pl-card" id="plCard"></div>
+  <div class="pl-photos" id="plPhotos"></div>
+  <div class="pl-ctrl" id="plCtrl">
+    <div class="pl-dots" id="plDots"></div>
+    <div class="pl-btns">
+      <button type="button" id="plRestart" title="Von vorn" aria-label="Von vorn"><i class="ti ti-player-skip-back" aria-hidden="true"></i></button>
+      <button type="button" class="primary" id="plPause" title="Pause" aria-label="Pause"><i class="ti ti-player-pause" aria-hidden="true"></i></button>
+      <button type="button" id="plNext" title="Nächster Tag" aria-label="Nächster Tag"><i class="ti ti-player-skip-forward" aria-hidden="true"></i></button>
+      <button type="button" id="plSpeed" title="Tempo">1×</button>
+      <button type="button" id="plRec" title="Als Video aufnehmen"><i class="ti ti-video" aria-hidden="true"></i></button>
+      <button type="button" id="plClose" title="Beenden" aria-label="Beenden"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+  </div>
 </div>
 <div class="offline-badge" id="offlineBadge" hidden><i class="ti ti-wifi-off" aria-hidden="true"></i>Offline – die Karte zeigt nur Bereiche, die du dir schon angesehen hast</div>
 
@@ -912,6 +988,7 @@ label.btn{display:inline-flex;text-transform:none;letter-spacing:0;font-size:14p
     <div class="ph-bar">
       <input id="phCap" placeholder="Bildunterschrift …" maxlength="200">
       <span id="phPos"></span>
+      <button type="button" id="phMap" title="Aufnahmeort auf der Karte zeigen"><i class="ti ti-map-pin" aria-hidden="true"></i></button>
       <button type="button" id="phCover" title="Als Titelbild der Reise verwenden"><i class="ti ti-photo-star" aria-hidden="true"></i></button>
       <a class="btn" id="phSave" title="Foto speichern"><i class="ti ti-download" aria-hidden="true"></i></a>
       <button type="button" class="danger-btn" id="phDel" title="Foto löschen"><i class="ti ti-trash" aria-hidden="true"></i></button>
@@ -1405,6 +1482,7 @@ function render(){
   });
   renderStays();
   renderJournal();
+  renderPhotoMarkers();
   renderBudget();
   renderPack();
 
@@ -2133,30 +2211,41 @@ async function photoUrl(id){
   return b ? (photoUrls[id] = URL.createObjectURL(b)) : null;
 }
 
-// Aufnahmedatum aus den EXIF-Daten eines JPEG-Fotos lesen (Handykamera) – ohne Zusatzbibliothek
-async function exifDate(file){
+// Aufnahmedatum und GPS-Standort aus den EXIF-Daten eines JPEG-Fotos lesen (Handykamera) – ohne Zusatzbibliothek.
+// Wichtig: beim Verkleinern gehen die EXIF-Daten verloren, darum wird alles vorher gelesen und am Foto gespeichert.
+async function exifInfo(file){
+  const out = { date: null, time: null, lat: null, lon: null };
   try {
     const v = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
-    if (v.getUint16(0) !== 0xFFD8) return null;
+    if (v.getUint16(0) !== 0xFFD8) return out;
     for (let o = 2; o < v.byteLength - 10;) {
       const marker = v.getUint16(o), len = v.getUint16(o + 2);
       if (marker === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
         const t = o + 10, le = v.getUint16(t) === 0x4949;
         const g16 = p => v.getUint16(p, le), g32 = p => v.getUint32(p, le);
-        const text = e => { const cnt = g32(e + 4), off = g32(e + 8); let s = ''; for (let k = 0; k < cnt - 1 && t + off + k < v.byteLength; k++) s += String.fromCharCode(v.getUint8(t + off + k)); return s; };
+        const text = e => { const cnt = g32(e + 4); if (cnt <= 4) { let s = ''; for (let k = 0; k < cnt - 1; k++) s += String.fromCharCode(v.getUint8(e + 8 + k)); return s; }
+          const off = g32(e + 8); let s = ''; for (let k = 0; k < cnt - 1 && t + off + k < v.byteLength; k++) s += String.fromCharCode(v.getUint8(t + off + k)); return s; };
+        const dms = e => { const off = t + g32(e + 8); const r = i => g32(off + i * 8) / (g32(off + i * 8 + 4) || 1); return r(0) + r(1) / 60 + r(2) / 3600; };
         const ifd = (start, want) => { const n = g16(t + start); for (let i = 0; i < n; i++) { const e = t + start + 2 + i * 12; want[g16(e)]?.(e); } };
-        let sub = 0, date = '';
-        ifd(g32(t + 4), { 0x8769: e => sub = g32(e + 8), 0x0132: e => date = date || text(e) });
+        let sub = 0, gps = 0, date = '', latRef = 'N', lonRef = 'E', lat = null, lon = null;
+        ifd(g32(t + 4), { 0x8769: e => sub = g32(e + 8), 0x8825: e => gps = g32(e + 8), 0x0132: e => date = date || text(e) });
         if (sub) ifd(sub, { 0x9003: e => date = text(e) });                  // DateTimeOriginal = Aufnahmezeit
-        const m = /^(\d{4}):(\d{2}):(\d{2})/.exec(date);
-        return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+        if (gps) ifd(gps, { 1: e => latRef = text(e), 2: e => lat = dms(e), 3: e => lonRef = text(e), 4: e => lon = dms(e) });
+        const m = /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2})/.exec(date) || /^(\d{4}):(\d{2}):(\d{2})/.exec(date);
+        if (m) { out.date = `${m[1]}-${m[2]}-${m[3]}`; if (m[4]) out.time = `${m[4]}:${m[5]}`; }
+        if (Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
+          out.lat = Math.round((latRef === 'S' ? -lat : lat) * 1e6) / 1e6;
+          out.lon = Math.round((lonRef === 'W' ? -lon : lon) * 1e6) / 1e6;
+        }
+        return out;
       }
       if ((marker & 0xFF00) !== 0xFF00) break;
       o += 2 + len;
     }
   } catch {}
-  return null;
+  return out;
 }
+const exifDate = async f => (await exifInfo(f)).date;
 
 // Fotos hinzufügen – entweder fest zu einem Tag (date) oder automatisch nach Aufnahmedatum
 async function addPhotos(files, date){
@@ -2164,22 +2253,28 @@ async function addPhotos(files, date){
   if (!list.length) return;
   let added = 0, outside = 0, failed = 0;
   toast(`${list.length} ${list.length === 1 ? 'Foto wird' : 'Fotos werden'} hinzugefügt …`);
+  let located = 0;
   for (const f of list) {
+    const ex = await exifInfo(f);
     let d = date;
     if (!d) {
-      d = await exifDate(f) || isoOf(new Date(f.lastModified));
+      d = ex.date || isoOf(new Date(f.lastModified));
       if (!state.start || d < state.start || d > state.end) { outside++; continue; }
     }
     try {
       const blob = await shrinkImage(f);
       const id = uid();
       await idb.set('ph-' + id, blob);
-      jEntry(d).photos.push({ id, ts: Date.now() });
+      const ph = { id, ts: Date.now() };
+      if (ex.time) ph.time = ex.time;
+      if (ex.lat != null) { ph.lat = ex.lat; ph.lon = ex.lon; located++; }
+      jEntry(d).photos.push(ph);
       added++;
     } catch { failed++; }
   }
+  if (located) renderPhotoMarkers();
   save(); renderJournal(); renderHomeIfVisible();
-  const parts = [`${added} ${added === 1 ? 'Foto' : 'Fotos'} hinzugefügt`];
+  const parts = [`${added} ${added === 1 ? 'Foto' : 'Fotos'} hinzugefügt${located ? ` (${located} mit Standort auf der Karte)` : ''}`];
   if (outside) parts.push(`${outside} außerhalb des Reisezeitraums übersprungen`);
   if (failed) parts.push(`${failed} ließen sich nicht öffnen (z. B. HEIC – in der Kamera „Kompatibel/JPEG“ wählen)`);
   toast(parts.join(' · ') + '.', !added);
@@ -2233,48 +2328,327 @@ function renderJournal(){
 }
 const renderJSum = () => { const n = days().length; if (n) { let t = 0, p = 0; Object.values(journal()).forEach(e => { if (e.text?.trim()) t++; p += e.photos?.length || 0; }); $('#jSum').textContent = t || p ? `${t} ${t === 1 ? 'Eintrag' : 'Einträge'} · ${p} ${p === 1 ? 'Foto' : 'Fotos'}` : ''; } };
 
-// Fotoansicht
-let phView = null;                                   // { date, k }
-async function openPhoto(date, k){
-  const list = jEntry(date).photos;
-  if (!list.length) { $('#phDlg').hidden = true; return; }
-  k = (k + list.length) % list.length;
-  phView = { date, k };
-  const ph = list[k], url = await photoUrl(ph.id);
+// Fotoansicht – zeigt eine Liste von Fotos (aus einem Tag oder einer Gruppe auf der Karte)
+let phView = null;                                   // { items: [{ date, id }], k }
+const phRef = it => jEntry(it.date).photos.find(p => p.id === it.id);
+const openPhoto = (date, k) => openPhotoList(jEntry(date).photos.map(p => ({ date, id: p.id })), k);
+async function openPhotoList(items, k){
+  items = items.filter(phRef);
+  if (!items.length) { closePhoto(); return; }
+  k = (k + items.length) % items.length;
+  phView = { items, k };
+  const it = items[k], ph = phRef(it), url = await photoUrl(ph.id);
+  const n = days().length, i = state.start ? nightsBetween(state.start, it.date) + 1 : 0;
   $('#phImg').src = url || '';
   $('#phCap').value = ph.caption || '';
-  $('#phPos').textContent = `${k + 1} / ${list.length}`;
-  $('#phSave').href = url || '#'; $('#phSave').download = `${fileName(tripTitle(state))}-${date}-${k + 1}.jpg`;
-  $('#phPrev').hidden = $('#phNext').hidden = list.length < 2;
+  $('#phPos').textContent = `${i >= 1 && i <= n ? `Tag ${i}` : dm(it.date)}${ph.time ? ' · ' + ph.time : ''} · ${k + 1}/${items.length}`;
+  $('#phSave').href = url || '#'; $('#phSave').download = `${fileName(tripTitle(state))}-${it.date}-${k + 1}.jpg`;
+  $('#phPrev').hidden = $('#phNext').hidden = items.length < 2;
+  $('#phMap').hidden = ph.lat == null;
   $('#phDlg').hidden = false;
 }
-const closePhoto = () => { $('#phDlg').hidden = true; phView = null; renderJournal(); };
+function closePhoto(){ $('#phDlg').hidden = true; phView = null; renderJournal(); renderPhotoMarkers(); }
 $('#phClose').onclick = closePhoto;
 $('#phDlg').onclick = e => { if (e.target.id === 'phDlg') closePhoto(); };
-$('#phPrev').onclick = () => openPhoto(phView.date, phView.k - 1);
-$('#phNext').onclick = () => openPhoto(phView.date, phView.k + 1);
+$('#phPrev').onclick = () => openPhotoList(phView.items, phView.k - 1);
+$('#phNext').onclick = () => openPhotoList(phView.items, phView.k + 1);
 document.addEventListener('keydown', e => {
   if ($('#phDlg').hidden || e.target.id === 'phCap') return;
   if (e.key === 'Escape') closePhoto();
   if (e.key === 'ArrowLeft') $('#phPrev').click();
   if (e.key === 'ArrowRight') $('#phNext').click();
 });
-$('#phCap').onchange = e => { const ph = jEntry(phView.date).photos[phView.k]; ph.caption = e.target.value.trim().slice(0, 200) || undefined; save(); };
+$('#phCap').onchange = e => { const ph = phRef(phView.items[phView.k]); ph.caption = e.target.value.trim().slice(0, 200) || undefined; save(); };
 $('#phDel').onclick = async () => {
   if (!confirm('Dieses Foto aus dem Tagebuch löschen?')) return;
-  const list = jEntry(phView.date).photos, [ph] = list.splice(phView.k, 1);
+  const it = phView.items[phView.k], list = jEntry(it.date).photos;
+  const ph = list.splice(list.findIndex(p => p.id === it.id), 1)[0];
   try { await idb.del('ph-' + ph.id); } catch {}
   if (photoUrls[ph.id]) { URL.revokeObjectURL(photoUrls[ph.id]); delete photoUrls[ph.id]; }
   save();
-  list.length ? openPhoto(phView.date, Math.min(phView.k, list.length - 1)) : closePhoto();
+  const rest = phView.items.filter(x => x !== it);
+  rest.length ? openPhotoList(rest, Math.min(phView.k, rest.length - 1)) : closePhoto();
+};
+// Zum Aufnahmeort auf der Karte springen
+$('#phMap').onclick = () => {
+  const ph = phRef(phView.items[phView.k]); if (ph?.lat == null) return;
+  closePhoto();
+  if (matchMedia('(max-width:800px)').matches) document.documentElement.style.setProperty('--sheet', '18vh');   // Handy: Panel klein, Karte groß
+  map.flyTo([ph.lat, ph.lon], 17);
 };
 $('#phCover').onclick = async () => {
-  const ph = jEntry(phView.date).photos[phView.k];
+  const ph = phRef(phView.items[phView.k]);
   const blob = await idb.get('ph-' + ph.id); if (!blob) return;
   await setTripImage(state.id, blob);
   state.img = Date.now(); state.imgCredit = null; setImgHave(state.id, state.img);
   save(); renderHero(days().length); renderHomeIfVisible();
   toast('Als Titelbild der Reise übernommen.');
+};
+
+// ---------- Fotos auf der Karte ----------
+// Fotos mit GPS-Standort erscheinen genau dort als Vorschaubild. Fotos ohne Standort zeigt die App beim Ort
+// des jeweiligen Tages (gestrichelter Rahmen = „ungefähr“). Nahe beieinanderliegende Fotos werden gebündelt.
+const photoLayer = L.layerGroup().addTo(map);
+let mapPhotos = localStorage.getItem('reiseplaner.mapPhotos') !== '0';
+function photoPoints(){
+  const n = days().length, pts = [];
+  Object.entries(journal()).forEach(([date, e]) => (e.photos || []).forEach(p => {
+    if (p.lat != null) { pts.push({ date, id: p.id, lat: p.lat, lon: p.lon, exact: true }); return; }
+    const i = state.start ? nightsBetween(state.start, date) + 1 : 0;
+    const pl = i >= 1 && i <= n ? dayPlace(i, n) : null;
+    if (pl) pts.push({ date, id: p.id, lat: pl.lat, lon: pl.lon, exact: false });
+  }));
+  return pts;
+}
+function renderPhotoMarkers(){
+  photoLayer.clearLayers();
+  if (!state || !mapPhotos || !state.journal) return;
+  const pts = photoPoints();
+  $('.photo-ctl')?.classList.toggle('has', pts.length > 0);
+  if (!pts.length) return;
+  // Bündeln: alles, was auf dem Bildschirm in dasselbe 64-px-Feld fällt
+  const groups = new Map();
+  pts.forEach(p => {
+    const lp = map.latLngToLayerPoint([p.lat, p.lon]);
+    const k = `${Math.floor(lp.x / 64)}:${Math.floor(lp.y / 64)}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(p);
+  });
+  const n = days().length;
+  groups.forEach(g => {
+    const exact = g.filter(p => p.exact), base = exact.length ? exact : g;
+    const lat = base.reduce((s, p) => s + p.lat, 0) / base.length, lon = base.reduce((s, p) => s + p.lon, 0) / base.length;
+    const icon = L.divIcon({ className: '', iconSize: [52, 52], iconAnchor: [26, 61], tooltipAnchor: [0, -60],
+      html: `<div class="phpin${exact.length ? '' : ' approx'}"><img alt=""><span class="cnt">${g.length > 1 ? g.length : ''}</span></div>` });
+    const m = L.marker([lat, lon], { icon, zIndexOffset: 900 }).addTo(photoLayer);
+    photoUrl(g[0].id).then(u => { const img = m.getElement()?.querySelector('img'); if (img && u) img.src = u; });
+    const dayNos = [...new Set(g.map(p => nightsBetween(state.start, p.date) + 1))].filter(i => i >= 1 && i <= n).sort((a, b) => a - b);
+    m.bindTooltip(`${g.length} ${g.length === 1 ? 'Foto' : 'Fotos'}${dayNos.length ? ' · Tag ' + dayNos.join(', ') : ''}${exact.length ? '' : ' · Ort ungefähr (Foto ohne GPS)'}`, { direction: 'top' });
+    m.on('click', () => openPhotoList(g.sort((a, b) => a.date.localeCompare(b.date)).map(p => ({ date: p.date, id: p.id })), 0));
+  });
+}
+map.on('zoomend', renderPhotoMarkers);
+// Schalter auf der Karte: Fotos ein/aus
+const PhotoCtl = L.Control.extend({
+  options: { position: 'topright' },
+  onAdd(){
+    const b = L.DomUtil.create('button', 'photo-ctl');
+    b.type = 'button'; b.title = 'Tagebuchfotos auf der Karte ein-/ausblenden'; b.innerHTML = ti('photo');
+    b.classList.toggle('off', !mapPhotos);
+    L.DomEvent.disableClickPropagation(b);
+    b.onclick = () => {
+      mapPhotos = !mapPhotos; localStorage.setItem('reiseplaner.mapPhotos', mapPhotos ? '1' : '0');
+      b.classList.toggle('off', !mapPhotos); renderPhotoMarkers();
+      toast(mapPhotos ? 'Tagebuchfotos auf der Karte eingeblendet.' : 'Tagebuchfotos ausgeblendet.');
+    };
+    return b;
+  }
+});
+new PhotoCtl().addTo(map);
+
+// ---------- Reise als Film abspielen ----------
+// Vorspann → je Tag: Titel, Kamera fliegt hin, Route wird gezeichnet (mit Verkehrsmittel-Symbol), Stopps
+// erscheinen, Tagebuchfotos und -text werden eingeblendet → Abspann mit Zahlen.
+const MODE_EMOJI = { car: '🚗', walk: '🚶', bus: '🚌', train: '🚆', plane: '✈️' };
+const P = { run: 0, paused: false, speed: 1, skip: false, layer: null, rec: null };
+class PlayStop extends Error {}
+// Warten, das Pause, Tempo, „Nächster Tag“ und Abbrechen beachtet
+async function pwait(ms, token){
+  for (let t = 0; t < ms;) {
+    if (token !== P.run) throw new PlayStop();
+    if (P.skip) return;
+    await new Promise(r => setTimeout(r, 40));
+    if (!P.paused) t += 40 * P.speed;
+  }
+}
+const plShow = (sel, on) => $(sel).classList.toggle('show', on);
+function plBanner(h, s, q){
+  $('#plBanner').innerHTML = `<div class="h">${h}</div>${s ? `<div class="s">${s}</div>` : ''}${q ? `<div class="q">„${q}“</div>` : ''}`;
+  plShow('#plBanner', true);
+}
+async function plFly(bounds, token, maxZoom = 13){
+  if (!bounds.isValid()) return;
+  const mob = matchMedia('(max-width:800px)').matches;
+  map.flyToBounds(bounds, { paddingTopLeft: [60, mob ? 150 : 140], paddingBottomRight: [60, mob ? 260 : 220], maxZoom, duration: 1.6 / P.speed });
+  await pwait(1700, token);
+}
+// Ein Wegstück Stück für Stück zeichnen, das Verkehrsmittel-Symbol fährt vorne mit
+async function plLeg(leg, color, token){
+  const pts = leg.geom?.length ? leg.geom : [[leg.a.lat, leg.a.lon], [leg.b.lat, leg.b.lon]];
+  const m = MODES[leg.mode];
+  // dunkle Kontur darunter, damit die Linie auch auf orangen Straßen der Karte gut zu sehen ist
+  const casing = L.polyline([pts[0]], { color: '#0b1120', weight: (m.weight || 5) + 5, opacity: .55, lineCap: 'round', lineJoin: 'round' }).addTo(P.layer);
+  const line = L.polyline([pts[0]], { color, weight: (m.weight || 5) + 1, opacity: 1, dashArray: m.line, lineCap: 'round' }).addTo(P.layer);
+  const mover = L.marker(pts[0], { icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="pl-mover">${MODE_EMOJI[leg.mode] || '•'}</div>` }), zIndexOffset: 2000, interactive: false }).addTo(P.layer);
+  // Dauer nach Strecke: kurze Fußwege schnell, lange Strecken etwas länger (1,4–3,2 s)
+  const dur = Math.min(3200, 1400 + Math.sqrt((leg.dist || 1000) / 1000) * 120);
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = cum[cum.length - 1] || 1;
+  for (let t = 0; t <= dur;) {
+    if (token !== P.run) throw new PlayStop();
+    if (P.skip) break;
+    const target = total * Math.min(1, t / dur);
+    let i = cum.findIndex(c => c >= target); if (i < 1) i = 1;
+    const f = (target - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+    const head = [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+    const part = pts.slice(0, i).concat([head]);
+    line.setLatLngs(part); casing.setLatLngs(part);
+    mover.setLatLng(head);
+    await new Promise(r => setTimeout(r, 30));
+    if (!P.paused) t += 30 * P.speed;
+  }
+  line.setLatLngs(pts); casing.setLatLngs(pts);
+  P.layer.removeLayer(mover);
+}
+function plStopPin(s, num, color){
+  L.marker([s.lat, s.lon], { interactive: false, zIndexOffset: 1500, icon: L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [14, 14],
+    html: `<div class="pl-stop" style="--c:${color}"><span class="n">${num}</span><span class="t">${esc(s.name)}</span></div>` }) }).addTo(P.layer);
+}
+async function plPhotos(date, token){
+  const ps = (journal()[date]?.photos || []).slice(0, 4);
+  const box = $('#plPhotos'); box.innerHTML = '';
+  if (!ps.length) return false;
+  for (const [k, p] of ps.entries()) {
+    const u = await photoUrl(p.id); if (!u) continue;
+    const el = document.createElement('div');
+    el.className = 'pl-photo'; el.style.setProperty('--r', `${(k % 2 ? 1 : -1) * (2 + k * 1.5)}deg`);
+    el.innerHTML = `<img alt="" src="${u}">${p.caption ? `<span>${esc(p.caption)}</span>` : ''}`;
+    box.appendChild(el);
+    setTimeout(() => el.classList.add('show'), 60 + k * 220);
+  }
+  await pwait(3200, token);
+  box.querySelectorAll('.pl-photo').forEach(el => el.classList.remove('show'));
+  await pwait(500, token);
+  box.innerHTML = '';
+  return true;
+}
+function plDots(i, n){ $('#plDots').innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join(''); }
+
+async function playTrip(){
+  const token = ++P.run;
+  P.paused = false; P.skip = false;
+  $('#plPause').innerHTML = ti('player-pause');
+  const ds = days(), n = ds.length, route = routed(), t = state;
+  if (route.length < 1) { toast('Zum Abspielen braucht die Reise mindestens einen Stopp.', true); stopPlayer(); return; }
+  if (!lastLegs.length && route.length > 1) await drawRoute();            // Wege mit echten Straßen-/Fußwegen
+  const legs = lastLegs.length ? lastLegs : route.slice(1).map((b, i) => ({ a: route[i], b, mode: legMode(b) }));
+  [routeLayer, markerLayer, photoLayer, searchLayer].forEach(l => map.removeLayer(l));
+  P.layer?.remove(); P.layer = L.layerGroup().addTo(map);
+  document.body.classList.add('playing');
+  $('#tripPlayer').hidden = false;
+  setTimeout(() => map.invalidateSize(), 50);
+  try {
+    // Vorspann
+    const cover = await tripImage(t.id);
+    $('#plCard').innerHTML = `<div class="in">${cover ? `<div class="cov" style="--img:url('${cover}')"></div>` : ''}<div class="k">${ti('plane-departure')} Reiseplaner</div><h2>${esc(tripTitle(t))}</h2><div class="d">${esc(dn.of(t.country))} · ${esc(rangeShort(t))}</div></div>`;
+    plShow('#plCard', true);
+    map.fitBounds(L.latLngBounds(route.map(s => [s.lat, s.lon])).pad(.4));
+    await pwait(3000, token);
+    plShow('#plCard', false);
+    await pwait(600, token);
+    const numOf = Object.fromEntries(route.map((s, i) => [s.id, i + 1]));
+    const colorOf = s => n ? dayColor(effDay(s, n)) : COLORS[0];
+    plStopPin(route[0], 1, colorOf(route[0]));
+    // Tage (ohne Zeitraum: alles als ein Abschnitt)
+    const groups = n ? ds.map(d => ({ d, stops: route.filter(s => effDay(s, n) === d.i) })).filter(g => g.stops.length || jHasContent(journal()[addDaysIso(t.start, g.d.i - 1)]))
+                     : [{ d: null, stops: route }];
+    for (const [gi, g] of groups.entries()) {
+      P.skip = false;
+      plDots(gi, groups.length);
+      const date = g.d ? addDaysIso(t.start, g.d.i - 1) : null;
+      const e = date ? journal()[date] : null;
+      const p = g.d ? dayPlace(g.d.i, n) : null, wxe = p && date && wxCache[wxKey(p, date)], w = wxe && wxText(wxe);
+      const quote = e?.text?.trim() ? (e.text.trim().length > 110 ? e.text.trim().slice(0, 110).replace(/\s\S*$/, '') + ' …' : e.text.trim()) : '';
+      plBanner(g.d ? `Tag ${g.d.i} <span style="font-size:.6em;color:var(--gold2)">${esc(g.d.date)}</span> ${e?.mood || ''}` : esc(tripTitle(t)),
+        [g.stops.map(s => esc(s.name)).slice(0, 4).join(' · '), w ? `${w.icon} ${w.main}` : ''].filter(Boolean).join(' &nbsp; '), quote && esc(quote));
+      // Kamera auf den Tag (inkl. Anreise vom Vortag)
+      const first = route.indexOf(g.stops[0]);
+      const view = (first > 0 ? [route[first - 1]] : []).concat(g.stops);
+      if (view.length) await plFly(L.latLngBounds(view.map(s => [s.lat, s.lon])), token, g.stops.length > 1 ? 15 : 12);
+      // Wege des Tages zeichnen, Stopps nacheinander „aufploppen“ lassen
+      for (const s of g.stops) {
+        const leg = legs.find(l => l.b === s || l.b?.id === s.id);
+        if (leg) await plLeg(leg, colorOf(s), token);
+        if (route.indexOf(s) > 0) plStopPin(s, numOf[s.id], colorOf(s));
+        await pwait(500, token);
+      }
+      if (date) await plPhotos(date, token);
+      await pwait(900, token);
+      plShow('#plBanner', false);
+      await pwait(400, token);
+    }
+    // Abspann
+    plDots(groups.length, groups.length);
+    map.flyToBounds(L.latLngBounds(route.map(s => [s.lat, s.lon])), { padding: [80, 80], duration: 1.6 / P.speed });
+    const km = legs.reduce((sum, l) => sum + (l.dist || 0), 0);
+    const nPh = Object.values(t.journal || {}).reduce((s, e) => s + (e.photos?.length || 0), 0);
+    await pwait(1800, token);
+    $('#plCard').innerHTML = `<div class="in"><div class="k">Was für eine Reise</div><h2>${esc(tripTitle(t))}</h2>
+      <div class="stats"><div><b>${n || '–'}</b><span>Tage</span></div><div><b>${route.length}</b><span>Stopps</span></div>
+      <div><b>${km ? Math.round(km / 1000).toLocaleString('de-DE') : '–'}</b><span>km</span></div>${nPh ? `<div><b>${nPh}</b><span>Fotos</span></div>` : ''}</div></div>`;
+    plShow('#plCard', true);
+    await pwait(4500, token);
+    if (P.rec) { P.rec.stop(); return; }                                  // Aufnahme läuft: danach automatisch beenden
+    $('#plPause').innerHTML = ti('player-play');                          // am Ende: Play = nochmal
+    P.paused = true; P.ended = true;
+  } catch (e) {
+    if (!(e instanceof PlayStop)) { console.error(e); stopPlayer(); }
+  }
+}
+function stopPlayer(){
+  P.run++; P.ended = false;
+  if (P.rec && P.rec.state !== 'inactive') P.rec.stop();
+  $('#tripPlayer').hidden = true;
+  ['#plBanner', '#plCard'].forEach(s => plShow(s, false));
+  $('#plPhotos').innerHTML = '';
+  document.body.classList.remove('playing');
+  P.layer?.remove(); P.layer = null;
+  [routeLayer, markerLayer, searchLayer].forEach(l => l.addTo(map));
+  photoLayer.addTo(map);
+  setTimeout(() => { map.invalidateSize(); if (state) { renderPhotoMarkers(); fitAll(); } }, 80);
+}
+$('#playBtn').onclick = () => { if (matchMedia('(max-width:800px)').matches) closeModePicker(); playTrip(); };
+$('#plClose').onclick = stopPlayer;
+$('#plPause').onclick = () => {
+  if (P.ended) { $('#plCard').classList.remove('show'); playTrip(); return; }
+  P.paused = !P.paused; $('#plPause').innerHTML = ti(P.paused ? 'player-play' : 'player-pause');
+};
+$('#plNext').onclick = () => { P.skip = true; };
+$('#plRestart').onclick = () => { ['#plBanner', '#plCard'].forEach(s => plShow(s, false)); $('#plPhotos').innerHTML = ''; playTrip(); };
+$('#plSpeed').onclick = () => { P.speed = P.speed === 1 ? 2 : P.speed === 2 ? 0.5 : 1; $('#plSpeed').textContent = (P.speed === .5 ? '½' : P.speed) + '×'; };
+document.addEventListener('keydown', e => {
+  if ($('#tripPlayer').hidden) return;
+  if (e.key === 'Escape') stopPlayer();
+  if (e.key === ' ') { e.preventDefault(); $('#plPause').click(); }
+  if (e.key === 'ArrowRight') $('#plNext').click();
+});
+
+// Als Video aufnehmen (PC-Browser): der Browser fragt, welcher Tab aufgenommen wird → diesen Tab wählen.
+// Danach läuft der Film einmal durch und wird als .webm gespeichert. Auf Handys bieten Browser das nicht an.
+$('#plRec').hidden = !(navigator.mediaDevices?.getDisplayMedia && window.MediaRecorder);
+$('#plRec').onclick = async () => {
+  if (P.rec) { P.rec.stop(); return; }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
+  } catch { toast('Aufnahme abgebrochen.'); return; }
+  const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6e6 } : undefined), chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    stream.getTracks().forEach(tr => tr.stop());
+    P.rec = null; $('#plRec').classList.remove('on'); $('#tripPlayer').classList.remove('rec');
+    const blob = new Blob(chunks, { type: 'video/webm' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = fileName(tripTitle(state)) + '.webm'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(`Video gespeichert (${(blob.size / 1048576).toFixed(1)} MB) – liegt in deinen Downloads.`);
+  };
+  stream.getVideoTracks()[0].onended = () => { if (rec.state !== 'inactive') rec.stop(); };
+  P.rec = rec; $('#plRec').classList.add('on'); $('#tripPlayer').classList.add('rec');   // Bedienleiste wird ausgeblendet, damit sie nicht im Video ist
+  P.speed = 1; $('#plSpeed').textContent = '1×';
+  rec.start(500);
+  ['#plBanner', '#plCard'].forEach(s => plShow(s, false)); $('#plPhotos').innerHTML = '';
+  playTrip();
 };
 
 // Tagebuch als schöne Seite (zum Lesen, Teilen als PDF oder Drucken)
@@ -3187,8 +3561,9 @@ sel.addEventListener('change', () => renderHero(days().length));
   const sheet = $('#sheet'), grab = $('#grab');
   const stops = [0.18, 0.5, 0.88];               // Anteil der Bildschirmhöhe
   let cur = 1, startY = 0, startH = 0, moved = false;
-  const setH = px => sheet.style.setProperty('--sheet', px + 'px');
-  const snap = i => { cur = i; sheet.style.setProperty('--sheet', (stops[i] * 100) + 'vh'); };
+  const root = document.documentElement.style;   // an der Wurzel, damit auch die Kartenbeschriftung (Leaflet) mitwandert
+  const setH = px => root.setProperty('--sheet', px + 'px');
+  const snap = i => { cur = i; root.setProperty('--sheet', (stops[i] * 100) + 'vh'); };
   grab.addEventListener('pointerdown', e => {
     startY = e.clientY; startH = sheet.getBoundingClientRect().height; moved = false;
     sheet.classList.add('dragging'); grab.setPointerCapture(e.pointerId);
@@ -3665,7 +4040,9 @@ function cleanTrip(t){
     journal: Object.fromEntries(Object.entries(t.journal && typeof t.journal === 'object' ? t.journal : {}).slice(0, 400).map(([date, e]) => [isDate(date), {
       text: str(e?.text, 5000), mood: MOODS.includes(e?.mood) ? e.mood : '',
       photos: (Array.isArray(e?.photos) ? e.photos : []).slice(0, 100).map(p => ({ id: /^[\w-]{1,40}$/.test(p?.id) ? p.id : '', ts: Number.isFinite(p?.ts) ? p.ts : 0,
-        ...(str(p?.caption, 200).trim() ? { caption: str(p.caption, 200).trim() } : {}) })).filter(p => p.id)
+        ...(str(p?.caption, 200).trim() ? { caption: str(p.caption, 200).trim() } : {}),
+        ...(/^\d{2}:\d{2}$/.test(p?.time) ? { time: p.time } : {}),
+        ...(Number.isFinite(p?.lat) && Number.isFinite(p?.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 ? { lat: p.lat, lon: p.lon } : {}) })).filter(p => p.id)
     }]).filter(([date, e]) => date && (e.text || e.mood || e.photos.length))),
     travelers: (Array.isArray(t.travelers) ? t.travelers : []).slice(0, 20).map(p => ({ id: str(p?.id, 40), name: str(p?.name, 30).trim() })).filter(p => p.id && p.name),
     settles: (Array.isArray(t.settles) ? t.settles : []).slice(0, 200).map(s => ({ from: str(s?.from, 40), to: str(s?.to, 40), amount: Math.round(+s?.amount * 100) / 100, at: Number.isFinite(s?.at) ? s.at : Date.now() }))
