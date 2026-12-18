@@ -1892,11 +1892,14 @@ function renderBudget(){
     const src = i.auto ? (i.stay || i.flight) : i;                         // Zahler steht bei Unterkünften an der Unterkunft
     const who = travelers().length > 1 ? `<button type="button" class="who${src.paidBy ? '' : ' open'}">${esc(whoText(src))}${ti('chevron-down')}</button>` : '';
     row.innerHTML = `${ti(BUD_CATS[i.cat]?.icon || 'dots')}<div class="bt">${esc(i.text)}<small>${esc(i.note || BUD_CATS[i.cat]?.label || '')}</small>${who}</div>
-      <div class="ba">${fmtEur(i.eur)}${orig}</div>${i.auto ? '' : `<button type="button" class="pd" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`}`;
+      <div class="ba">${fmtEur(i.eur)}${orig}</div>${i.auto ? '' : `<button type="button" class="rc${i.receipt ? ' has' : ''}" title="${i.receipt ? 'Beleg ansehen' : 'Kassenzettel fotografieren'}" aria-label="Beleg">${ti(i.receipt ? 'receipt' : 'camera-plus')}</button><button type="button" class="pd" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`}`;
     const wb = row.querySelector('.who');
     if (wb) wb.onclick = e => { e.stopPropagation(); openWhoPicker(wb, src); };
     if (i.auto) { row.title = i.flight ? 'Preis kommt aus „Flug“ – dort ändern' : 'Preis kommt aus „Unterkünfte“ – dort ändern'; row.style.cursor = 'pointer'; row.onclick = e => { if (!e.target.closest('.who')) { if (i.flight) { showPane('flight'); openFlight(i.flight); } else openStay(i.stay); } }; }
-    else row.querySelector('.pd').onclick = () => { b.items = b.items.filter(x => x !== i); save(); renderBudget(); };
+    else {
+      row.querySelector('.pd').onclick = () => { b.items = b.items.filter(x => x !== i); save(); renderBudget(); if (i.receipt) cleanupPhotos(); };
+      row.querySelector('.rc').onclick = e => { e.stopPropagation(); if (i.receipt) showReceipt(i); else pickReceipt(id => { i.receipt = id; save(); renderBudget(); toast('Beleg gespeichert.'); }); };
+    }
     list.appendChild(row);
   });
   renderBudgetCurrencies();
@@ -1918,7 +1921,8 @@ $('#budAdd').onclick = async () => {
   }
   const payer = travelers().length > 1 ? $('#budPayer').value : (travelers()[0]?.id || undefined);
   if (payer) state.lastPayer = payer;
-  budgetOf(state).items.push({ id: uid(), text, cat: $('#budCat').value, eur, amt, cur, date: new Date().toISOString().slice(0, 10), ...(payer ? { paidBy: payer } : {}) });
+  budgetOf(state).items.push({ id: uid(), text, cat: $('#budCat').value, eur, amt, cur, date: new Date().toISOString().slice(0, 10), ...(payer ? { paidBy: payer } : {}), ...(budRcPending ? { receipt: budRcPending } : {}) });
+  budRcPending = null; $('#budRc').classList.remove('on');
   $('#budText').value = ''; $('#budAmt').value = '';
   save(); renderBudget(); renderHomeIfVisible();
   $('#budText').focus();
@@ -1931,10 +1935,11 @@ $('#budAdd').onclick = async () => {
 const MOODS = ['😍', '🙂', '😐', '😕', '😫'];
 const journal = () => (state.journal ||= {});
 const jEntry = date => (journal()[date] ||= { text: '', mood: '', photos: [] });
-const jHasContent = e => e && (e.text?.trim() || e.mood || e.photos?.length || e.videos?.length);
+const jHasContent = e => e && (e.text?.trim() || e.mood || e.photos?.length || e.videos?.length || e.audio?.length);
 const photoUrls = {};
 // Alle Fotos einer Reise: Tagebuch + Sammlung (Gullideckel-Karten, Stempel …)
 const tripPhotoIds = t => [...Object.values(t.journal || {}).flatMap(e => (e.photos || []).map(p => p.id)), ...(t.collect || []).flatMap(c => c.photo ? [c.photo] : []),
+  ...(t.budget?.items || []).flatMap(i => i.receipt ? [i.receipt] : []),
   ...(t.notes || []).flatMap(n => [...String(n.html || '').matchAll(/data-ph="([\w-]{1,40})"/g)].map(m => m[1]))];
 async function photoUrl(id){
   if (photoUrls[id]) return photoUrls[id];
@@ -2068,6 +2073,7 @@ function renderJournal(){
       vb.querySelector('.addvd input').onchange = ev => { addVideos(ev.target.files, date); ev.target.value = ''; };
       vb.querySelector('.addvd.lnk').onclick = () => addVideoLink(date);
       card.appendChild(vb);
+      card.appendChild(audioRow(date, en));
     }
     card.dataset.date = date;
     box.appendChild(card);
@@ -2793,9 +2799,11 @@ async function cleanupPhotos(){
   const used = new Set();
   trips.forEach(t => tripPhotoIds(t).forEach(id => used.add(id)));
   const vids = new Set(trips.flatMap(t => Object.values(t.journal || {}).flatMap(e => (e.videos || []).map(v => v.id))));
+  const auds = new Set(trips.flatMap(t => Object.values(t.journal || {}).flatMap(e => (e.audio || []).map(a => a.id))));
   try { for (const k of await idb.keys()) {
     if (String(k).startsWith('ph-') && !used.has(k.slice(3))) await idb.del(k);
     if (String(k).startsWith('vd-') && !vids.has(k.slice(3))) await idb.del(k);
+    if (String(k).startsWith('au-') && !auds.has(k.slice(3))) await idb.del(k);
   } } catch {}
 }
 
@@ -4945,7 +4953,7 @@ async function renderSafe(){
   };
 }
 
-function renderInfo(){ if (!state) return; renderDeadlines(); renderHolidays(); renderTz(); renderTips(); renderSos(); renderPhrases(); renderSafe(); }
+function renderInfo(){ if (!state) return; renderChecks(); renderDeadlines(); renderHolidays(); renderTz(); renderTips(); renderSos(); renderPhrases(); renderSafe(); }
 
 // ---------- Google-Maps-Links (teilen oder in die Suche einfügen) ----------
 // Lange Links enthalten Koordinaten/Ortsnamen; Kurzlinks (maps.app.goo.gl) lassen sich ohne Server nicht auflösen –
@@ -5457,6 +5465,334 @@ function handleShortcut(go){
     if (go === 'near') { showPane('plan'); startNear(); }
     if (go === 'collect') { showPane('collect'); openCollect(null); }
   }, 300);
+}
+
+// ---------- Reise-Check vor Abflug (Ampel) ----------
+// Prüft, was vor der Reise noch fehlt. Das Ablaufdatum des Passes bleibt nur auf diesem Gerät (persönliche Angabe).
+const PASS_KEY = 'reiseplaner.passExp';
+function tripChecks(){
+  const out = [], add = (lvl, icon, title, sub, go) => out.push({ lvl, icon, title, sub, go });
+  const st = state.start, en = state.end, nl = nightList(), n = days().length;
+  if (!st || !en) { add('bad', 'calendar-off', 'Kein Reisezeitraum eingetragen', 'Ohne Datum lassen sich Unterkünfte, Fristen und Flüge nicht prüfen', () => openDialog(state)); return out; }
+  // Unterkünfte
+  const miss = nl.filter(x => !x.stays.length), dbl = nl.filter(x => x.stays.length > 1);
+  const open = (state.stays || []).filter(y => !y.booked && y.to > st && y.from < en);
+  if (miss.length) add('bad', 'bed-off', `${miss.length} ${miss.length === 1 ? 'Nacht' : 'Nächte'} ohne Unterkunft`, miss.slice(0, 4).map(x => dm(x.date)).join(', ') + (miss.length > 4 ? ' …' : ''), () => showPane('stays'));
+  if (dbl.length) add('warn', 'bed', `${dbl.length} ${dbl.length === 1 ? 'Nacht' : 'Nächte'} doppelt belegt`, dbl.slice(0, 4).map(x => dm(x.date)).join(', '), () => showPane('stays'));
+  if (open.length) add('warn', 'bed', `${open.length} ${open.length === 1 ? 'Unterkunft' : 'Unterkünfte'} noch nicht gebucht`, open.slice(0, 3).map(y => y.name).join(', '), () => showPane('stays'));
+  if (!miss.length && !dbl.length && !open.length && nl.length) add('ok', 'bed', `Alle ${nl.length} Nächte gebucht`, '', () => showPane('stays'));
+  // Flüge
+  const fl = state.flights || [];
+  if (!fl.length) add('info', 'plane-off', 'Keine Flüge eingetragen', 'Nur wichtig, wenn ihr fliegt – Tipp: Buchungsbestätigung einfügen', () => showPane('flight'));
+  else {
+    const noCode = fl.filter(f => !f.code), noTime = fl.filter(f => !f.date || !f.dep);
+    if (noTime.length) add('warn', 'plane', `${noTime.length} ${noTime.length === 1 ? 'Flug' : 'Flüge'} ohne Datum oder Abflugzeit`, noTime.map(flightTitle).slice(0, 2).join(', '), () => showPane('flight'));
+    if (noCode.length) add('warn', 'ticket', `${noCode.length} ${noCode.length === 1 ? 'Flug' : 'Flüge'} ohne Buchungscode`, 'Den braucht ihr für den Online-Check-in', () => showPane('flight'));
+    if (!noCode.length && !noTime.length) add('ok', 'plane', `${fl.length} ${fl.length === 1 ? 'Flug' : 'Flüge'} vollständig`, '', () => showPane('flight'));
+  }
+  // Ausweis
+  const idOk = ID_CARD.includes(state.country), exp = localStorage.getItem(PASS_KEY) || '';
+  const need = idOk ? en : addDaysIso(en, 183);
+  const doc = idOk ? 'Personalausweis oder Reisepass' : 'Reisepass';
+  if (!exp) add('warn', 'id', `${doc}: Ablaufdatum eintragen`, idOk ? 'Muss bis zur Rückkehr gültig sein' : 'Muss meist noch 6 Monate nach der Rückkehr gültig sein', () => $('#chkPass').focus());
+  else if (exp < en) add('bad', 'id', `${doc} läuft während der Reise ab`, `gültig bis ${dm(exp)}.${exp.slice(0, 4)} – rechtzeitig neu beantragen`, () => $('#chkPass').focus());
+  else if (exp < need) add('bad', 'id', 'Reisepass weniger als 6 Monate nach Rückkehr gültig', `gültig bis ${dm(exp)}.${exp.slice(0, 4)} – ${dn.of(state.country)} kann die Einreise verweigern`, () => $('#chkPass').focus());
+  else add('ok', 'id', `${doc} gültig`, `bis ${dm(exp)}.${exp.slice(0, 4)}`, () => $('#chkPass').focus());
+  // Fristen
+  const dl = deadlines().filter(x => !x.done), over = dl.filter(x => daysUntil(x.date) < 0), soon = dl.filter(x => daysUntil(x.date) >= 0 && daysUntil(x.date) <= 7);
+  if (over.length) add('bad', 'alarm', `${over.length} ${over.length === 1 ? 'Frist' : 'Fristen'} überfällig`, over.slice(0, 2).map(x => x.title).join(' · '), () => $('#dlSec').scrollIntoView({ behavior: 'smooth' }));
+  if (soon.length) add('warn', 'alarm', `${soon.length} ${soon.length === 1 ? 'Frist' : 'Fristen'} in den nächsten 7 Tagen`, soon.slice(0, 2).map(x => x.title).join(' · '), () => $('#dlSec').scrollIntoView({ behavior: 'smooth' }));
+  if (!over.length && !soon.length && deadlines().length) add('ok', 'alarm', 'Keine dringenden Fristen', `${dl.length} offen, alle mit Zeit`, () => $('#dlSec').scrollIntoView({ behavior: 'smooth' }));
+  // Packliste
+  const pk = state.packing || [], pOpen = pk.filter(p => !p.done).length, toGo = daysUntil(st);
+  if (!pk.length) add(toGo <= 14 ? 'warn' : 'info', 'luggage', 'Packliste ist noch leer', 'Vorlagen machen das in Sekunden', () => showPane('pack'));
+  else if (pOpen) add(toGo <= 2 ? 'warn' : 'info', 'luggage', `${pOpen} von ${pk.length} Dingen noch nicht gepackt`, toGo > 2 ? `noch ${toGo} Tage Zeit` : 'die Reise beginnt bald', () => showPane('pack'));
+  else add('ok', 'luggage', 'Alles gepackt', '', () => showPane('pack'));
+  // Tagesplan
+  const empty = days().filter(d => !state.stops.some(s => effDay(s, n) === d.i));
+  if (empty.length && empty.length < n) add('info', 'route', `${empty.length} ${empty.length === 1 ? 'Tag' : 'Tage'} noch ohne Programm`, empty.slice(0, 5).map(d => 'Tag ' + d.i).join(', '), () => showPane('plan'));
+  // Budget
+  const b = budgetOf(state), spent = budgetSpent();
+  if (b.total && spent > b.total) add('warn', 'pig-money', 'Budget überschritten', `${fmtEur(spent)} von ${fmtEur(b.total)}`, () => showPane('budget'));
+  // Notfall & Sicherung
+  const sos = sosData();
+  if (!sos.ins && !sos.insTel) add('warn', 'first-aid-kit', 'Notfall-Angaben fehlen', 'Versicherung und Notfall-Kontakt eintragen – nur auf diesem Gerät', () => $('#sosSec').scrollIntoView({ behavior: 'smooth' }));
+  if (!sync.url) add('warn', 'cloud-off', 'Keine Sicherung bei Google Drive', 'Bei Verlust des Handys wären Plan und Fotos weg', () => toast('Google Drive verbindest du auf dem Startbildschirm über das Menü.'));
+  return out;
+}
+const CHK_ORDER = { bad: 0, warn: 1, info: 2, ok: 3 };
+function renderChecks(){
+  if (!state || !$('#chkList')) return;
+  const list = tripChecks().sort((a, b) => CHK_ORDER[a.lvl] - CHK_ORDER[b.lvl]);
+  const bad = list.filter(x => x.lvl === 'bad').length, warn = list.filter(x => x.lvl === 'warn').length;
+  const lvl = bad ? 'bad' : warn ? 'warn' : 'ok', toGo = state.start ? daysUntil(state.start) : null;
+  $('#chkHead').className = 'chk-head ' + lvl;
+  $('#chkHead').innerHTML = `<span class="lamp"><i class="r"></i><i class="y"></i><i class="g"></i></span><div><b>${bad ? `${bad} ${bad === 1 ? 'Sache fehlt' : 'Sachen fehlen'}` : warn ? `Fast fertig – ${warn} ${warn === 1 ? 'Hinweis' : 'Hinweise'}` : 'Alles bereit für die Reise!'}</b>
+    <small>${toGo == null ? '' : toGo > 1 ? `noch ${toGo} Tage bis zur Abreise` : toGo === 1 ? 'morgen geht es los' : toGo === 0 ? 'heute geht es los' : 'die Reise läuft'}</small></div>`;
+  $('#chkSum').textContent = bad || warn ? `${bad + warn} offen` : '';
+  const box = $('#chkList'); box.innerHTML = '';
+  list.forEach(x => {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'chk-it ' + x.lvl;
+    el.innerHTML = `<i class="dot"></i>${ti(x.icon)}<span class="tx"><b>${esc(x.title)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${ti('chevron-right')}`;
+    el.onclick = () => x.go?.();
+    box.appendChild(el);
+  });
+  if (document.activeElement !== $('#chkPass')) $('#chkPass').value = localStorage.getItem(PASS_KEY) || '';
+}
+$('#chkPass').addEventListener('change', e => { if (e.target.value) localStorage.setItem(PASS_KEY, e.target.value); else localStorage.removeItem(PASS_KEY); renderChecks(); });
+
+// ---------- Buchungsbestätigung einfügen ----------
+// Text einer Bestätigungs-Mail (Booking, Airbnb, Fluggesellschaft …) einfügen → Flüge und Unterkünfte werden erkannt.
+// Alles passiert auf dem Gerät, der Text wird nirgendwohin geschickt.
+const BK_MONTHS = { jan: 1, januar: 1, january: 1, feb: 2, februar: 2, february: 2, mär: 3, märz: 3, maerz: 3, mar: 3, march: 3, apr: 4, april: 4, mai: 5, may: 5, jun: 6, juni: 6, june: 6,
+  jul: 7, juli: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9, okt: 10, oktober: 10, oct: 10, october: 10, nov: 11, november: 11, dez: 12, dezember: 12, dec: 12, december: 12 };
+const AIRLINES = { LH: 'Lufthansa', EW: 'Eurowings', DE: 'Condor', NH: 'ANA', JL: 'Japan Airlines', EK: 'Emirates', QR: 'Qatar Airways', TK: 'Turkish Airlines', KL: 'KLM', AF: 'Air France',
+  LX: 'Swiss', OS: 'Austrian', FR: 'Ryanair', U2: 'easyJet', BA: 'British Airways', UA: 'United', DL: 'Delta', AA: 'American Airlines', SQ: 'Singapore Airlines', CX: 'Cathay Pacific',
+  TG: 'Thai Airways', AY: 'Finnair', IB: 'Iberia', AZ: 'ITA Airways', VY: 'Vueling', W6: 'Wizz Air', X3: 'TUIfly', EY: 'Etihad', KE: 'Korean Air', OZ: 'Asiana', CA: 'Air China',
+  MU: 'China Eastern', SK: 'SAS', TP: 'TAP', LO: 'LOT', SN: 'Brussels Airlines', A3: 'Aegean', PC: 'Pegasus', HV: 'Transavia', MM: 'Peach', GK: 'Jetstar Japan', BR: 'EVA Air', CI: 'China Airlines', VN: 'Vietnam Airlines' };
+const NOT_AP = new Set('EUR USD JPY GBP CHF CNY KRW THB AUD CAD MEZ CET CEST UTC GMT PNR PDF APP VAT MWST UHR PER NUR TAX FEE DAY THE AND FOR VIA NON OUT AUS DEN DER DIE DAS UND MIT VON BIS ZUM ZUR'.split(' '));
+function bkYear(m, d){
+  const base = state.start ? +state.start.slice(0, 4) : new Date().getFullYear();
+  if (state.start) { const iso = `${base}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; if (iso < addDaysIso(state.start, -200)) return base + 1; }
+  return base;
+}
+function bkIso(y, m, d){
+  y = +y; m = +m; d = +d; if (y < 100) y += 2000;
+  if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31 && y >= 2000 && y < 2100)) return null;
+  const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  return isoOf(new Date(iso + 'T12:00')) === iso ? iso : null;
+}
+// Alle Datumsangaben mit Position; „mask“ ersetzt sie durch Leerzeichen (damit 12.05. nicht als Uhrzeit gilt)
+function bkDates(text){
+  const out = [], mon = w => BK_MONTHS[String(w).toLowerCase().replace(/\.$/, '')];
+  const push = (m, iso) => { if (iso && !out.some(o => m.index < o.end && m.index + m[0].length > o.idx)) out.push({ iso, idx: m.index, end: m.index + m[0].length }); };
+  const R = [
+    [/\b(\d{4})-(\d{2})-(\d{2})\b/g, m => bkIso(m[1], m[2], m[3])],
+    [/\b(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})\b/g, m => bkIso(m[3], m[2], m[1])],
+    [/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, m => bkIso(m[3], m[2], m[1])],
+    [/\b(\d{1,2})\.?\s+([A-Za-zÄäÖöÜü]{3,9})\.?,?\s+(\d{4})\b/g, m => mon(m[2]) && bkIso(m[3], mon(m[2]), m[1])],
+    [/\b([A-Za-zÄäÖöÜü]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b/g, m => mon(m[1]) && bkIso(m[3], mon(m[1]), m[2])],
+    [/\b(\d{1,2})([A-Z]{3})(\d{2,4})?\b/g, m => mon(m[2]) && bkIso(m[3] || bkYear(mon(m[2]), m[1]), mon(m[2]), m[1])],
+    [/\b(\d{1,2})\.?\s+([A-Za-zÄäÖöÜü]{3,9})\b\.?/g, m => mon(m[2]) && bkIso(bkYear(mon(m[2]), m[1]), mon(m[2]), m[1])],
+    [/\b(\d{1,2})\.(\d{1,2})\.(?!\d)/g, m => +m[2] <= 12 && bkIso(bkYear(m[2], m[1]), m[2], m[1])]
+  ];
+  for (const [re, f] of R) for (const m of text.matchAll(re)) push(m, f(m));
+  return out.sort((a, b) => a.idx - b.idx);
+}
+const bkMask = (text, ds) => { let s = text; ds.forEach(d => { s = s.slice(0, d.idx) + ' '.repeat(d.end - d.idx) + s.slice(d.end); }); return s; };
+function bkTimes(masked){
+  const out = [];
+  for (const m of masked.matchAll(/\b([01]?\d|2[0-3])(?::([0-5]\d)|\.([0-5]\d)(?=\s*Uhr)|\s?h\s?([0-5]\d))\s*(am|pm|AM|PM)?/g)) {
+    let h = +m[1]; const mi = m[2] || m[3] || m[4], ap = (m[5] || '').toLowerCase();
+    if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0;
+    out.push({ t: `${String(h).padStart(2, '0')}:${mi}`, idx: m.index });
+  }
+  return out;
+}
+function bkPrice(text){
+  const m = /(gesamt(?:preis|betrag|summe)?|total(?: price| amount| paid)?|endpreis|summe|preis|betrag|bezahlt|price|amount paid)\s*(?:\([^)]*\))?\s*:?\s*(?:(EUR|USD|JPY|GBP|CHF|€|\$|¥|£)\s*)?(\d{1,3}(?:[.,' ]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(EUR|USD|JPY|GBP|CHF|€|\$|¥|£)?/i.exec(text);
+  if (!m) return null;
+  const sym = { '€': 'EUR', '$': 'USD', '¥': 'JPY', '£': 'GBP' }, cur = sym[m[2] || m[4]] || (m[2] || m[4] || 'EUR').toUpperCase();
+  let raw = m[3].replace(/\s|'/g, '');
+  if (/[.,]\d{1,2}$/.test(raw)) raw = raw.replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.'); else raw = raw.replace(/[.,]/g, '');
+  const amt = parseFloat(raw); return Number.isFinite(amt) && amt > 0 ? { amt, cur } : null;
+}
+const bkCode = text => /(?:buchungs(?:code|nummer|referenz|-?nr\.?)|reservierungs(?:code|nummer)|bestätigungs(?:nummer|code)|booking (?:reference|code|number|id)|confirmation (?:number|code)|record locator|pnr|filekey|reservation (?:code|number))\s*[:#.]?\s*([A-Z0-9][A-Z0-9.-]{4,14})/i.exec(text)?.[1].replace(/[.-]$/, '').toUpperCase() || '';
+function bkFlights(text){
+  const ds = bkDates(text), masked = bkMask(text, ds), times = bkTimes(masked);
+  const flightish = /\b(flug|flight|abflug|departure|boarding|gate|airline|flughafen|airport|sitzplatz|seat|e-?ticket)\b/i.test(text);
+  const aps = [...masked.matchAll(/\(([A-Z]{3})\)|\b([A-Z]{3})\b(?=\s*(?:-|–|→|->|>|nach|to|\d{1,2}:\d{2}|\n))|(?<=(?:-|–|→|->|>|nach|to)\s*)\b([A-Z]{3})\b/g)]
+    .map(m => ({ code: m[1] || m[2] || m[3], idx: m.index })).filter(a => !NOT_AP.has(a.code));
+  const nums = [];
+  for (const m of masked.matchAll(/\b([A-Z]{2}|[A-Z]\d|\d[A-Z])\s?(\d{1,4})\b(?![.,:]\d)/g)) {
+    if (!flightish && !AIRLINES[m[1]]) continue;
+    if (!AIRLINES[m[1]] && !/[A-Z]/.test(m[1])) continue;
+    const no = m[1] + ' ' + m[2];
+    if (!nums.some(x => x.no === no && Math.abs(x.idx - m.index) < 400)) nums.push({ no, air: AIRLINES[m[1]] || '', idx: m.index });
+  }
+  return nums.map((f, k) => {
+    const lo = k ? nums[k - 1].idx + 8 : 0, hi = nums[k + 1]?.idx ?? text.length;
+    const from = Math.max(lo, f.idx - 220), to = Math.min(hi, f.idx + 420);
+    const near = arr => arr.filter(x => x.idx >= from && x.idx < to).sort((a, b) => Math.abs(a.idx - f.idx) - Math.abs(b.idx - f.idx));
+    // Flughäfen/Zeiten stehen meist NACH der Flugnummer – nur wenn dort zu wenig steht, davor suchen
+    const two = arr => { const aft = arr.filter(x => x.idx >= f.idx && x.idx < hi), bef = arr.filter(x => x.idx < f.idx && x.idx >= from);
+      const pick = aft.slice(0, 2); return pick.length < 2 ? [...bef.slice(-(2 - pick.length)), ...pick] : pick; };
+    const d = near(ds)[0], ap = two(aps), tm = two(times);
+    return { type: 'flight', no: f.no, air: f.air, date: d?.iso || '', from: ap[0]?.code || '', to: ap[1]?.code || '', dep: tm[0]?.t || '', arr: tm[1]?.t || '' };
+  }).filter((f, k, a) => a.findIndex(x => x.no === f.no && x.date === f.date) === k);
+}
+function bkStay(text){
+  const ds = bkDates(text);
+  const after = re => { const m = re.exec(text); if (!m) return null; return ds.find(d => d.idx >= m.index && d.idx < m.index + m[0].length + 90)?.iso || null; };
+  const from = after(/check-?in|anreise|ankunft|arrival|einchecken/i), to = after(/check-?out|abreise|departure|auschecken/i);
+  if (!from || !to || to <= from) return null;
+  const lines = text.split(/\n/).map(l => l.trim()).filter(Boolean);
+  let name = '';
+  const lab = lines.findIndex(l => /^(unterkunft|hotel|property|ihre unterkunft|your (?:property|stay)|unterkunftsname|accommodation)\s*:?\s*$/i.test(l));
+  if (lab >= 0) name = lines[lab + 1] || '';
+  if (!name) name = (/^(?:unterkunft|hotel|property|accommodation)\s*:\s*(.+)$/im.exec(text)?.[1]) || '';
+  if (!name) name = lines.find(l => l.length < 90 && /\b(hotel|hostel|ryokan|inn|resort|apartments?|pension|gasthof|gasthaus|b&b|guest ?house|lodge|villa|ferienwohnung|residence|suites?|capsule|motel|camping)\b/i.test(l) && !/check|buchung|booking|bestätig|confirm/i.test(l)) || '';
+  const addr = (/^(?:adresse|address|anschrift)\s*:?\s*(.+)$/im.exec(text)?.[1] || '').trim();
+  const cx = /(kostenlos(?:e)? (?:storn\w*|stornierung)|kostenfrei storn\w*|free cancellation|cancel for free|gebührenfrei storn\w*)[^\n]{0,60}?(?:bis|until|before|vor)\s/i.exec(text);
+  const cancelUntil = cx ? ds.find(d => d.idx >= cx.index && d.idx < cx.index + cx[0].length + 40)?.iso || '' : '';
+  const link = /https?:\/\/\S*(booking\.com|airbnb\.|expedia\.|hotels\.com|agoda\.|trip\.com|hostelworld\.|vrbo\.|fewo-direkt\.)\S*/i.exec(text)?.[0].replace(/[)\]>.,]+$/, '') || '';
+  const kinds = [['hostel', /hostel/i], ['ryokan', /ryokan/i], ['capsule', /capsule|kapsel/i], ['apartment', /apartment|ferienwohnung|flat|condo/i], ['villa', /villa/i], ['bnb', /b&b|bed and breakfast|guest ?house|pension/i],
+    ['resort', /resort/i], ['motel', /motel/i], ['camping', /camping|campground/i], ['hotel', /hotel|inn\b/i]];
+  const kind = (kinds.find(([, re]) => re.test(name)) || kinds.find(([, re]) => re.test(text)) || [null])[0];
+  return { type: 'stay', name: name.replace(/\s+/g, ' ').slice(0, 100) || 'Unterkunft', from, to, addr: addr.slice(0, 200), cancelUntil, link, kind };
+}
+function parseBooking(text){
+  text = String(text || '').replace(/\r/g, '').replace(/\u00a0/g, ' ');
+  const flights = bkFlights(text), stay = bkStay(text), price = bkPrice(text), code = bkCode(text);
+  const items = [...flights];
+  if (stay) items.push(stay);
+  if (items.length) { items.forEach(i => { i.code = code; }); const tgt = stay || items[0]; if (price) tgt.price = price; if (!stay && flights.length > 1 && price) tgt.priceNote = 'Gesamtpreis der Buchung'; }
+  return items;
+}
+let bkItems = [];
+function openBooking(){
+  $('#bkText').value = ''; $('#bkOut').innerHTML = ''; $('#bkSave').hidden = true; bkItems = [];
+  $('#bkDlg').hidden = false; setTimeout(() => $('#bkText').focus(), 50);
+}
+async function bkRead(){
+  bkItems = parseBooking($('#bkText').value);
+  for (const i of bkItems) if (i.price && i.price.cur !== 'EUR') { const r = (await loadRates())?.rates?.[i.price.cur]; i.price.eur = r ? Math.round(i.price.amt / r * 100) / 100 : null; } else if (i.price) i.price.eur = i.price.amt;
+  const box = $('#bkOut');
+  if (!bkItems.length) { box.innerHTML = `<div class="bk-none">${ti('mood-sad')} Darin habe ich keinen Flug und keine Unterkunft erkannt. Am besten den ganzen Text der Bestätigungs-Mail einfügen (mit Datum, Flugnummer bzw. Check-in/Check-out).</div>`; $('#bkSave').hidden = true; return; }
+  const miss = (v, l) => v ? esc(v) : `<em class="bk-miss">${l} fehlt</em>`;
+  box.innerHTML = bkItems.map((i, k) => i.type === 'flight'
+    ? `<label class="bk-it"><input type="checkbox" checked data-k="${k}">${ti('plane')}<span><b>${esc(i.no)}${i.air ? ' · ' + esc(i.air) : ''}</b>
+       <small>${miss(i.from, 'Abflughafen')} → ${miss(i.to, 'Ziel')} · ${i.date ? wd(i.date) + ' ' + dm(i.date) : '<em class="bk-miss">Datum fehlt</em>'} · ${miss(i.dep, 'Abflugzeit')}${i.arr ? '–' + esc(i.arr) : ''}${i.code ? ' · Code ' + esc(i.code) : ''}${i.price ? ` · ${fmtEur(i.price.eur ?? i.price.amt)}${i.priceNote ? ' (gesamt)' : ''}` : ''}</small></span></label>`
+    : `<label class="bk-it"><input type="checkbox" checked data-k="${k}">${ti(STAY_KINDS[i.kind]?.icon || 'bed')}<span><b>${esc(i.name)}</b>
+       <small>${wd(i.from)} ${dm(i.from)} – ${wd(i.to)} ${dm(i.to)} · ${nightsBetween(i.from, i.to)} ${nightsBetween(i.from, i.to) === 1 ? 'Nacht' : 'Nächte'}${i.price ? ' · ' + fmtEur(i.price.eur ?? i.price.amt) : ''}${i.code ? ' · Nr. ' + esc(i.code) : ''}${i.cancelUntil ? ' · stornierbar bis ' + dm(i.cancelUntil) : ''}${i.addr ? '<br>' + esc(i.addr) : ''}</small></span></label>`).join('')
+    + `<div class="bk-hint">${ti('info-circle')} Bitte kurz prüfen – danach kannst du alles wie gewohnt bearbeiten.</div>`;
+  $('#bkSave').hidden = false;
+}
+function bkApply(){
+  const pick = [...$('#bkOut').querySelectorAll('input:checked')].map(c => bkItems[+c.dataset.k]);
+  if (!pick.length) { toast('Nichts ausgewählt.', true); return; }
+  let nf = 0, ns = 0;
+  pick.forEach(i => {
+    if (i.type === 'flight') {
+      const dupe = (state.flights ||= []).find(f => f.no && f.no.replace(/\s/g, '') === i.no.replace(/\s/g, '') && f.date === i.date);
+      const f = dupe || { id: uid() };
+      const kind = dupe?.kind || (i.date && state.start && Math.abs(daysBetween(state.start, i.date)) <= 2 && !state.flights.some(x => x.kind === 'out') ? 'out'
+        : i.date && state.end && Math.abs(daysBetween(state.end, i.date)) <= 2 && !state.flights.some(x => x.kind === 'back') ? 'back' : 'other');
+      Object.assign(f, { kind, from: i.from || f.from || '', to: i.to || f.to || '', date: i.date || f.date || '', dep: i.dep || f.dep || '', arr: i.arr || f.arr || '',
+        no: i.no, air: i.air || f.air || '', code: i.code || f.code || '', note: f.note || (i.priceNote ? 'Preis gilt für die ganze Buchung' : '') });
+      if (i.price?.eur) f.price = i.price.eur;
+      if (!dupe) state.flights.push(f); nf++;
+    } else {
+      const dupe = (state.stays ||= []).find(y => y.from === i.from && y.to === i.to && y.name === i.name);
+      const y = dupe || { id: uid(), lat: null, lon: null, note: '' };
+      Object.assign(y, { name: i.name, from: i.from, to: i.to, addr: i.addr || y.addr || '', link: i.link || y.link || '', booked: true, price: i.price?.eur ?? y.price ?? null,
+        ...(i.kind ? { kind: i.kind } : {}), ...(i.cancelUntil ? { cancelUntil: i.cancelUntil } : {}) });
+      if (i.code && !String(y.note).includes(i.code)) y.note = (y.note ? y.note + ' · ' : '') + 'Buchungsnr. ' + i.code;
+      if (!dupe) state.stays.push(y); ns++;
+      if (y.lat == null) bkLocate(y);
+    }
+  });
+  $('#bkDlg').hidden = true;
+  setTimeout(fillAirports, 50);
+  save(); render(); renderBudget(); updateRail();
+  showPane(nf && !ns ? 'flight' : 'stays');
+  toast([nf && `${nf} ${nf === 1 ? 'Flug' : 'Flüge'}`, ns && `${ns} ${ns === 1 ? 'Unterkunft' : 'Unterkünfte'}`].filter(Boolean).join(' und ') + ' übernommen.');
+}
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+// Unterkunft auf der Karte eintragen (Adresse, sonst Name) – über Nominatim, nur ein Treffer
+async function bkLocate(y){
+  for (const q of [y.addr, y.addr && y.name + ', ' + y.addr, y.name + ' ' + dn.of(state.country)].filter(Boolean)) {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q=${encodeURIComponent(q)}`).then(r => r.json());
+      if (r[0]) { y.lat = +r[0].lat; y.lon = +r[0].lon; save(); render(); return; }
+    } catch { return; }
+  }
+}
+$('#bkRead').onclick = bkRead;
+$('#bkSave').onclick = bkApply;
+$('#bkClose').onclick = () => { $('#bkDlg').hidden = true; };
+$('#bkPasteBtn').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $('#bkText').value = t; bkRead(); } } catch { toast('Bitte lange ins Feld tippen und „Einfügen“ wählen.'); } };
+['flPaste', 'yPasteBk', 'chkPaste'].forEach(id => $('#' + id)?.addEventListener('click', openBooking));
+
+// ---------- Kassenzettel an Ausgaben ----------
+// Das Foto liegt wie die Tagebuchfotos in IndexedDB („ph-<id>“) und wird über Google Drive abgeglichen.
+let budRcPending = null;
+async function storeReceipt(file){
+  const blob = await shrinkImage(file), id = uid();
+  await idb.set('ph-' + id, blob); return id;
+}
+function pickReceipt(cb){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { cb(await storeReceipt(f)); } catch { toast('Das Foto ließ sich nicht speichern.', true); } };
+  inp.click();
+}
+async function showReceipt(item){
+  const u = await photoUrl(item.receipt);
+  if (!u) { toast(navigator.onLine ? 'Der Beleg wird noch geladen …' : 'Der Beleg liegt auf einem anderen Gerät.', true); return; }
+  openBig(`<img src="${u}" alt="Beleg" style="max-height:72vh"><div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+    <span style="color:#555;align-self:center">${esc(item.text)} · ${fmtEur(item.eur)}</span>
+    <button type="button" class="btn" id="rcNew" style="background:#111;color:#fff">${ti('camera')} Neues Foto</button>
+    <button type="button" class="btn" id="rcDel" style="background:#c62f3e;color:#fff">${ti('trash')} Beleg entfernen</button></div>`);
+  $('#rcNew').onclick = () => pickReceipt(id => { item.receipt = id; save(); $('#bigDlg').hidden = true; renderBudget(); toast('Beleg ersetzt.'); });
+  $('#rcDel').onclick = () => { delete item.receipt; save(); $('#bigDlg').hidden = true; renderBudget(); cleanupPhotos(); };
+}
+$('#budRc').onclick = () => {
+  if (budRcPending) { budRcPending = null; $('#budRc').classList.remove('on'); $('#budRc').title = 'Kassenzettel fotografieren'; return; }
+  pickReceipt(id => { budRcPending = id; $('#budRc').classList.add('on'); $('#budRc').title = 'Beleg wird an die nächste Ausgabe geheftet – nochmal tippen zum Verwerfen'; toast('Beleg bereit – jetzt Bezeichnung und Betrag eintragen.'); });
+};
+
+// ---------- Sprachnotizen im Tagebuch ----------
+// Aufnahmen bleiben nur auf diesem Gerät (IndexedDB „au-<id>“), wie die Videos.
+let recState = null;
+const AUDIO_MAX = 300;
+async function toggleRecord(date, btn){
+  if (recState) { recState.rec.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast('Dieses Gerät kann im Browser keine Sprachaufnahmen machen.', true); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { toast('Kein Zugriff aufs Mikrofon – bitte in den Browser-Einstellungen erlauben.', true); return; }
+  const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {}), chunks = [], t0 = Date.now();
+  recState = { rec, date };
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const tick = setInterval(() => { const s = (Date.now() - t0) / 1000; btn.querySelector('span').textContent = 'Stopp ' + fmtDur(s); if (s >= AUDIO_MAX) rec.stop(); }, 250);
+  btn.classList.add('rec'); btn.querySelector('span').textContent = 'Stopp 0:00';
+  rec.onstop = async () => {
+    clearInterval(tick); stream.getTracks().forEach(t => t.stop()); recState = null;
+    const dur = Math.round((Date.now() - t0) / 1000);
+    if (dur < 1 || !chunks.length) { renderJournal(); return; }
+    const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }), id = uid();
+    try { await idb.set('au-' + id, blob); } catch { toast('Kein Speicherplatz für die Aufnahme.', true); renderJournal(); return; }
+    const en = jEntry(date); (en.audio ||= []).push({ id, ts: Date.now(), dur, time: new Date().toTimeString().slice(0, 5) });
+    save(); renderJournal(); toast('Sprachnotiz gespeichert (nur auf diesem Gerät).');
+  };
+  rec.start(1000);
+}
+let audioNow = null;
+async function playAudio(a, btn){
+  if (audioNow) { audioNow.el.pause(); audioNow.btn.classList.remove('play'); const same = audioNow.id === a.id; audioNow = null; if (same) return; }
+  const blob = await idb.get('au-' + a.id).catch(() => null);
+  if (!blob) { toast('Diese Sprachnotiz liegt auf einem anderen Gerät.', true); return; }
+  const el = new Audio(URL.createObjectURL(blob));
+  audioNow = { el, btn, id: a.id }; btn.classList.add('play');
+  el.onended = () => { btn.classList.remove('play'); URL.revokeObjectURL(el.src); audioNow = null; };
+  el.play().catch(() => { btn.classList.remove('play'); audioNow = null; toast('Abspielen nicht möglich.', true); });
+}
+function audioRow(date, en){
+  const row = document.createElement('div'); row.className = 'jd-audio';
+  (en.audio || []).forEach(a => {
+    const b = document.createElement('span'); b.className = 'au';
+    b.innerHTML = `<button type="button" class="ap" aria-label="Abspielen">${ti('player-play')}${ti('player-pause')}</button><small>${fmtDur(a.dur || 0)}${a.time ? ' · ' + a.time : ''}</small><button type="button" class="ax" aria-label="Sprachnotiz löschen">${ti('x')}</button>`;
+    idb.get('au-' + a.id).then(bl => { if (!bl) b.classList.add('away'); }).catch(() => {});
+    b.querySelector('.ap').onclick = () => playAudio(a, b);
+    b.querySelector('.ax').onclick = async () => { if (!confirm('Diese Sprachnotiz löschen?')) return; en.audio = en.audio.filter(x => x !== a); try { await idb.del('au-' + a.id); } catch {} save(); renderJournal(); };
+    row.appendChild(b);
+  });
+  const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'addau' + (recState?.date === date ? ' rec' : '');
+  rb.innerHTML = `${ti('microphone')}<span>${recState?.date === date ? 'Stopp' : 'Sprachnotiz'}</span>`;
+  rb.onclick = () => toggleRecord(date, rb);
+  row.appendChild(rb);
+  return row;
 }
 
 // ---------- Reisebilanz & Abzeichen ----------
@@ -6406,8 +6742,10 @@ function cleanTrip(t){
         const thumb = typeof v.thumb === 'string' && (/^data:image\/jpeg;base64,/.test(v.thumb) && v.thumb.length < 90000 || /^https:\/\/img\.youtube\.com\//.test(v.thumb)) ? v.thumb : '';
         return { id, name: str(v.name, 60), ts: Number.isFinite(v.ts) ? v.ts : 0, ...(Number.isFinite(v.size) ? { size: v.size } : {}), ...(Number.isFinite(v.dur) ? { dur: Math.round(v.dur) } : {}),
           ...(thumb ? { thumb } : {}), ...(/^https:\/\/\S+$/i.test(v.link || '') ? { link: str(v.link, 500) } : {}) };
-      }).filter(Boolean)
-    }]).filter(([date, e]) => date && (e.text || e.mood || e.photos.length || e.videos.length))),
+      }).filter(Boolean),
+      audio: (Array.isArray(e?.audio) ? e.audio : []).slice(0, 100).map(a => /^[\w-]{1,40}$/.test(a?.id) ? { id: a.id, ts: Number.isFinite(a.ts) ? a.ts : 0, dur: Number.isFinite(a.dur) ? Math.round(a.dur) : 0,
+        ...(/^\d{2}:\d{2}$/.test(a.time) ? { time: a.time } : {}) } : null).filter(Boolean)
+    }]).filter(([date, e]) => date && (e.text || e.mood || e.photos.length || e.videos.length || e.audio.length))),
     travelers: (Array.isArray(t.travelers) ? t.travelers : []).slice(0, 20).map(p => ({ id: str(p?.id, 40), name: str(p?.name, 30).trim() })).filter(p => p.id && p.name),
     settles: (Array.isArray(t.settles) ? t.settles : []).slice(0, 200).map(s => ({ from: str(s?.from, 40), to: str(s?.to, 40), amount: Math.round(+s?.amount * 100) / 100, at: Number.isFinite(s?.at) ? s.at : Date.now() }))
       .filter(s => s.from && s.to && s.amount > 0),
@@ -6424,7 +6762,7 @@ function cleanTrip(t){
           const eur = num(i?.eur), text = str(i?.text, 80).trim();
           if (!text || eur == null || eur < 0) return null;
           const cur = /^[A-Z]{3}$/.test(i.cur) ? i.cur : 'EUR';
-          return { id: str(i.id, 40) || uid(), text, cat: BUD_CATS[i.cat] && i.cat !== 'stay' ? i.cat : 'misc', eur, amt: num(i.amt) ?? eur, cur, date: isDate(i.date), ...whoClean(i) };
+          return { id: str(i.id, 40) || uid(), text, cat: BUD_CATS[i.cat] && i.cat !== 'stay' ? i.cat : 'misc', eur, amt: num(i.amt) ?? eur, cur, date: isDate(i.date), ...whoClean(i), ...(/^[\w-]{1,40}$/.test(i.receipt || '') ? { receipt: i.receipt } : {}) };
         }).filter(Boolean)
       };
     })(),

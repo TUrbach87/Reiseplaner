@@ -441,6 +441,44 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .nt-body ol,.nt-body ul{margin:4px 0;padding-left:24px}
 .nt-body img{max-width:100%;border-radius:8px;display:block;margin:6px 0}
 .nt-body p{margin:0 0 6px}
+/* Reise-Check */
+.chk-head{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px}
+.chk-head b{display:block;font-size:15px;color:var(--head)}.chk-head small{color:var(--faint);font-size:12px}
+.chk-head .lamp{display:flex;flex-direction:column;gap:3px;background:#111;border-radius:9px;padding:5px;flex:none}
+.chk-head .lamp i{width:11px;height:11px;border-radius:50%;background:#333;display:block}
+.chk-head.bad .lamp .r{background:#ef4444;box-shadow:0 0 8px #ef4444}.chk-head.warn .lamp .y{background:#f5b82e;box-shadow:0 0 8px #f5b82e}.chk-head.ok .lamp .g{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.chk-it{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:5px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text)}
+.chk-it .dot{width:10px;height:10px;border-radius:50%;flex:none}.chk-it.bad .dot{background:#ef4444}.chk-it.warn .dot{background:#f5b82e}.chk-it.info .dot{background:#64748b}.chk-it.ok .dot{background:#22c55e}
+.chk-it.bad{border-color:rgba(239,68,68,.45)}.chk-it.ok{opacity:.75}
+.chk-it .tx{flex:1;min-width:0}.chk-it .tx b{display:block;font-weight:600;font-size:13.5px}.chk-it .tx small{display:block;color:var(--faint);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk-it>.ti:last-child{color:var(--faint)}
+.chk-pass{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px}.chk-pass label{margin:0}.chk-pass input{width:auto}.chk-pass small{color:var(--faint);font-size:11px}
+/* Buchung einfügen */
+.bk-dlg{width:min(620px,96vw)}
+#bkText{width:100%;font-size:13px;margin-top:8px;resize:vertical}
+.bk-tools{display:flex;gap:8px;margin-top:8px}
+.bk-it{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-top:8px;cursor:pointer}
+.bk-it,.bk-it b,.bk-it small{text-transform:none;letter-spacing:0;font-weight:400}.bk-it b{font-weight:600;font-size:14px;color:var(--head)}
+.bk-it input{margin-top:3px;accent-color:var(--gold);width:18px;height:18px;flex:none}.bk-it>span{flex:1;min-width:0}.bk-it>.ti{font-size:20px;color:var(--gold2)}
+.bk-it b{display:block}.bk-it small{color:var(--muted);font-size:12px;line-height:1.5}
+.bk-miss{color:#f5b82e;font-style:normal}
+.bk-hint,.bk-none{font-size:12px;color:var(--faint);margin-top:8px}.bk-none{font-size:13px;color:var(--muted)}
+/* Belege */
+.bud-item .rc{border:0;padding:4px 6px;color:var(--faint);opacity:.6}
+.bud-item .rc.has{color:var(--gold2);opacity:1}
+.bud-item .rc:hover{opacity:1;color:var(--gold2)}
+#budRc.on{background:var(--gold);color:#111;border-color:var(--gold)}
+/* Sprachnotizen */
+.jd-audio{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.jd-audio .au{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:2px 4px 2px 2px;font-size:12px}
+.jd-audio .au button{border:0;padding:4px;background:none;color:var(--gold2);min-height:0}
+.jd-audio .au .ap{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center}
+.jd-audio .au .ap .ti-player-pause{display:none}.jd-audio .au.play .ap .ti-player-play{display:none}.jd-audio .au.play .ap .ti-player-pause{display:block}
+.jd-audio .au .ax{color:var(--faint)}.jd-audio .au.away{opacity:.55}
+.jd-audio .addau{display:inline-flex;align-items:center;gap:5px;border:1.5px dashed var(--line2);border-radius:999px;padding:5px 12px;background:none;color:var(--faint);font-size:12px;text-transform:none;letter-spacing:0}
+.jd-audio .addau:hover{border-color:var(--gold);color:var(--gold2)}
+.jd-audio .addau.rec{border:1.5px solid #ef4444;color:#fff;background:#ef4444;animation:recp 1.2s infinite}
+@keyframes recp{50%{box-shadow:0 0 0 6px rgba(239,68,68,.25)}}
 /* Videos im Tagebuch */
 .jd-videos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .jd-videos .vd{position:relative;width:86px;height:64px;border-radius:9px;overflow:hidden;background:#000 center/cover;border:1px solid var(--line2);padding:0;display:grid;place-items:center;color:#fff}

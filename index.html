@@ -110,6 +110,7 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
     <div class="night-legend" id="nightLegend"><span><i class="nl ok"></i>gebucht</span><span><i class="nl plan"></i>eingetragen, noch nicht gebucht</span><span><i class="nl miss"></i>fehlt noch</span></div>
     <div id="stays"></div>
     <button type="button" class="add-line" id="addStay"><i class="ti ti-bed" aria-hidden="true"></i>Unterkunft hinzufügen</button>
+    <button type="button" class="add-line" id="yPasteBk"><i class="ti ti-clipboard-text" aria-hidden="true"></i>Buchungsbestätigung einfügen</button>
   </section>
 
   <section data-pane="plan">
@@ -158,6 +159,7 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
       </div>
     </div>
     <button type="button" class="add-line" id="flAdd"><i class="ti ti-plane-departure" aria-hidden="true"></i>Flug hinzufügen</button>
+    <button type="button" class="add-line" id="flPaste"><i class="ti ti-clipboard-text" aria-hidden="true"></i>Buchungsbestätigung einfügen</button>
     <div class="hint-small">Preise kommen auf Wunsch automatisch ins Budget (Kategorie Anreise).</div>
   </section>
 
@@ -224,6 +226,13 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
   </section>
 
   <!-- Wichtiges: Fristen, Notfall, Sprachführer, Doku-Safe -->
+  <section data-pane="info" id="chkSec">
+    <div class="sec-title"><span>Reise-Check</span><span id="chkSum"></span></div>
+    <div class="chk-head" id="chkHead"></div>
+    <div id="chkList"></div>
+    <div class="chk-pass"><label for="chkPass"><i class="ti ti-id" aria-hidden="true"></i> Ausweis/Pass gültig bis</label><input type="date" id="chkPass"><small>bleibt nur auf diesem Gerät</small></div>
+    <button type="button" class="add-line" id="chkPaste"><i class="ti ti-clipboard-text" aria-hidden="true"></i>Buchungsbestätigung einfügen</button>
+  </section>
   <section data-pane="info" id="dlSec">
     <div class="sec-title"><span>Fristen &amp; Erinnerungen</span><span id="dlSum"></span></div>
     <div id="dlList"></div>
@@ -334,6 +343,7 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
         <input id="budAmt" inputmode="decimal" placeholder="Betrag">
         <select id="budCur" aria-label="Währung"></select>
         <select id="budCat" aria-label="Kategorie"></select>
+        <button type="button" id="budRc" title="Kassenzettel fotografieren" aria-label="Kassenzettel fotografieren"><i class="ti ti-receipt" aria-hidden="true"></i></button>
         <button type="button" class="primary" id="budAdd" aria-label="Ausgabe hinzufügen"><i class="ti ti-plus" aria-hidden="true"></i></button>
       </div>
       <select id="budPayer" aria-label="Wer hat bezahlt?" hidden></select>
@@ -499,6 +509,20 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
 <!-- Große Anzeige (Sprachführer zeigen, Notfall-Karte) -->
 <div class="modal big-modal" id="bigDlg" hidden>
   <div class="big-box" id="bigBox"></div>
+</div>
+
+<!-- Buchungsbestätigung einfügen -->
+<div class="modal" id="bkDlg" hidden>
+  <div class="dlg bk-dlg">
+    <div class="dlg-body">
+      <h2><i class="ti ti-clipboard-text" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Buchung einfügen</h2>
+      <p class="dlg-sub">Kopiere den Text deiner Bestätigungs-Mail (Booking, Airbnb, Fluggesellschaft …) und füge ihn hier ein. Flüge und Unterkünfte werden erkannt – der Text bleibt auf deinem Gerät.</p>
+      <textarea id="bkText" rows="7" placeholder="Hier den Text der Buchungsbestätigung einfügen …"></textarea>
+      <div class="bk-tools"><button type="button" id="bkPasteBtn"><i class="ti ti-clipboard" aria-hidden="true"></i>Aus Zwischenablage</button><span class="sp"></span><button type="button" class="gold-btn" id="bkRead"><i class="ti ti-wand" aria-hidden="true"></i>Erkennen</button></div>
+      <div id="bkOut"></div>
+      <div class="dlg-bar" style="margin-top:10px"><span class="sp"></span><button type="button" id="bkClose">Abbrechen</button><button type="button" class="primary" id="bkSave" hidden>Übernehmen</button></div>
+    </div>
+  </div>
 </div>
 
 <!-- Weltkarte der Sammlung -->
