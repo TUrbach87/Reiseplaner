@@ -7462,14 +7462,26 @@ const THEMES = {
   forest:   { label: 'Wald',           sub: 'Tannengrün & Kupfer', c: ['#0e1712', '#17271e', '#d99a5c'] },
   sand:     { label: 'Sand',           sub: 'hell & warm',      c: ['#f2eadc', '#ffffff', '#b5552f'], light: true },
   clear:    { label: 'Klar',           sub: 'hell & frisch',    c: ['#eaeff6', '#ffffff', '#2563eb'], light: true },
-  atelier:  { label: 'Atelier',        sub: 'Premium · hell',   c: ['#F5F0E6', '#FFFDF8', '#A9824B'], light: true },
-  'atelier-night': { label: 'Atelier Nacht', sub: 'Premium · dunkel', c: ['#121418', '#1A1D22', '#C9A56A'] }
+  atelier:  { label: 'Atelier',        sub: 'Premium · hell',   c: ['#F5F0E6', '#FFFDF8', '#A9824B'], light: true, premium: true },
+  'atelier-night': { label: 'Atelier Nacht', sub: 'Premium · dunkel', c: ['#121418', '#1A1D22', '#C9A56A'], premium: true },
+  aurora:   { label: 'Aurora',         sub: 'Glas & Abendlicht', c: ['#1E1A4A', '#3B2B7A', '#7CE7D9'], premium: true, font: 'family=Plus+Jakarta+Sans:wght@400;500;600;700;800' },
+  mono:     { label: 'Monochrom',      sub: 'Schwarz & Signalorange', c: ['#F3F2EE', '#FFFFFF', '#FF4F12'], light: true, premium: true, font: 'family=Space+Grotesk:wght@400;500;600;700' },
+  washi:    { label: 'Washi 和紙',      sub: 'Japanisch · Tusche & Rot', c: ['#F4EFE4', '#1C1A17', '#C2362B'], light: true, premium: true, font: 'family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700' },
+  neon:     { label: 'Neon Tokio',     sub: 'Cyberpunk · Neon', c: ['#07060D', '#2A0A3E', '#00F0FF'], premium: true, font: 'family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@400;500;600;700' },
+  orient:   { label: 'Orient Express', sub: 'Art déco · Gold',  c: ['#0E1A17', '#13241F', '#D4AF5A'], premium: true, font: 'family=Poiret+One&family=Josefin+Sans:wght@400;500;600;700' },
+  riviera:  { label: 'Riviera',        sub: 'Mittelmeer · Azur', c: ['#FBF7EF', '#0F2A4A', '#1F6FD1'], light: true, premium: true, font: 'family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700' }
 };
 function applyTheme(k){
   if (!THEMES[k]) k = 'midnight';
   const r = document.documentElement;
   if (k === 'midnight') delete r.dataset.theme; else r.dataset.theme = k;
   if (THEMES[k].light) r.dataset.light = ''; else delete r.dataset.light;
+  if (THEMES[k].premium) r.dataset.premium = ''; else delete r.dataset.premium;
+  // Schriften der Premium-Designs nur laden, wenn das Design gewählt ist
+  if (THEMES[k].font && !document.getElementById('font-' + k)) {
+    const l = document.createElement('link'); l.id = 'font-' + k; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?' + THEMES[k].font + '&display=swap'; document.head.appendChild(l);
+  }
   localStorage.setItem('reiseplaner.theme', k);
   $('meta[name="theme-color"]')?.setAttribute('content', THEMES[k].c[0]);
   renderThemes();
