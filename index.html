@@ -307,6 +307,14 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .pin-sym .ti{font-size:11px}
 .results li.hl{background:var(--card2);box-shadow:inset 3px 0 0 #ff2e6a}
 .res-sym{color:var(--gold);margin-right:5px;font-size:15px}
+/* Art der Unterkunft */
+.kind-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;margin-bottom:4px}
+.kind-pick button{flex-direction:column;gap:3px;padding:7px 3px;font-size:10.5px;line-height:1.15;white-space:normal;text-align:center;border-color:var(--line);color:var(--muted);border-radius:10px}
+.kind-pick button .ti{font-size:20px;color:var(--gold)}
+.kind-pick button.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold2)}
+.idea .ic{border:1px dashed transparent;cursor:pointer;padding:0;justify-content:center}
+.idea .ic:hover{border-color:var(--gold)}
+.idea .ic.none{border-color:var(--line2);color:var(--faint);background:none}
 /* Symbolauswahl */
 .icon-pick{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px!important;width:min(340px,94vw);max-height:70vh;overflow-y:auto}
 .icon-pick .wp-h{grid-column:1/-1;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:4px 4px 2px}
@@ -1353,6 +1361,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <div class="dlg-body">
       <h2 id="stayHead"><i class="ti ti-bed" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Unterkunft</h2>
       <div><label for="yName">Name</label><input id="yName" maxlength="100" placeholder="z. B. Hotel Roma Centro"></div>
+      <div><label>Art der Unterkunft</label><div class="kind-pick" id="yKinds" role="radiogroup" aria-label="Art der Unterkunft"></div></div>
       <div class="grid2" style="margin-top:0">
         <div><label for="yFrom">Von (Anreise)</label><input type="date" id="yFrom"></div>
         <div><label for="yTo">Bis (Abreise)</label><input type="date" id="yTo"></div>
@@ -1870,7 +1879,7 @@ $('#searchForm').onsubmit = async e => {
       li.addEventListener('mouseenter', () => hl(true));
       li.addEventListener('mouseleave', () => hl(false));
       li.querySelector('span').onclick = () => { ul.querySelectorAll('li.hl').forEach(x => x.dispatchEvent(new Event('mouseleave'))); hl(true); map.flyTo(ll, 15); };
-      li.querySelector('.mk').onclick = () => remember(name, ll[0], ll[1], [other, where.split(',')[0]].filter(Boolean).join(' · '));
+      li.querySelector('.mk').onclick = () => remember(name, ll[0], ll[1], [other, where.split(',')[0]].filter(Boolean).join(' · '), sym);
       li.querySelector('.add').onclick = () => {
         const a = activeDay(), ref = state.start ? new Date(addDaysIso(state.start, a ? a - 1 : 0) + 'T12:00') : new Date();
         const ph = oh && parseOsmHours(oh, ref);
@@ -1957,9 +1966,9 @@ function render(){
   // Unterkünfte als Bett-Symbol
   (state.stays || []).filter(y => y.lat != null).forEach(y => {
     L.marker([y.lat, y.lon], { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], tooltipAnchor: [0, -16],
-      html: `<div class="bedpin${y.booked ? '' : ' plan'}">${ti('bed')}</div>` }), zIndexOffset: 500 })
+      html: `<div class="bedpin${y.booked ? '' : ' plan'}">${ti(stayIcon(y))}</div>` }), zIndexOffset: 500 })
       .addTo(markerLayer)
-      .bindTooltip(`${esc(y.name)} · ${dm(y.from)} – ${dm(y.to)}`, { direction: 'top' })
+      .bindTooltip(`${esc(y.name)}${STAY_KINDS[y.kind] ? ` (${STAY_KINDS[y.kind].label})` : ''} · ${dm(y.from)} – ${dm(y.to)} · ${y.booked ? 'gebucht' : 'noch nicht gebucht'}`, { direction: 'top' })
       .on('click', () => openStay(y));
   });
   renderStays();
@@ -2088,6 +2097,32 @@ function osmIcon(cat, type){
   return null;
 }
 const stopIcon = s => STOP_ICONS[s.icon]?.icon || null;
+// Art der Unterkunft (eigene Auswahl)
+const STAY_KINDS = {
+  hotel:     { label: 'Hotel',           icon: 'building' },
+  apartment: { label: 'Ferienwohnung',   icon: 'building-community' },
+  house:     { label: 'Ferienhaus',      icon: 'home' },
+  bnb:       { label: 'B&B / Pension',   icon: 'coffee' },
+  hostel:    { label: 'Hostel',          icon: 'users-group' },
+  farm:      { label: 'Agriturismo / Hof', icon: 'tractor' },
+  resort:    { label: 'Resort',          icon: 'beach' },
+  camping:   { label: 'Camping',         icon: 'tent' },
+  camper:    { label: 'Wohnmobil',       icon: 'caravan' },
+  friends:   { label: 'Bei Freunden',    icon: 'heart-handshake' },
+  ship:      { label: 'Schiff / Fähre',  icon: 'ship' },
+  nighttrain:{ label: 'Nachtzug',        icon: 'train' },
+  other:     { label: 'Sonstiges',       icon: 'bed' }
+};
+const stayIcon = y => STAY_KINDS[y?.kind]?.icon || 'bed';
+// Art aus dem Namen erraten, solange man nichts gewählt hat
+function guessStayKind(name){
+  const n = String(name || '').toLowerCase();
+  const R = [[/hostel/, 'hostel'], [/agriturismo|bauernhof|farm|masseria|finca|quinta/, 'farm'], [/camping|campground|zeltplatz/, 'camping'], [/wohnmobil|camper|stellplatz/, 'camper'],
+    [/b&b|b & b|bed and breakfast|bed & breakfast|pension|guesthouse|guest house|gästehaus|locanda/, 'bnb'], [/ferienhaus|villa|cottage|chalet|casa\b|haus\b/, 'house'],
+    [/apartment|appartement|ferienwohnung|wohnung|flat|suite|loft|studio/, 'apartment'], [/resort|spa\b/, 'resort'], [/fähre|faehre|ferry|schiff|kabine/, 'ship'],
+    [/nachtzug|nightjet|sleeper/, 'nighttrain'], [/hotel|inn\b|albergo|hôtel|motel/, 'hotel']];
+  return R.find(([re]) => re.test(n))?.[1] || null;
+}
 
 // ---------- Öffnungszeiten ----------
 // s.hours = { days: [Mo..So] je [[von, bis], …] (leer = geschlossen), raw: OSM-Text, src: 'osm' | '' }
@@ -2686,7 +2721,7 @@ function renderStays(){
     const outside = state.start && state.end && (y.to <= state.start || y.from >= state.end);
     const el = document.createElement('div');
     el.className = 'stay' + (outside ? ' past-range' : '');
-    el.innerHTML = `<div class="ic">${ti('bed')}</div>
+    el.innerHTML = `<div class="ic" title="${esc(STAY_KINDS[y.kind]?.label || 'Unterkunft')}">${ti(stayIcon(y))}</div>
       <div class="body">
         <div class="nm">${esc(y.name)}<span class="st${y.booked ? '' : ' plan'}">${y.booked ? 'gebucht' : 'geplant'}</span></div>
         <div class="meta">${dm(y.from)} – ${dm(y.to)} · ${k} ${k === 1 ? 'Nacht' : 'Nächte'}${y.price != null ? ` · ${euro(y.price)}${k > 1 ? ` (${euro(y.price / k)}/Nacht)` : ''}` : ''}${outside ? ' · außerhalb des Reisezeitraums' : ''}</div>
@@ -2711,7 +2746,7 @@ function dayStayLine(i, n){
   const ys = staysOn(date);
   const el = document.createElement('div');
   el.className = 'day-stay' + (ys.length ? '' : ' miss');
-  el.innerHTML = ys.length ? `${ti('bed')} ${ys.map(y => `${esc(y.name)}<span class="bk ${y.booked ? 'ok' : 'no'}">${y.booked ? 'gebucht' : 'noch nicht gebucht'}</span>`).join(' + ')}` : `${ti('alert-triangle')} Übernachtung fehlt – antippen zum Eintragen`;
+  el.innerHTML = ys.length ? `${ti(stayIcon(ys[0]))} ${ys.map(y => `${esc(y.name)}<span class="bk ${y.booked ? 'ok' : 'no'}">${y.booked ? 'gebucht' : 'noch nicht gebucht'}</span>`).join(' + ')}` : `${ti('alert-triangle')} Übernachtung fehlt – antippen zum Eintragen`;
   el.onclick = () => ys.length ? openStay(ys[0]) : openStay(null, date);
   return el;
 }
@@ -2730,6 +2765,7 @@ function openStay(y, presetFrom, gap){
   $('#yLink').value = y?.link || '';
   $('#yNote').value = y?.note || '';
   $('#yBooked').checked = !!y?.booked;
+  stayKind = y?.kind || null; stayKindPicked = !!y?.kind; renderStayKinds();
   stayLoc = y?.lat != null ? { lat: y.lat, lon: y.lon } : null;
   $('#yLoc').innerHTML = stayLoc ? `${ti('circle-check')} Auf der Karte eingetragen` : '';
   $('#yDelete').hidden = !y;
@@ -2787,6 +2823,16 @@ $('#yFind').onclick = async () => {
   } catch { $('#yLoc').textContent = 'Suche fehlgeschlagen – Internetverbindung?'; }
 };
 
+// Art der Unterkunft im Dialog
+let stayKind = null, stayKindPicked = false;
+function renderStayKinds(){
+  $('#yKinds').innerHTML = Object.entries(STAY_KINDS).map(([k, v]) =>
+    `<button type="button" role="radio" aria-checked="${stayKind === k}" data-k="${k}" class="${stayKind === k ? 'on' : ''}" title="${v.label}">${ti(v.icon)}<span>${v.label}</span></button>`).join('');
+  $('#yKinds').querySelectorAll('button').forEach(b => b.onclick = () => {
+    stayKind = stayKind === b.dataset.k ? null : b.dataset.k; stayKindPicked = !!stayKind; renderStayKinds();
+  });
+}
+$('#yName').addEventListener('input', () => { if (!stayKindPicked) { const g = guessStayKind($('#yName').value); if (g !== stayKind) { stayKind = g; renderStayKinds(); } } });
 const closeStay = () => { $('#stayDlg').hidden = true; };
 $('#yCancel').onclick = closeStay;
 $('#stayDlg').onclick = e => { if (e.target.id === 'stayDlg') closeStay(); };
@@ -2807,6 +2853,7 @@ $('#stayForm').onsubmit = e => {
   const y = stayEdit || { id: uid() };
   Object.assign(y, { name, from, to, addr: $('#yAddr').value.trim(), lat: stayLoc?.lat ?? null, lon: stayLoc?.lon ?? null,
     link, price, booked: $('#yBooked').checked, note: $('#yNote').value.trim() });
+  if (stayKind) y.kind = stayKind; else delete y.kind;
   state.stays ||= [];
   if (!stayEdit) state.stays.push(y);
   save(); closeStay(); render();
@@ -4843,18 +4890,19 @@ function renderIdeas(){
     el.className = 'idea' + (i.done ? ' done' : '');
     const place = i.lat != null;
     el.innerHTML = `<input type="checkbox" ${i.done ? 'checked' : ''} title="Erledigt" aria-label="Erledigt">
-      <div class="ic">${ti(place ? 'map-pin' : 'bulb')}</div>
+      <button type="button" class="ic${STOP_ICONS[i.icon] ? '' : ' none'}" title="${STOP_ICONS[i.icon] ? esc(STOP_ICONS[i.icon].label) + ' – Symbol ändern' : 'Symbol wählen'}" aria-label="Symbol wählen">${ti(STOP_ICONS[i.icon]?.icon || (place ? 'map-pin' : 'bulb'))}</button>
       <div class="tx"><b>${esc(i.name)}</b>${i.note ? `<small>${esc(i.note)}</small>` : ''}</div>
       ${place ? `<button type="button" class="go" title="In den Reiseplan übernehmen">${ti('plus', 'in Route')}</button>` : ''}
       <button type="button" class="x" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>`;
     el.querySelector('input').onchange = e => { i.done = e.target.checked; save(); renderIdeas(); updateRail(); };
+    el.querySelector('.ic').onclick = e => openIconPicker(e.currentTarget, i);
     el.querySelector('.x').onclick = () => { state.ideas = state.ideas.filter(x => x !== i); save(); renderIdeas(); updateRail(); };
     if (place) {
       el.querySelector('.tx').style.cursor = 'pointer';
       el.querySelector('.tx').onclick = () => map.flyTo([i.lat, i.lon], 15);
       el.querySelector('.go').onclick = () => {
         state.ideas = state.ideas.filter(x => x !== i);
-        addStop(i.name, i.lat, i.lon);
+        addStop(i.name, i.lat, i.lon, STOP_ICONS[i.icon] ? { icon: i.icon } : {});
         renderIdeas(); updateRail();
         toast(`„${i.name}“ ist jetzt im Reiseplan.`, false, { label: 'Ansehen', fn: () => showPane('plan') });
       };
@@ -4862,10 +4910,10 @@ function renderIdeas(){
     box.appendChild(el);
   });
 }
-function remember(name, lat, lon, note){
+function remember(name, lat, lon, note, icon){
   (state.ideas ||= []);
   if (lat != null && state.ideas.some(i => i.lat != null && Math.abs(i.lat - lat) < 1e-5 && Math.abs(i.lon - lon) < 1e-5)) { toast('Steht schon auf der Merkliste.'); return; }
-  state.ideas.unshift({ id: uid(), name, note: note || '', ...(lat != null ? { lat, lon } : {}), done: false });
+  state.ideas.unshift({ id: uid(), name, note: note || '', ...(lat != null ? { lat, lon } : {}), ...(STOP_ICONS[icon] ? { icon } : {}), done: false });
   save(); renderIdeas(); updateRail();
   toast(`„${name}“ gemerkt.`, false, { label: 'Merkliste', fn: () => showPane('ideas') });
 }
@@ -5640,7 +5688,8 @@ function cleanTrip(t){
         id: str(y.id, 40) || uid(), name: str(y.name, 100) || 'Unterkunft', from, to, addr: str(y.addr, 200),
         lat: hasLoc ? lat : null, lon: hasLoc ? lon : null,
         link: /^https?:\/\//i.test(y.link) ? str(y.link, 1000) : '',
-        price: Number.isFinite(price) ? price : null, booked: !!y.booked, note: str(y.note, 300), ...whoClean(y)
+        price: Number.isFinite(price) ? price : null, booked: !!y.booked, note: str(y.note, 300), ...whoClean(y),
+        ...(STAY_KINDS[y.kind] ? { kind: y.kind } : {})
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
@@ -5655,7 +5704,7 @@ function cleanTrip(t){
     ideas: (Array.isArray(t.ideas) ? t.ideas : []).slice(0, 300).map(i => {
       const lat = Number(i?.lat), lon = Number(i?.lon), has = i?.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
       const name = str(i?.name, 120).trim(); if (!name) return null;
-      return { id: str(i.id, 40) || uid(), name, note: str(i.note, 200), ...(has ? { lat, lon } : {}), done: !!i.done };
+      return { id: str(i.id, 40) || uid(), name, note: str(i.note, 200), ...(has ? { lat, lon } : {}), ...(STOP_ICONS[i.icon] ? { icon: i.icon } : {}), done: !!i.done };
     }).filter(Boolean),
     packing: (Array.isArray(t.packing) ? t.packing : []).slice(0, 500).map(p => {
       const text = str(p?.text, 80).trim(); if (!text) return null;
