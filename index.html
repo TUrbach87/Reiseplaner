@@ -582,13 +582,15 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
       <div class="st-grid" id="stGrid"></div>
       <button type="button" class="gold-btn" id="stWorld" style="width:100%;justify-content:center;margin-top:10px"><i class="ti ti-world" aria-hidden="true"></i>Weltkarte meiner Sammlung</button>
       <div class="set-h">Bereiste Länder</div>
-      <canvas id="stMap" class="st-map" aria-label="Weltkarte der bereisten Länder – Land antippen"></canvas>
+      <div class="st-mapwrap" id="stMapWrap"><div id="stMapL" aria-label="Weltkarte der bereisten Länder – Land oder Stadt antippen"></div>
+        <button type="button" class="st-full" id="stFull" title="Karte im Vollbild"><i class="ti ti-maximize" aria-hidden="true"></i></button>
+        <button type="button" class="st-back" id="stBack" hidden><i class="ti ti-arrow-left" aria-hidden="true"></i>Zurück</button></div>
       <div class="st-legend"><span><i class="lg done"></i>mit der App bereist</span><span><i class="lg past"></i>früher bereist</span><span><i class="lg plan"></i>geplant</span><span><i class="lg wish"></i>Wunschziel</span></div>
       <div class="st-info" id="stInfo" hidden></div>
       <div class="st-countries" id="stCountries"></div>
       <div class="st-adds"><button type="button" class="add-line" id="stAddPast"><i class="ti ti-map-pin-plus" aria-hidden="true"></i>Früher bereistes Land hinzufügen</button><button type="button" class="add-line" id="stAddWish"><i class="ti ti-heart" aria-hidden="true"></i>Wunschziel hinzufügen</button></div>
       <div class="st-add" id="stAddRow" hidden><input id="stAddQ" list="stPastList" placeholder="Land, z. B. Frankreich" autocomplete="off"><datalist id="stPastList"></datalist><button type="button" class="primary" id="stAddGo">Hinzufügen</button></div>
-      <div class="hint-small">Tipp auf ein Land (Karte oder Liste) zeigt deine Reisen dorthin. Dort kannst du auch eintragen, dass du früher schon dort warst.</div>
+      <div class="hint-small">Tipp auf ein Land (Karte oder Liste) zeigt deine Reisen und Städte dort. Dort kannst du auch eintragen, dass du früher schon dort warst oder noch hinwillst.</div>
       <div class="set-h">Abzeichen</div>
       <div class="badge-grid" id="stBadges"></div>
       <div class="dlg-bar" style="margin-top:14px"><span class="sp"></span><button type="button" id="statClose">Schließen</button></div>

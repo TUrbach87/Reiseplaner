@@ -299,20 +299,8 @@ async function reverse(lat, lon){
   } catch { return null; }
 }
 
-map.on('click', async e => {
-  const { lat, lng } = e.latlng;
-  let name = `Punkt ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-  const div = document.createElement('div');
-  div.innerHTML = '<div style="margin-bottom:10px;font-weight:500">Ort wird ermittelt …</div>';
-  const b = document.createElement('button');
-  b.className = 'primary'; b.innerHTML = ti('plus', `Zu ${esc(targetLabel())} hinzufügen`);
-  b.onclick = () => { addStop(name, lat, lng); map.closePopup(); };
-  div.appendChild(b);
-  L.popup().setLatLng(e.latlng).setContent(div).openOn(map);
-  const n = await reverse(lat, lng);
-  div.firstChild.textContent = n || name;
-  if (n) name = n;
-});
+map.on('click', e => mapTap(e));
+
 
 // ---------- Datum ----------
 ['start', 'end'].forEach(k => $('#' + k).onchange = e => {
@@ -1287,19 +1275,30 @@ $('#ohSave').onclick = () => {
 // Automatisch: Ort mit Öffnungszeiten in OpenStreetMap (Overpass) in der Nähe suchen, Name möglichst passend
 const normName = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 async function fetchOsmHours(s){
-  const q = `[out:json][timeout:15];nwr(around:150,${s.lat.toFixed(6)},${s.lon.toFixed(6)})["opening_hours"];out tags center 40;`;
-  // Hauptserver, bei Störung (überlastet/keine Antwort nach 15 s) ein Ersatzserver
-  let els = null;
-  for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
-    try {
-      const c = new AbortController(), tm = setTimeout(() => c.abort(), 15000);
-      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: c.signal });
-      clearTimeout(tm);
-      if (!r.ok) continue;
-      els = (await r.json()).elements || []; break;
-    } catch {}
+  // 1. Nominatim (zuverlässig): Ort per Name im Umkreis suchen + Objekt genau am Punkt – jeweils mit „extratags“ (enthält opening_hours)
+  const r = .008, vb = [s.lon - r, s.lat + r, s.lon + r, s.lat - r].join(','), toEl = x => ({ tags: { ...(x.namedetails || {}), name: x.namedetails?.name || x.name || '', opening_hours: x.extratags.opening_hours }, lat: +x.lat, lon: +x.lon });
+  let els = [], nomOk = false;
+  for (const q of [...new Set([s.name, s.local, s.localMt].filter(Boolean))]) {
+    try { const d = await (await fetch(`${NOM}/search?format=jsonv2&limit=8&extratags=1&namedetails=1&bounded=1&viewbox=${vb}&q=${encodeURIComponent(q)}`)).json(); nomOk = true; els.push(...d.filter(x => x.extratags?.opening_hours).map(toEl)); } catch {}
+    if (els.length) break;
   }
-  if (!els) throw new Error('Overpass nicht erreichbar');
+  try { const d = await (await fetch(`${NOM}/reverse?format=jsonv2&zoom=18&extratags=1&namedetails=1&lat=${s.lat}&lon=${s.lon}`)).json(); nomOk = true; if (d?.extratags?.opening_hours) els.push(toEl(d)); } catch {}
+  // 2. Nur wenn Nominatim nichts kennt: Overpass (alles mit Öffnungszeiten im Umkreis von 150 m). Die Server sind oft überlastet –
+  //    Fehlerseiten (z. B. „at capacity“ oder HTML statt JSON) werden erkannt und übersprungen.
+  if (!els.length) {
+    const q = `[out:json][timeout:15];nwr(around:150,${s.lat.toFixed(6)},${s.lon.toFixed(6)})["opening_hours"];out tags center 40;`;
+    for (const url of ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+      try {
+        const c = new AbortController(), tm = setTimeout(() => c.abort(), 12000);
+        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: c.signal });
+        clearTimeout(tm);
+        if (!res.ok) continue;
+        const txt = await res.text(); if (!txt.trim().startsWith('{')) continue;
+        els = JSON.parse(txt).elements || []; nomOk = true; break;
+      } catch {}
+    }
+  }
+  if (!els.length && !nomOk) throw new Error('keine Verbindung');
   const want = normName(s.name), words = want.split(' ').filter(w => w.length > 2);
   const dist = e => { const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; return la == null ? 1e9 : kmBetween(s, { lat: la, lon: lo }) * 1000; };
   const score = e => {
@@ -5525,7 +5524,7 @@ function openWorldMap(){
     if (!wmap) {
       wmap = L.map('wmMap', { worldCopyJump: true }).setView([30, 20], 2);
       L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { maxZoom: 18, crossOrigin: true, attribution: OSM_ATTR }).addTo(wmap);
-      wmap.attributionControl.setPrefix(false);
+      compactAttr(wmap);
       wLayer = L.layerGroup().addTo(wmap);
     }
     wmap.invalidateSize(); renderWorldMap(true);
@@ -6175,47 +6174,30 @@ function countryInfo(cc){
   return { cc, trips: ts, done: ts.some(t => tripStatus(t) === 'done'), planned: ts.some(t => tripStatus(t) !== 'done'), past: pastData().list.find(x => x.cc === cc) || null, wish: pastData().wish.find(x => x.cc === cc) || null };
 }
 let stSel = null;
+let stOpen = new Set();
 function renderStatCountries(){
-  const T = totals(), past = pastData().list, wish = pastData().wish;
-  const all = [...new Set([...T.countries, ...past.map(x => x.cc), ...T.planned, ...wish.map(x => x.cc)])];
-  const lvl = cc => T.countries.has(cc) ? 0 : past.some(x => x.cc === cc) ? 1 : T.planned.has(cc) ? 2 : 3;
-  all.sort((a, b) => lvl(a) - lvl(b) || ccName(a).localeCompare(ccName(b), LOC));
-  $('#stCountries').innerHTML = all.map(cc => { const l = lvl(cc);
-    return `<button type="button" class="cty${['', ' past', ' plan', ' wish'][l]}${stSel === cc ? ' sel' : ''}" data-cc="${cc}">${ti(['circle-check', 'history', 'clock', 'heart'][l])} ${esc(ccName(cc))}</button>`; }).join('')
-    || `<span class="cty plan">${L2('Noch keine Reise abgeschlossen.', 'No trip completed yet.')}</span>`;
-  $('#stCountries').querySelectorAll('[data-cc]').forEach(b => b.onclick = () => selectCountry(b.dataset.cc));
-  drawStatMap();
+  const st = countryStatus(), cities = drawStatMap(), ORDER = { done: 0, past: 1, plan: 2, wish: 3 };
+  const all = [...st.keys()].sort((a, b) => ORDER[st.get(a)] - ORDER[st.get(b)] || ccName(a).localeCompare(ccName(b), LOC));
+  const ICON = { done: 'circle-check', past: 'history', plan: 'clock', wish: 'heart' };
+  const box = $('#stCountries');
+  box.innerHTML = all.map(cc => {
+    const s = st.get(cc), cs = cities.filter(c => c.cc === cc).sort((a, b) => (b.nights - a.nights) || (b.stops - a.stops)), nights = cs.reduce((a, c) => a + c.nights, 0), p = pastData().list.find(x => x.cc === cc);
+    const sub = [cs.length ? `${cs.length} ${cs.length === 1 ? L2('Stadt', 'city') : L2('Städte', 'cities')}` : '', nights ? `${nights} ${nights === 1 ? L2('Nacht', 'night') : L2('Nächte', 'nights')}` : '', p?.years || '', s === 'wish' ? L2('Wunschziel', 'dream destination') : ''].filter(Boolean).join(' · ');
+    const open = stOpen.has(cc);
+    return `<div class="cl ${s}${stSel === cc ? ' sel' : ''}"><button type="button" class="cl-h" data-cc="${cc}">${ti(ICON[s])}<span>${esc(ccName(cc))}<small>${esc(sub)}</small></span>${cs.length ? ti(open ? 'chevron-up' : 'chevron-down') : ''}</button>
+      ${cs.length && open ? `<div class="cl-c">${cs.map((c, k) => `<button type="button" class="cl-city" data-cc="${cc}" data-k="${k}"><i class="dt" style="background:${ST_COL[c.status]}"></i><span>${esc(c.name)}<small>${esc(c.trips.map(x => tripTitle(x.t) + (x.t.start ? ' · ' + rangeShort(x.t) : '')).join(' / '))}</small></span><em>${c.nights ? c.nights + ' ' + L2('N.', 'n.') : c.stops + ' ' + L2('Stopps', 'stops')}</em></button>`).join('')}</div>` : ''}</div>`;
+  }).join('') || `<div class="cl-empty">${L2('Noch keine Reise abgeschlossen.', 'No trip completed yet.')}</div>`;
+  box.querySelectorAll('.cl-h').forEach(b => b.onclick = () => { const cc = b.dataset.cc; stOpen.has(cc) ? stOpen.delete(cc) : stOpen.add(cc); selectCountry(cc); });
+  box.querySelectorAll('.cl-city').forEach(b => b.onclick = () => {
+    const c = cities.filter(x => x.cc === b.dataset.cc).sort((a, b) => (b.nights - a.nights) || (b.stops - a.stops))[+b.dataset.k]; if (!c) return;
+    $('#stMapWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    smap.flyTo([c.lat, c.lon], 11, { duration: .8 });
+    smCities.eachLayer(m => { const ll = m.getLatLng(); if (Math.abs(ll.lat - c.lat) < 1e-6 && Math.abs(ll.lng - c.lon) < 1e-6) setTimeout(() => m.openPopup(), 900); });
+  });
 }
-function drawStatMap(){
-  const c = $('#stMap');
-  if (!globe.ready) { c.hidden = true; return; }
-  c.hidden = false;
-  const W = c.clientWidth || 600, H = Math.round(W * .5), dpr = Math.min(2, devicePixelRatio || 1);
-  c.width = W * dpr; c.height = H * dpr; c.style.height = H + 'px';
-  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], { type: 'Sphere' }), path = d3.geoPath(proj, ctx);
-  c._proj = proj;
-  ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = '#12203f'; ctx.fill();
-  ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = 'rgba(212,176,106,.07)'; ctx.lineWidth = .5; ctx.stroke();
-  ctx.beginPath(); globe.countries.forEach(f => path(f)); ctx.fillStyle = '#34466f'; ctx.fill();
-  const T = totals(), fill = (set, col) => { const fs = [...set].map(ccFeature).filter(Boolean); if (!fs.length) return; ctx.beginPath(); fs.forEach(f => path(f)); ctx.fillStyle = col; ctx.fill(); };
-  fill(new Set(pastData().wish.map(x => x.cc)), 'rgba(190,140,255,.55)');
-  fill(T.planned, 'rgba(63,208,201,.5)');
-  fill(new Set(pastData().list.map(x => x.cc).filter(cc => !T.countries.has(cc))), 'rgba(236,210,154,.55)');
-  fill(T.countries, 'rgba(226,184,74,.9)');
-  if (globe.homeFeature) { ctx.beginPath(); path(globe.homeFeature); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); }
-  if (stSel) { const f = ccFeature(stSel); if (f) { ctx.beginPath(); path(f); ctx.strokeStyle = '#ff5d73'; ctx.lineWidth = 2; ctx.stroke(); } }
-  ctx.beginPath(); path(globe.borders); ctx.strokeStyle = 'rgba(10,18,40,.8)'; ctx.lineWidth = .5; ctx.stroke();
-}
-$('#stMap').onclick = e => {
-  const c = e.currentTarget; if (!c._proj) return;
-  const r = c.getBoundingClientRect(), ll = c._proj.invert([e.clientX - r.left, e.clientY - r.top]);
-  if (!ll || !Number.isFinite(ll[0])) return;
-  const f = globe.countries.find(x => d3.geoContains(x, ll)), cc = f && featureCc(f);
-  if (cc) selectCountry(cc); else if (f) toast(L2('Dieses Gebiet kann ich keinem Land zuordnen.', 'I can’t match this area to a country.'));
-};
-function selectCountry(cc){
-  stSel = cc; const I = countryInfo(cc), box = $('#stInfo');
+function selectCountry(cc, fromMap){
+  stSel = cc;
+  if (!fromMap && smap && globe.ready) { const f = ccFeature(cc); if (f) { try { smap.flyToBounds(L.geoJSON(f).getBounds(), { maxZoom: 6, padding: [20, 20], duration: .8 }); } catch {} } } const I = countryInfo(cc), box = $('#stInfo');
   const st = t => { const s = tripStatus(t); return s === 'done' ? (t.end && t.end >= todayIso() ? L2('läuft gerade', 'ongoing') : L2('war da', 'visited')) : s === 'planned' ? L2('geplant', 'planned') : L2('Idee', 'idea'); };
   box.hidden = false;
   box.innerHTML = `<div class="sti-h"><b>${esc(ccName(cc))}</b><button type="button" class="x" aria-label="${L2('Schließen', 'Close')}">${ti('x')}</button></div>
@@ -6388,6 +6370,151 @@ function renderPackWho(){
   box.querySelectorAll('button').forEach(b => b.onclick = () => { packView = b.dataset.v; renderPack(); });
 }
 
+// ---------- Kartennachweis für weitere Karten: unten rechts, nach kurzer Zeit als kleiner i-Knopf ----------
+function compactAttr(m){
+  m.attributionControl.setPrefix(false);
+  m.attributionControl.setPosition('bottomright');
+  const el = m.attributionControl.getContainer();
+  let tm = setTimeout(() => el.classList.add('mini'), 3500);
+  el.addEventListener('click', e => { if (!el.classList.contains('mini')) return; e.preventDefault(); e.stopPropagation(); el.classList.remove('mini'); clearTimeout(tm); tm = setTimeout(() => el.classList.add('mini'), 6000); }, true);
+  m.on('movestart', () => { clearTimeout(tm); tm = setTimeout(() => el.classList.add('mini'), 800); });
+}
+
+// ---------- Orte auf der Karte antippen: Geschäfte, Parks, Einrichtungen … in der Nähe ----------
+// Photon (komoot, freie OSM-Suche) liefert mehrere benannte Orte rund um den Punkt; Ersatz: Nominatim (ein Ort).
+const POI_KEYS = ['amenity', 'shop', 'tourism', 'leisure', 'historic', 'natural', 'craft', 'office', 'railway', 'public_transport', 'aeroway', 'man_made', 'building'];
+const POI_LABEL = { restaurant: ['Restaurant', 'Restaurant'], cafe: ['Café', 'Café'], bar: ['Bar', 'Bar'], pub: ['Kneipe', 'Pub'], fast_food: ['Imbiss', 'Fast food'], ice_cream: ['Eisdiele', 'Ice cream'],
+  supermarket: ['Supermarkt', 'Supermarket'], convenience: ['Laden / Konbini', 'Convenience store'], bakery: ['Bäckerei', 'Bakery'], clothes: ['Kleidung', 'Clothes'], mall: ['Einkaufszentrum', 'Mall'],
+  department_store: ['Kaufhaus', 'Department store'], gift: ['Souvenirs', 'Gifts'], books: ['Buchladen', 'Bookshop'], shoes: ['Schuhe', 'Shoes'], electronics: ['Elektronik', 'Electronics'], toys: ['Spielzeug', 'Toys'],
+  anime: ['Anime-Shop', 'Anime shop'], games: ['Spiele', 'Games'], marketplace: ['Markt', 'Market'], park: ['Park', 'Park'], garden: ['Garten', 'Garden'], playground: ['Spielplatz', 'Playground'],
+  museum: ['Museum', 'Museum'], gallery: ['Galerie', 'Gallery'], attraction: ['Sehenswürdigkeit', 'Attraction'], viewpoint: ['Aussichtspunkt', 'Viewpoint'], artwork: ['Kunstwerk', 'Artwork'],
+  hotel: ['Hotel', 'Hotel'], hostel: ['Hostel', 'Hostel'], guest_house: ['Pension', 'Guest house'], place_of_worship: ['Gotteshaus', 'Place of worship'], toilets: ['Toiletten', 'Toilets'],
+  pharmacy: ['Apotheke', 'Pharmacy'], hospital: ['Krankenhaus', 'Hospital'], atm: ['Geldautomat', 'ATM'], bank: ['Bank', 'Bank'], station: ['Bahnhof', 'Station'], ticket: ['Tickets', 'Tickets'],
+  monument: ['Denkmal', 'Monument'], memorial: ['Gedenkstätte', 'Memorial'], tomb: ['Grabmal', 'Tomb'], castle: ['Burg / Schloss', 'Castle'], ruins: ['Ruine', 'Ruins'], beach: ['Strand', 'Beach'],
+  peak: ['Gipfel', 'Peak'], theatre: ['Theater', 'Theatre'], cinema: ['Kino', 'Cinema'], zoo: ['Zoo', 'Zoo'], aquarium: ['Aquarium', 'Aquarium'], theme_park: ['Freizeitpark', 'Theme park'],
+  information: ['Touristen-Info', 'Tourist info'], fountain: ['Brunnen', 'Fountain'], shrine: ['Schrein', 'Shrine'], temple: ['Tempel', 'Temple'], library: ['Bibliothek', 'Library'],
+  stadium: ['Stadion', 'Stadium'], spa: ['Spa', 'Spa'], swimming_pool: ['Schwimmbad', 'Pool'], bicycle_rental: ['Radverleih', 'Bike rental'], parking: ['Parkplatz', 'Parking'], fuel: ['Tankstelle', 'Petrol station'],
+  nature_reserve: ['Naturschutzgebiet', 'Nature reserve'], water_park: ['Wasserpark', 'Water park'], arcade: ['Spielhalle', 'Arcade'], amusement_arcade: ['Spielhalle', 'Arcade'], hot_spring: ['Thermalquelle / Onsen', 'Hot spring'], jewelry: ['Schmuck', 'Jewellery'], hairdresser: ['Friseur', 'Hairdresser'], wine: ['Weinhandlung', 'Wine shop'], deli: ['Feinkost', 'Deli'], confectionery: ['Süßwaren', 'Sweets'], cosmetics: ['Kosmetik', 'Cosmetics'], sports: ['Sport', 'Sports'], art: ['Kunst', 'Art'], antiques: ['Antiquitäten', 'Antiques'], second_hand: ['Second Hand', 'Second-hand'], camera: ['Kamera / Foto', 'Camera'], music: ['Musik', 'Music'] };
+const poiLabel = (k, v) => { const l = POI_LABEL[v]; return l ? L2(...l) : String(v || k || '').replace(/_/g, ' '); };
+async function nearbyPois(lat, lon){
+  try {
+    const d = await (await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=20&radius=0.12&lang=${LANG}`)).json();
+    const seen = new Set();
+    return (d.features || []).map(f => ({ name: f.properties.name, key: f.properties.osm_key, val: f.properties.osm_value, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0],
+      where: [f.properties.street, f.properties.city].filter(Boolean).join(', ') }))
+      .filter(p => p.name && POI_KEYS.includes(p.key) && !(p.key === 'building' && ['yes', 'house', 'residential', 'apartments'].includes(p.val)))
+      .filter(p => { const k = p.name + '|' + p.val; if (seen.has(k)) return false; seen.add(k); return true; })
+      .map(p => ({ ...p, d: airDist({ lat, lon }, p) })).sort((a, b) => a.d - b.d).slice(0, 8);
+  } catch { return null; }
+}
+async function mapTap(e){
+  const { lat, lng } = e.latlng;
+  const div = document.createElement('div'); div.className = 'poi-pop';
+  div.innerHTML = `<div class="pp-h">${ti('map-search')} ${L2('Was ist hier?', 'What’s here?')}</div><div class="pp-list"><div class="pp-wait">${L2('Orte in der Nähe werden gesucht …', 'Looking for places nearby …')}</div></div>`;
+  const pop = L.popup({ maxWidth: 320, minWidth: 250, className: 'poi-popup' }).setLatLng(e.latlng).setContent(div).openOn(map);
+  const [pois, exact] = await Promise.all([nearbyPois(lat, lng), reverse(lat, lng)]);
+  if (!map.hasLayer(pop)) return;
+  const rows = (pois || []).map(p => ({ name: p.name, sub: `${poiLabel(p.key, p.val)}${p.d > 15 ? ` · ${Math.round(p.d)} m` : ''}`, lat: p.lat, lon: p.lon, icon: osmIcon(p.key, p.val), where: p.where }));
+  rows.push({ name: exact || `${L2('Punkt', 'Point')} ${lat.toFixed(4)}, ${lng.toFixed(4)}`, sub: L2('genau dieser Punkt', 'exactly this point'), lat, lon: lng, icon: null, where: '', point: true });
+  const list = div.querySelector('.pp-list'); list.innerHTML = '';
+  rows.forEach(r => {
+    const row = document.createElement('div'); row.className = 'pp-row' + (r.point ? ' pt' : '');
+    row.innerHTML = `${ti(r.icon && STOP_ICONS[r.icon] ? STOP_ICONS[r.icon].icon : r.point ? 'map-pin' : 'point')}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span>
+      <button type="button" class="pp-mk" title="${L2('Auf die Merkliste', 'Add to wishlist')}" aria-label="${L2('Auf die Merkliste', 'Add to wishlist')}">${ti('bookmark')}</button>
+      <button type="button" class="pp-add" title="${esc(L2('Zu ', 'Add to ') + targetLabel())}" aria-label="${esc(L2('Zur Route', 'Add to route'))}">${ti('plus')}</button>`;
+    row.querySelector('.pp-mk').onclick = () => { remember(r.name, r.lat, r.lon, r.where.split(',')[0] || '', r.icon); map.closePopup(); };
+    row.querySelector('.pp-add').onclick = () => { addStop(r.name, r.lat, r.lon, r.icon ? { icon: r.icon } : {}); map.closePopup(); };
+    row.querySelector('span').onclick = () => map.flyTo([r.lat, r.lon], Math.max(map.getZoom(), 17));
+    list.appendChild(row);
+  });
+  if (pois === null) list.insertAdjacentHTML('afterbegin', `<div class="pp-wait">${L2('Orte in der Nähe konnten nicht geladen werden.', 'Couldn’t load nearby places.')}</div>`);
+  pop.update();
+}
+
+// ---------- Weltkarte der Reisebilanz: zoombar, mit Städten, Vollbild ----------
+let smap = null, smCountries = null, smCities = null, smCityRetry = 0, stSkipPop = false;   // stSkipPop: Zurück aus dem Vollbild ist kein Seitenwechsel
+const ST_COL = { done: '#e2b84a', past: '#ecd29a', plan: '#3fd0c9', wish: '#be8cff' };
+function countryStatus(){
+  const T = totals(), p = pastData(), m = new Map();
+  p.wish.forEach(x => m.set(x.cc, 'wish')); T.planned.forEach(cc => m.set(cc, 'plan'));
+  p.list.forEach(x => m.set(x.cc, 'past')); T.countries.forEach(cc => m.set(cc, 'done'));
+  return m;
+}
+// Städte aus allen Reisen: Stopps und Unterkünfte im Umkreis von 12 km werden zu einer Stadt zusammengefasst
+function tripCities(){
+  const out = [];
+  for (const t of trips) {
+    const st = tripStatus(t) === 'done' ? 'done' : 'plan';
+    const pts = [...(t.stops || []).filter(s => Number.isFinite(s.lat)).map(s => ({ p: s, n: 0, s: 1 })),
+      ...(t.stays || []).filter(y => y.lat != null).map(y => ({ p: y, n: Math.max(0, nightsBetween(y.from, y.to)), s: 0 }))];
+    const tc = [];
+    for (const x of pts) { let c = tc.find(c => airDist(c, x.p) < 12000); if (!c) tc.push(c = { lat: x.p.lat, lon: x.p.lon, n: 0, s: 0, pts: [] }); c.n += x.n; c.s += x.s; c.pts.push(x.p); }
+    for (const c of tc) {
+      let g = out.find(g => airDist(g, c) < 12000);
+      if (!g) out.push(g = { lat: c.lat, lon: c.lon, cc: t.country, nights: 0, stops: 0, trips: [], status: st, pts: [] });
+      g.nights += c.n; g.stops += c.s; g.pts.push(...c.pts); g.trips.push({ t, nights: c.n, stops: c.s });
+      if (st === 'done') g.status = 'done';
+    }
+  }
+  out.forEach(g => { const named = g.pts.map(p => cityCache[cityKey(p)]).find(Boolean); g.name = named || (cityOf(g.pts[0]), g.pts.find(p => p.stay == null && p.from == null)?.name || g.pts[0].name); g.named = !!named; });
+  return out;
+}
+function ensureStatMap(){
+  if (smap) return;
+  smap = L.map('stMapL', { worldCopyJump: true, minZoom: 1, zoomSnap: .5, zoomControl: true }).setView([30, 10], 1.5);
+  L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { maxZoom: 18, crossOrigin: true, attribution: OSM_ATTR + ', Kacheln: <a href="https://www.openstreetmap.de">openstreetmap.de</a>' }).addTo(smap);
+  compactAttr(smap);
+  smCountries = L.layerGroup().addTo(smap);
+  smCities = L.layerGroup().addTo(smap);
+  const names = () => $('#stMapL').classList.toggle('show-names', smap.getZoom() >= 4);
+  smap.on('zoomend', () => { names(); drawStatCountries(); }); names();
+}
+function drawStatCountries(){
+  if (!smap || !globe.ready) return;
+  smCountries.clearLayers();
+  const st = countryStatus(), z = smap.getZoom(), op = z >= 6 ? .18 : z >= 4 ? .32 : .5;
+  globe.countries.forEach(f => {
+    const cc = featureCc(f), s = cc && st.get(cc), sel = cc && cc === stSel;
+    L.geoJSON(f, { style: { stroke: !!sel, color: '#ff5d73', weight: 2, fillColor: s ? ST_COL[s] : '#000', fillOpacity: s ? op : 0 },
+      onEachFeature: (_, l) => l.on('click', ev => { if (cc) { L.DomEvent.stopPropagation(ev); selectCountry(cc, true); } }) }).addTo(smCountries);
+  });
+}
+function drawStatMap(){
+  ensureStatMap();
+  setTimeout(() => smap.invalidateSize(), 60);
+  drawStatCountries();
+  smCities.clearLayers();
+  const cs = tripCities();
+  cs.forEach(c => {
+    const r = Math.min(16, 5 + Math.sqrt(c.nights || c.stops) * 2.2);
+    const m = L.circleMarker([c.lat, c.lon], { radius: r, color: '#fff', weight: 1.5, fillColor: ST_COL[c.status], fillOpacity: .95 }).addTo(smCities);
+    m.bindTooltip(esc(c.name), { permanent: true, direction: 'right', offset: [r, 0], className: 'city-lb' });
+    m.bindPopup(() => `<div class="city-pop"><b>${esc(c.name)}</b><small>${esc(ccName(c.cc))}${c.nights ? ` · ${c.nights} ${c.nights === 1 ? L2('Nacht', 'night') : L2('Nächte', 'nights')}` : ''}</small>
+      ${c.trips.map(x => `<button type="button" class="cp-t" data-id="${x.t.id}">${ti('plane-departure')} ${esc(tripTitle(x.t))}<small>${esc(x.t.start ? rangeShort(x.t) : '')}</small></button>`).join('')}</div>`);
+    m.on('popupopen', () => document.querySelectorAll('.city-pop .cp-t').forEach(b => b.onclick = () => { statFull(false); $('#statDlg').hidden = true; openTrip(b.dataset.id); }));
+  });
+  if (cs.some(c => !c.named) && smCityRetry < 6 && navigator.onLine) { smCityRetry++; setTimeout(() => { if (!$('#statDlg').hidden) renderStatCountries(); }, 2500); }
+  return cs;
+}
+function statFull(on){
+  const w = $('#stMapWrap'); if (!w || on === w.classList.contains('full')) return;
+  w.classList.toggle('full', on); $('#stBack').hidden = !on; $('#stFull').hidden = on;
+  if (on) {
+    history.pushState({ stFull: 1 }, '');
+    try { const p = w.requestFullscreen?.(); p?.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}); } catch {}
+  } else {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    try { screen.orientation?.unlock?.(); } catch {}
+    if (history.state?.stFull) { stSkipPop = true; history.back(); }
+  }
+  setTimeout(() => smap?.invalidateSize(), 300);
+}
+$('#stFull').onclick = () => statFull(true);
+$('#stBack').onclick = () => statFull(false);
+addEventListener('popstate', () => { const w = $('#stMapWrap'); if (w?.classList.contains('full')) { stSkipPop = true; w.classList.remove('full'); $('#stBack').hidden = true; $('#stFull').hidden = false; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); setTimeout(() => smap?.invalidateSize(), 300); } });
+document.addEventListener('fullscreenchange', () => { const w = $('#stMapWrap'); if (!document.fullscreenElement && w?.classList.contains('full')) statFull(false); setTimeout(() => smap?.invalidateSize(), 300); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#stMapWrap')?.classList.contains('full')) statFull(false); });
+
 // ---------- Reisebilanz & Abzeichen ----------
 function tripKm(t){
   const n = t.start && t.end ? nightsBetween(t.start, t.end) + 1 : 0;
@@ -6520,7 +6647,7 @@ function showHome(push = true){
   renderHome();
 }
 // Zurück-Taste des Handys/Browsers: von der Reise zur Übersicht
-addEventListener('popstate', e => { if (e.state?.trip) openTrip(e.state.trip, false); else showHome(false); });
+addEventListener('popstate', e => { if (stSkipPop) { stSkipPop = false; return; } if (e.state?.trip) openTrip(e.state.trip, false); else showHome(false); });
 $('#back').onclick = () => history.state?.trip ? history.back() : showHome();
 $('#editTrip').onclick = () => openDialog(state);
 

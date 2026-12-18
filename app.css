@@ -640,7 +640,39 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 button.cty{cursor:pointer;text-transform:none;letter-spacing:0;font-weight:500;min-height:0}
 .cty.past{border-color:rgba(236,210,154,.45);background:rgba(236,210,154,.07);color:#ecd29a;border-style:dashed}
 .cty.sel{outline:2px solid #ff5d73;outline-offset:1px}
-.st-map{width:100%;display:block;border-radius:12px;cursor:pointer;margin-bottom:6px;border:1px solid var(--line)}
+.st-mapwrap{position:relative;margin-bottom:6px}
+#stMapL{height:min(48vh,340px);border-radius:12px;border:1px solid var(--line);background:#aad3df}
+.st-full,.st-back{position:absolute;z-index:500;border-radius:10px;background:rgba(11,17,32,.85);color:#fff;border:1px solid var(--line2);min-height:0}
+.st-full{top:10px;right:10px;width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:18px}
+.st-back{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));padding:8px 14px;display:inline-flex;gap:6px;align-items:center;font-size:14px;text-transform:none;letter-spacing:0}
+.st-mapwrap.full{position:fixed;inset:0;z-index:7000;margin:0;background:#000}
+.st-mapwrap.full #stMapL{height:100%;border-radius:0;border:0}
+.st-mapwrap.full .leaflet-top.leaflet-left{top:calc(52px + env(safe-area-inset-top))}
+#stMapL .city-lb{display:none;background:rgba(11,17,32,.82);color:#fff;border:0;box-shadow:none;font-size:11px;padding:1px 6px;border-radius:6px}
+#stMapL .city-lb::before{display:none}
+#stMapL.show-names .city-lb{display:block}
+.city-pop b{display:block;font-size:14px}.city-pop small{display:block;color:#666;margin-bottom:6px}
+.city-pop .cp-t{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;margin-top:4px;padding:5px 8px;border-radius:8px;font-size:12.5px;text-transform:none;letter-spacing:0}
+.city-pop .cp-t small{margin:0;font-size:11px}
+.cl{border:1px solid var(--line);border-radius:12px;margin-top:5px;background:var(--card);overflow:hidden}
+.cl.sel{border-color:#ff5d73}
+.cl-h{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--text)}
+.cl-h>span{flex:1;min-width:0}.cl-h small{display:block;font-weight:400;color:var(--faint);font-size:11.5px}
+.cl.done .cl-h>.ti:first-child{color:#e2b84a}.cl.past .cl-h>.ti:first-child{color:#ecd29a}.cl.plan .cl-h>.ti:first-child{color:#3fd0c9}.cl.wish .cl-h>.ti:first-child{color:#be8cff}
+.cl-c{border-top:1px solid var(--line);padding:4px 6px 6px}
+.cl-city{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:8px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--text)}
+.cl-city:hover{background:rgba(255,255,255,.04)}.cl-city>span{flex:1;min-width:0}.cl-city small{display:block;font-weight:400;color:var(--faint);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-city .dt{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px solid #fff}.cl-city em{font-style:normal;font-size:11.5px;color:var(--muted);flex:none}
+.cl-empty{font-size:13px;color:var(--muted)}
+/* Karte antippen: Orte in der Nähe */
+.poi-popup .leaflet-popup-content{margin:10px 10px 8px}
+.pp-h{font-weight:600;margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.pp-wait{font-size:12.5px;color:#666;padding:4px 0}
+.pp-row{display:flex;align-items:center;gap:7px;padding:5px 2px;border-top:1px solid rgba(0,0,0,.08)}
+.pp-row>.ti{font-size:17px;color:#8a6420;flex:none}.pp-row>span{flex:1;min-width:0;cursor:pointer}
+.pp-row b{display:block;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp-row small{display:block;color:#777;font-size:11.5px}
+.pp-row.pt b{font-weight:500}.pp-row button{flex:none;width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:8px;min-height:0;font-size:16px}
+.pp-row .pp-add{background:#d4b06a;color:#111;border-color:#d4b06a}
 .st-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:8px}.st-legend span{display:inline-flex;align-items:center;gap:5px}
 .st-legend .lg{width:12px;height:12px;border-radius:3px;display:inline-block}.lg.done{background:rgba(226,184,74,.9)}.lg.past{background:rgba(236,210,154,.55)}.lg.plan{background:rgba(63,208,201,.5)}
 .st-info{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 10px}
