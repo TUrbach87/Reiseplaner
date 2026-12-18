@@ -290,6 +290,18 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 /* Stopp-Karte: Symbol, Notiz, Öffnungszeiten, Hervorheben */
 .sicon{width:30px;height:30px;padding:0;justify-content:center;border-radius:9px;border:1px dashed var(--line2);color:var(--faint);flex:none}
 .sicon .ti{font-size:17px}
+.sicon.multi{width:auto;min-width:30px;padding:0 5px;gap:2px}
+.sicon.multi .ti{font-size:15px}
+.sicon em{font-style:normal;font-size:10px;font-weight:700;margin-left:1px}
+.pin-more{position:absolute;left:-8px;top:-8px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#0b1120;border:1.5px solid var(--c);color:#fff;font:700 9.5px/14px var(--sans);text-align:center;z-index:2}
+.icon-pick .ip-chosen{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;padding:2px 2px 4px}
+.icon-pick .ipc{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);cursor:pointer}
+.icon-pick .ipc .ti{font-size:14px!important;color:var(--gold)}
+.icon-pick .ipc.main{border-color:var(--gold);color:var(--gold2);background:var(--goldbg)}
+.icon-pick .ipc-none{font-size:11.5px;color:var(--faint)}
+.icon-pick .ip-foot{grid-column:1/-1;display:flex;gap:6px;position:sticky;bottom:-6px;background:var(--card);padding:6px 0 2px}
+.icon-pick .ip-foot button{flex:1;flex-direction:row!important;justify-content:center;font-size:12.5px!important}
+.icon-pick .ip-foot .primary .ti{color:var(--onp)!important}
 .sicon.set{border-style:solid;border-color:color-mix(in srgb,var(--c) 70%,transparent);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 .stop-row{flex-wrap:wrap;gap:6px}
 .stop-row>.chip{flex:1 1 120px}
@@ -2128,9 +2140,9 @@ function addStop(name, lat, lon, extra = {}){
 }
 
 // Stecknadel mit Spitze unten links (wird um 45° gedreht, Spitze zeigt auf den Ort)
-const icon = (txt, color, dim, sym) => L.divIcon({
+const icon = (txt, color, dim, sym, more = 0) => L.divIcon({
   className: '', iconSize: [32, 32], iconAnchor: [16, 38], tooltipAnchor: [0, -38],
-  html: `<div class="pin${dim ? ' dim' : ''}" style="--c:${color}"><div class="b"></div><div class="t">${txt}</div>${sym ? `<span class="pin-sym">${ti(sym)}</span>` : ''}</div>`
+  html: `<div class="pin${dim ? ' dim' : ''}" style="--c:${color}"><div class="b"></div><div class="t">${txt}</div>${sym ? `<span class="pin-sym">${ti(sym)}</span>` : ''}${more > 0 ? `<span class="pin-more">+${more}</span>` : ''}</div>`
 });
 // Stecknadeln der Stopps (für das Hervorheben aus der Liste)
 const stopMarkers = new Map();
@@ -2229,7 +2241,7 @@ function render(){
     const d = effDay(s, n);
     const color = n ? dayColor(d) : COLORS[0];
     const dim = n && act !== null && d !== act;
-    const m = L.marker([s.lat, s.lon], { draggable: true, icon: icon(numOf[s.id] ?? '☆', color, dim, stopIcon(s)), zIndexOffset: dim ? 0 : 1000 });
+    const m = L.marker([s.lat, s.lon], { draggable: true, icon: icon(numOf[s.id] ?? '☆', color, dim, stopIcon(s), stopIcons(s).length - 1), zIndexOffset: dim ? 0 : 1000 });
     stopMarkers.set(s.id, m);
     m.on('mouseover', () => document.querySelector(`[data-id="${s.id}"] > .stop`)?.classList.add('hl'));
     m.on('mouseout', () => { if (hlId !== s.id) document.querySelector(`[data-id="${s.id}"] > .stop`)?.classList.remove('hl'); });
@@ -2323,7 +2335,7 @@ function render(){
 
 // ---------- Symbole für Stopps ----------
 // g = Gruppe in der Auswahl. Schlüssel bleiben dauerhaft gleich (sie stehen in den gespeicherten Reisen).
-const ICON_GROUPS = { sight: 'Sehenswertes & Kultur', shop: 'Einkaufen', food: 'Essen & Trinken', fun: 'Freizeit & Natur', travel: 'Unterwegs & Service' };
+const ICON_GROUPS = { sight: 'Sehenswertes & Kultur', collect: 'Sammeln', shop: 'Einkaufen', food: 'Essen & Trinken', fun: 'Freizeit & Natur', travel: 'Unterwegs & Service' };
 const STOP_ICONS = {
   sight:      { g: 'sight', label: 'Sehenswürdigkeit', icon: 'building-monument' },
   museum:     { g: 'sight', label: 'Museum',           icon: 'building-bank' },
@@ -2334,8 +2346,18 @@ const STOP_ICONS = {
   samurai:    { g: 'sight', label: 'Samurai & Geschichte', icon: 'swords' },
   bridge:     { g: 'sight', label: 'Brücke',           icon: 'building-bridge' },
   lighthouse: { g: 'sight', label: 'Leuchtturm',       icon: 'building-lighthouse' },
-  manhole:    { g: 'sight', label: 'Gullideckel',      icon: 'circle-dot' },
   view:       { g: 'sight', label: 'Aussicht',         icon: 'binoculars' },
+  manhole:    { g: 'collect', label: 'Gullideckel',          icon: 'circle-dot' },
+  manholecard:{ g: 'collect', label: 'Gullideckel-Karte',    icon: 'cards' },
+  pokefuta:   { g: 'collect', label: 'Poké-Deckel',          icon: 'pokeball' },
+  ekistamp:   { g: 'collect', label: 'Eki-Stempel',          icon: 'train' },
+  goshuin:    { g: 'collect', label: 'Goshuin',              icon: 'torii' },
+  castlestamp:{ g: 'collect', label: 'Burgen-Stempel',       icon: 'building-castle' },
+  roadstation:{ g: 'collect', label: 'Michi-no-Eki',         icon: 'road' },
+  damcard:    { g: 'collect', label: 'Damm-Karte',           icon: 'droplet' },
+  omamori:    { g: 'collect', label: 'Omamori',              icon: 'heart' },
+  stampspot:  { g: 'collect', label: 'Stempelstelle',        icon: 'rubber-stamp' },
+  hikestamp:  { g: 'collect', label: 'Wanderstempel',        icon: 'trekking' },
   photo:      { g: 'sight', label: 'Fotospot',         icon: 'camera' },
   mall:       { g: 'shop',  label: 'Mall',             icon: 'building-store' },
   shop:       { g: 'shop',  label: 'Shopping',         icon: 'shopping-bag' },
@@ -2419,7 +2441,10 @@ function osmIcon(cat, type, extra = {}){
   if (c === 'railway') return 'station';
   return null;
 }
-const stopIcon = s => STOP_ICONS[s.icon]?.icon || null;
+// Ein Stopp kann mehrere Symbole haben (z. B. Schrein + Gullideckel + Goshuin); das erste ist das Hauptsymbol (Karte)
+const stopIcons = s => [...new Set((Array.isArray(s.icons) && s.icons.length ? s.icons : s.icon ? [s.icon] : []).filter(k => STOP_ICONS[k]))];
+const setStopIcons = (s, list) => { list = [...new Set(list)].filter(k => STOP_ICONS[k]).slice(0, 8); if (list.length) { s.icons = list; s.icon = list[0]; } else { delete s.icons; delete s.icon; } };
+const stopIcon = s => STOP_ICONS[stopIcons(s)[0]]?.icon || null;
 // Art der Unterkunft (eigene Auswahl, in Gruppen). Schlüssel bleiben dauerhaft gleich.
 const STAY_GROUPS = { hotel: 'Hotels', home: 'Wohnen', local: 'Landestypisch', nature: 'Natur & Outdoor', move: 'Unterwegs & Sonstiges' };
 const STAY_KINDS = {
@@ -2547,17 +2572,30 @@ function hoursChip(s){
 }
 
 // Symbol wählen (kleines Auswahlfeld am Knopf)
-function openIconPicker(btn, s){
+function openIconPicker(btn, s, opts = {}){
+  const multi = !!opts.multi, chosen = () => multi ? stopIcons(s) : (s.icon ? [s.icon] : []);
   closeModePicker();
   const menu = document.createElement('div');
   menu.className = 'mode-pick icon-pick'; menu.id = 'modePick';
-  menu.innerHTML = `<div class="wp-h">Was ist „${esc(s.name)}“?</div>
+  menu.innerHTML = `<div class="wp-h">Was ist „${esc(s.name)}“?${multi ? ' – mehrere möglich' : ''}</div>
+    ${multi ? '<div class="ip-chosen"></div>' : ''}
     <div class="ip-search">${ti('search')}<input type="search" placeholder="Symbol suchen, z. B. Tempel" aria-label="Symbol suchen"></div>`
     + Object.entries(ICON_GROUPS).map(([g, gl]) => `<div class="wp-h ip-g" data-g="${g}">${gl}</div>` + Object.entries(STOP_ICONS).filter(([, v]) => v.g === g).map(([k, v]) =>
-      `<button type="button" data-k="${k}" data-g="${g}" data-q="${esc((v.label + ' ' + k).toLowerCase())}" class="${s.icon === k ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('')).join('')
+      `<button type="button" data-k="${k}" data-g="${g}" data-q="${esc((v.label + ' ' + k).toLowerCase())}" class="${chosen().includes(k) ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('')).join('')
     + `<div class="ip-none" hidden>Nichts gefunden – „Sonstiges“ passt immer.</div>`
-    + (s.icon ? `<button type="button" data-k="" style="grid-column:1/-1;flex-direction:row!important">${ti('x')}<span>Kein Symbol</span></button>` : '');
+    + `<div class="ip-foot">${chosen().length || !multi ? `<button type="button" data-k="" class="ip-clear">${ti('x')}<span>Kein Symbol</span></button>` : ''}${multi ? `<button type="button" class="primary ip-done">${ti('check')}<span>Fertig</span></button>` : ''}</div>`;
+  if (!chosen().length && !multi) menu.querySelector('.ip-clear')?.remove();
   document.body.appendChild(menu);
+  // Mehrfachauswahl: gewählte Symbole oben als Chips (erstes = Hauptsymbol auf der Karte)
+  const showChosen = () => {
+    const box = menu.querySelector('.ip-chosen'); if (!box) return;
+    const l = chosen();
+    box.innerHTML = l.length ? l.map((k, i) => `<span class="ipc${i ? '' : ' main'}" title="${i ? 'Antippen = als Hauptsymbol setzen' : 'Hauptsymbol (auf der Karte)'}" data-k="${k}">${ti(STOP_ICONS[k].icon)}${esc(STOP_ICONS[k].label)}${i ? '' : ' ★'}</span>`).join('') : '<span class="ipc-none">Noch kein Symbol gewählt – tippe mehrere an.</span>';
+    box.querySelectorAll('.ipc[data-k]').forEach(c => c.onclick = () => { const k = c.dataset.k; setStopIcons(s, [k, ...chosen().filter(x => x !== k)]); save(); render(); showChosen(); });
+    menu.querySelectorAll('button[data-q]').forEach(b => b.classList.toggle('on', l.includes(b.dataset.k)));
+  };
+  showChosen();
+  menu.querySelector('.ip-done')?.addEventListener('click', () => closeModePicker());
   // Suchfeld: Symbole filtern, leere Gruppen ausblenden
   const si = menu.querySelector('.ip-search input');
   si.oninput = () => {
@@ -2571,8 +2609,15 @@ function openIconPicker(btn, s){
   const r = btn.getBoundingClientRect();
   menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px';
   menu.style.top = (r.bottom + 6 + menu.offsetHeight > innerHeight ? Math.max(8, r.top - menu.offsetHeight - 6) : r.bottom + 6) + 'px';
-  menu.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-    if (b.dataset.k) s.icon = b.dataset.k; else delete s.icon;
+  menu.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (multi) {
+      if (!k) setStopIcons(s, []);
+      else { const l = chosen(); setStopIcons(s, l.includes(k) ? l.filter(x => x !== k) : [...l, k]); }
+      save(); render(); showChosen();
+      return;
+    }
+    if (k) s.icon = k; else delete s.icon;
     closeModePicker(); save(); render();
   });
   setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
@@ -2712,7 +2757,7 @@ function stopCard(s, num, ds, color){
     <div class="stop">
       <div class="stop-top">
         <span class="handle" title="Ziehen zum Sortieren oder auf einen anderen Tag">${ti('grip-vertical')}</span>
-        <button type="button" class="sicon${s.icon ? ' set' : ''}" title="${s.icon ? esc(STOP_ICONS[s.icon]?.label || '') + ' – Symbol ändern' : 'Symbol wählen (Museum, Supermarkt …)'}" aria-label="Symbol wählen">${ti(stopIcon(s) || 'category-plus')}</button>
+        <button type="button" class="sicon${stopIcons(s).length ? ' set' : ''}${stopIcons(s).length > 1 ? ' multi' : ''}" title="${stopIcons(s).length ? esc(stopIcons(s).map(k => STOP_ICONS[k].label).join(', ')) + ' – Symbole ändern' : 'Symbole wählen (Museum, Schrein, Gullideckel …)'}" aria-label="Symbole wählen">${stopIcons(s).length ? stopIcons(s).slice(0, 3).map(k => ti(STOP_ICONS[k].icon)).join('') + (stopIcons(s).length > 3 ? `<em>+${stopIcons(s).length - 3}</em>` : '') : ti('category-plus')}</button>
         <span class="num">${num ?? '☆'}</span>
         <input class="name" value="${esc(s.name)}" aria-label="Name">
         <button class="del" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>
@@ -2741,7 +2786,7 @@ function stopCard(s, num, ds, color){
   wrap.querySelector('.name').onchange = e => { s.name = e.target.value; if (!s.local) { delete s.trans; delete s.localMt; } save(); render(); };
   wrap.querySelector('.nbtn').onclick = () => openNote(s);
   wrap.querySelector('.hbtn').onclick = () => openHours(s);
-  wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, s);
+  wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, s, { multi: true });
   // Hervorheben auf der Karte: Maus darüber (PC) bzw. Antippen der Karte (Handy)
   const card = wrap.querySelector('.stop');
   card.addEventListener('mouseenter', () => highlightStop(s.id, true));
@@ -5422,15 +5467,33 @@ $('#idForm').onsubmit = e => {
 };
 
 // ---------- Sammlung: Gullideckel-Karten, Stempel, Goshuin … ----------
+const COLLECT_GROUPS = { japan: 'Japan', stamp: 'Stempel', keep: 'Andenken' };
 const COLLECT_KINDS = {
-  manholecard: { label: 'Gullideckel-Karte', icon: 'cards' },
-  manhole:     { label: 'Gullideckel (Foto)', icon: 'circle-dot' },
-  pokefuta:    { label: 'Poké-Deckel',        icon: 'pokeball' },
-  ekistamp:    { label: 'Eki-Stempel',        icon: 'train' },
-  goshuin:     { label: 'Goshuin',            icon: 'torii' },
-  stamp:       { label: 'Stempel',            icon: 'rubber-stamp' },
-  other:       { label: 'Sonstiges',          icon: 'star' }
+  manholecard: { g: 'japan', label: 'Gullideckel-Karte', icon: 'cards' },
+  manhole:     { g: 'japan', label: 'Gullideckel (Foto)', icon: 'circle-dot' },
+  pokefuta:    { g: 'japan', label: 'Poké-Deckel',        icon: 'pokeball' },
+  ekistamp:    { g: 'japan', label: 'Eki-Stempel',        icon: 'train' },
+  goshuin:     { g: 'japan', label: 'Goshuin',            icon: 'torii' },
+  castlestamp: { g: 'japan', label: 'Burgen-Stempel',     icon: 'building-castle' },
+  roadstation: { g: 'japan', label: 'Michi-no-Eki-Stempel', icon: 'road' },
+  damcard:     { g: 'japan', label: 'Damm-Karte',         icon: 'droplet' },
+  omamori:     { g: 'japan', label: 'Omamori',            icon: 'heart' },
+  stamp:       { g: 'stamp', label: 'Stempel',            icon: 'rubber-stamp' },
+  hikestamp:   { g: 'stamp', label: 'Wanderstempel',      icon: 'trekking' },
+  passstamp:   { g: 'stamp', label: 'Pass-Stempel',       icon: 'id' },
+  pin:         { g: 'keep',  label: 'Anstecker / Pin',    icon: 'pin' },
+  magnet:      { g: 'keep',  label: 'Magnet',             icon: 'magnet' },
+  postcard:    { g: 'keep',  label: 'Postkarte',          icon: 'mail' },
+  coin:        { g: 'keep',  label: 'Münze / Medaille',   icon: 'coin' },
+  patch:       { g: 'keep',  label: 'Aufnäher',           icon: 'badge' },
+  sticker:     { g: 'keep',  label: 'Sticker',            icon: 'sticker' },
+  ticket:      { g: 'keep',  label: 'Eintrittskarte',     icon: 'ticket' },
+  polaroid:    { g: 'keep',  label: 'Sofortbild',         icon: 'polaroid' },
+  other:       { g: 'keep',  label: 'Sonstiges',          icon: 'star' }
 };
+// Stopp-Symbol → passende Sammel-Art (für „Aus dem Reiseplan“)
+const STOP_TO_COLLECT = { shrine: 'goshuin', temple: 'goshuin', station: 'ekistamp', info: 'manholecard', castle: 'castlestamp', stampspot: 'stamp' };
+const collectKindOf = k => COLLECT_KINDS[k] && k !== 'other' && k !== 'ticket' ? k : STOP_TO_COLLECT[k] || null;
 const colIcon = c => COLLECT_KINDS[c.kind]?.icon || 'star';
 let colView = 'list', colFilter = '';
 const colLayer = L.layerGroup().addTo(map);
@@ -5511,7 +5574,8 @@ document.querySelectorAll('.col-views button').forEach(b => b.onclick = () => { 
 // Dialog
 let colEdit = null, colKind = 'manholecard', colLoc = null, colPhoto = null, colPhotoNew = null;
 function renderColKinds(){
-  $('#colKinds').innerHTML = Object.entries(COLLECT_KINDS).map(([k, v]) => `<button type="button" role="radio" aria-checked="${colKind === k}" data-k="${k}" class="${colKind === k ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('');
+  $('#colKinds').innerHTML = Object.entries(COLLECT_GROUPS).map(([g, gl]) => `<div class="kind-g">${gl}</div>` + Object.entries(COLLECT_KINDS).filter(([, v]) => v.g === g).map(([k, v]) =>
+    `<button type="button" role="radio" aria-checked="${colKind === k}" data-k="${k}" class="${colKind === k ? 'on' : ''}">${ti(v.icon)}<span>${v.label}</span></button>`).join('')).join('');
   $('#colKinds').querySelectorAll('button').forEach(b => b.onclick = () => { colKind = b.dataset.k; renderColKinds(); });
 }
 function setColLoc(loc, label){
@@ -5612,15 +5676,16 @@ $('#colDel').onclick = () => {
 };
 // Vorschläge aus dem Reiseplan: Gullideckel, Schreine/Tempel (Goshuin), Bahnhöfe (Eki-Stempel), Touristen-Info (Karten)
 $('#colFromPlan').onclick = () => {
-  const map2 = { manhole: 'manhole', shrine: 'goshuin', temple: 'goshuin', station: 'ekistamp', info: 'manholecard' };
+
   let n = 0;
   for (const s of state.stops) {
-    const k = map2[s.icon]; if (!k) continue;
-    if (state.collect.some(c => c.stopId === s.id && c.kind === k)) continue;
-    state.collect.push({ id: uid(), kind: k, name: s.name, lat: s.lat, lon: s.lon, place: s.name, stopId: s.id, done: false, date: '', no: '', note: '' });
-    n++;
+    for (const k of new Set(stopIcons(s).map(collectKindOf).filter(Boolean))) {
+      if (state.collect.some(c => c.stopId === s.id && c.kind === k)) continue;
+      state.collect.push({ id: uid(), kind: k, name: s.name, lat: s.lat, lon: s.lon, place: s.name, stopId: s.id, done: false, date: '', no: '', note: '' });
+      n++;
+    }
   }
-  if (!n) { toast('Keine passenden Stopps gefunden. Tipp: Stopps mit dem Symbol Gullideckel, Schrein, Tempel, Bahnhof oder Touristen-Info werden übernommen.'); return; }
+  if (!n) { toast('Keine passenden Stopps gefunden. Tipp: Stopps mit Symbolen aus der Gruppe „Sammeln“ (z. B. Gullideckel, Goshuin, Eki-Stempel) sowie Schrein, Tempel, Bahnhof, Burg oder Touristen-Info werden übernommen.'); return; }
   save(); renderCollect(); renderCollectMarkers(); updateRail();
   toast(`${n} ${n === 1 ? 'Eintrag' : 'Einträge'} als Ziel übernommen.`);
 };
@@ -6249,7 +6314,7 @@ async function buildPrint(t, parts, withPhotos){
   if (on('plan')) {
     const rows = route.map((s, i) => {
       const d = n ? effDay(s, n) : null, m = i ? MODES[legMode(s)] : null;
-      return `<tr><td class="no" style="--c:${n ? dayColor(d) : COLORS[0]}"><b>${i + 1}</b></td><td>${pIc(STOP_ICONS[s.icon])}<b>${esc(s.name)}</b>${s.local && s.local.toLowerCase() !== s.name.toLowerCase() ? `<div class="note">🌐 Original: ${esc(s.local)}</div>` : s.trans ? `<div class="note">🌐 Deutsch: ${esc(s.trans)}</div>` : s.localMt ? `<div class="note">🌐 ${esc(langName(t.country))}: ${esc(s.localMt)}</div>` : ''}${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.hours?.days && d ? `<div class="note">🕑 ${WD[visitWeekday(s)]} ${dayHoursText(s.hours.days[visitWeekday(s)])}</div>` : ''}</td>
+      return `<tr><td class="no" style="--c:${n ? dayColor(d) : COLORS[0]}"><b>${i + 1}</b></td><td>${stopIcons(s).map(k => pIc(STOP_ICONS[k])).join('')}<b>${esc(s.name)}</b>${s.local && s.local.toLowerCase() !== s.name.toLowerCase() ? `<div class="note">🌐 Original: ${esc(s.local)}</div>` : s.trans ? `<div class="note">🌐 Deutsch: ${esc(s.trans)}</div>` : s.localMt ? `<div class="note">🌐 ${esc(langName(t.country))}: ${esc(s.localMt)}</div>` : ''}${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.hours?.days && d ? `<div class="note">🕑 ${WD[visitWeekday(s)]} ${dayHoursText(s.hours.days[visitWeekday(s)])}</div>` : ''}</td>
         <td>${d ? `Tag ${d}<br><small>${esc(ds[d - 1]?.date || '')}</small>` : '<small>ohne Tag</small>'}</td><td>${m ? `${m.label}<br><small>ca. ${Math.round(kmBetween(route[i - 1], s))} km Luftlinie</small>` : '<small>Start</small>'}</td></tr>`;
     }).join('');
     const ideasOnly = t.stops.filter(s => !route.includes(s));
@@ -6266,7 +6331,7 @@ async function buildPrint(t, parts, withPhotos){
       const fl = (t.flights || []).filter(f => f.date === date);
       inner += `<div class="day"><div class="dh"><span class="dot" style="background:${dayColor(d.i)}"></span><b>Tag ${d.i}</b> · ${new Date(date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}${w ? `<span class="wx">${w.icon} ${esc(w.main)}</span>` : ''}</div>
         <ul>${fl.map(f => `<li>✈ ${esc(flightTitle(f))}${f.dep ? ` · ab ${f.dep}` : ''}${f.arr ? ` · an ${f.arr}` : ''}${f.no ? ` · ${esc(f.no)}` : ''}</li>`).join('')}
-        ${stops.length ? stops.map(s => { const i = route.indexOf(s), m = i ? MODES[legMode(s)] : null; return `<li><span class="box"></span>${m ? `<small>${m.label} →</small> ` : ''}${pIc(STOP_ICONS[s.icon])}<b>${esc(s.name)}</b>${s.hours?.days ? ` <small class="oh">${dayHoursText(s.hours.days[visitWeekday(s)])}</small>` : ''}${s.note ? ` – <i>${esc(s.note)}</i>` : ''}</li>`; }).join('') : '<li class="none">frei</li>'}</ul>
+        ${stops.length ? stops.map(s => { const i = route.indexOf(s), m = i ? MODES[legMode(s)] : null; return `<li><span class="box"></span>${m ? `<small>${m.label} →</small> ` : ''}${stopIcons(s).map(k => pIc(STOP_ICONS[k])).join('')}<b>${esc(s.name)}</b>${s.hours?.days ? ` <small class="oh">${dayHoursText(s.hours.days[visitWeekday(s)])}</small>` : ''}${s.note ? ` – <i>${esc(s.note)}</i>` : ''}</li>`; }).join('') : '<li class="none">frei</li>'}</ul>
         ${d.i < n ? `<div class="night">🌙 ${stay ? `${pIc(STAY_KINDS[stay.kind])}${esc(stay.name)}${stay.addr ? `, ${esc(stay.addr)}` : ''}${stay.booked ? ' (gebucht)' : ' (noch nicht gebucht)'}` : '<b class="miss">noch keine Unterkunft</b>'}</div>` : ''}</div>`;
     }
     body += box('days', inner);
@@ -6385,7 +6450,9 @@ function cleanTrip(t){
       day: Number.isInteger(s.day) && s.day > 0 ? s.day : '',
       ...(MODES[s.mode] ? { mode: s.mode } : {}),
       ...(str(s.wiki, 150).trim() ? { wiki: str(s.wiki, 150).trim() } : {}),
-      ...(STOP_ICONS[s.icon] ? { icon: s.icon } : {}),
+      ...(() => { const l = [...new Set((Array.isArray(s.icons) ? s.icons : []).concat(s.icon ? [s.icon] : []))].filter(k => STOP_ICONS[k]).slice(0, 8);
+        const first = STOP_ICONS[s.icon] ? s.icon : l[0];
+        return l.length ? { icon: first, ...(l.length > 1 ? { icons: [first, ...l.filter(k => k !== first)] } : {}) } : {}; })(),
       ...(str(s.local, 150).trim() ? { local: str(s.local, 150).trim() } : {}),
       ...(typeof s.trans === 'string' ? { trans: str(s.trans, 150) } : {}),
       ...(str(s.localMt, 150).trim() ? { localMt: str(s.localMt, 150).trim() } : {}),

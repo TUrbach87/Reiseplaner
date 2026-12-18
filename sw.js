@@ -1,6 +1,6 @@
 // Service Worker: macht den Reiseplaner installierbar und offline nutzbar.
 // Bei jedem Update: CACHE-Nummer erhöhen (sonst sehen Handys bis zu einen Tag lang die alte Version).
-const CACHE = 'reiseplaner-v37';
+const CACHE = 'reiseplaner-v38';
 const CDN_CACHE = 'reiseplaner-cdn-v1';
 const TILE_CACHE = 'reiseplaner-karten-v1';
 const FILES = [
