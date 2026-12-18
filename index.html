@@ -685,6 +685,49 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .jd-tw textarea{padding-right:44px}
 .mic .ti{font-size:17px}
 #idMic{flex:none;padding:0 10px}
+/* Etappe 4 */
+.hero-time{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.hero-time .ti{color:var(--gold)}
+.hero.has-img .hero-time{text-shadow:0 1px 8px rgba(0,0,0,.7);color:#e6e9f0}
+.day-head .hol{font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(224,80,95,.16);border:1px solid rgba(224,80,95,.5);color:#ff9aa8;white-space:nowrap}
+.day-head .hol.season{background:rgba(255,190,80,.14);border-color:rgba(255,190,80,.5);color:#ffd27a}
+.day-head .hol:empty{display:none}
+.sun-line{font-size:11.5px;color:var(--faint);margin:-2px 0 6px 4px;display:flex;gap:10px}
+.sun-line .ti{font-size:13px;color:#ffbe50}
+.planb{margin-left:auto;font-size:11px;padding:3px 9px;border-radius:999px;border-color:rgba(120,170,255,.55);color:#9cc2ff;background:rgba(80,130,255,.1)}
+.planb-pick{flex-direction:column;width:min(320px,94vw);gap:4px!important;padding:8px!important;max-height:60vh;overflow-y:auto}
+.planb-pick .wp-h{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:2px 4px}
+.planb-pick .pb{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;background:var(--card2)}
+.planb-pick .pb .ti{color:var(--gold);font-size:18px}
+.planb-pick .pb span{flex:1;min-width:0;font-size:13px}
+.planb-pick .pb small{display:block;color:var(--faint);font-size:11px}
+.planb-pick .pb button{flex:none!important;min-width:0!important;flex-direction:row!important;padding:4px 9px!important;font-size:11.5px!important;border-radius:999px}
+.planb-pick .none{font-size:12.5px;color:var(--faint);padding:6px}
+.bud-today{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.bud-today .bt-row{display:flex;justify-content:space-between;gap:10px}
+.bud-today .bt-bar{height:6px;border-radius:3px;background:var(--line);margin:6px 0;overflow:hidden}
+.bud-today .bt-bar i{display:block;height:100%;background:#47b56c}
+.bud-today .bt-bar i.over{background:#e0505f}
+.bud-today small{color:var(--faint)}
+.hol-it,.tip-it{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;font-size:13px;line-height:1.45}
+.hol-it .ti,.tip-it .ti{color:var(--gold);font-size:18px;flex:none;margin-top:1px}
+.hol-it b{font-weight:600}
+.hol-it small,.tip-it small{display:block;color:var(--faint);font-size:11.5px}
+.hol-it.season{border-color:rgba(255,190,80,.45)}
+.tz-row{display:flex;gap:8px}
+.tz-c{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.tz-c b{display:block;font-size:24px;font-variant-numeric:tabular-nums;color:var(--head)}
+.tz-c small{font-size:11px;color:var(--faint)}
+.tz-tips{margin-top:8px;font-size:13px;line-height:1.5;color:var(--muted)}
+.tz-tips li{margin:3px 0}
+.calc-pick{flex-direction:column;width:min(300px,94vw);gap:8px!important;padding:10px!important}
+.calc-pick .wp-h{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.calc-pick .cr{display:flex;align-items:center;gap:8px}
+.calc-pick .cr input{font-size:20px;padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums}
+.calc-pick .cr b{width:44px;flex:none;font-size:14px;color:var(--gold2)}
+.calc-pick .quick{display:flex;flex-wrap:wrap;gap:4px}
+.calc-pick .quick button{flex:none!important;min-width:0!important;flex-direction:row!important;padding:4px 9px!important;font-size:12px!important;border-radius:999px}
+.calc-pick small{color:var(--faint);font-size:11px}
 /* Punkte unter der Wischreihe (nur Handy) */
 .tile-dots{display:none}
 .tile-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:transparent;transition:background .2s,transform .2s}
@@ -1321,11 +1364,13 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       <span class="hero-acts">
         <button class="back hb" id="playBtn" title="Reise als Film abspielen"><i class="ti ti-player-play" aria-hidden="true"></i><span>Film</span></button>
         <button class="back hb" id="calBtn" title="Reise in den Kalender übertragen"><i class="ti ti-calendar-plus" aria-hidden="true"></i><span>Kalender</span></button>
+        <button class="back hb" id="calcBtn" title="Geld umrechnen"><i class="ti ti-calculator" aria-hidden="true"></i><span>Rechner</span></button>
         <button class="back hb" id="editTrip" title="Reise bearbeiten (Name, Land, Zeitraum, Titelbild)"><i class="ti ti-pencil" aria-hidden="true"></i><span>Bearbeiten</span></button>
       </span>
     </div>
     <h1 id="hCountry">Reise</h1>
     <div class="dates" id="hDates"></div>
+    <div class="hero-time" id="heroTime" hidden></div>
     <div class="credit-line hero-credit" id="heroCredit"></div>
     <div class="stats">
       <div class="stat"><b id="stDays">–</b><span>Tage</span></div>
@@ -1500,6 +1545,18 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <div class="dl-add"><input id="dlTitle" maxlength="80" placeholder="Eigene Frist, z. B. Ghibli-Museum-Tickets kaufen"><input type="date" id="dlDate"><button type="button" class="primary" id="dlAdd" aria-label="Frist hinzufügen"><i class="ti ti-plus" aria-hidden="true"></i></button></div>
     <div class="dl-tools"><button type="button" id="dlIcs"><i class="ti ti-calendar-down" aria-hidden="true"></i>Als Kalender-Datei</button><button type="button" id="dlGcal"><i class="ti ti-brand-google" aria-hidden="true"></i>In Google Kalender</button></div>
   </section>
+  <section data-pane="info" id="holSec">
+    <div class="sec-title"><span>Feiertage &amp; Hochsaison</span><span id="holSum"></span></div>
+    <div id="holList"></div>
+  </section>
+  <section data-pane="info" id="tzSec">
+    <div class="sec-title"><span>Zeit &amp; Jetlag</span><span id="tzSum"></span></div>
+    <div id="tzBox"></div>
+  </section>
+  <section data-pane="info" id="tipSec">
+    <div class="sec-title"><span>Landestipps</span><span id="tipCountry"></span></div>
+    <div id="tipList"></div>
+  </section>
   <section data-pane="info" id="sosSec">
     <div class="sec-title"><span>Notfall</span><span id="sosCountry"></span></div>
     <div class="sos-nums" id="sosNums"></div>
@@ -1580,8 +1637,10 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <div class="grid2" style="margin-top:0">
       <div><label for="budTotal">Budget gesamt (€)</label><input id="budTotal" inputmode="decimal" placeholder="z. B. 2500"></div>
       <div><label for="budPeople">Reisende</label><input id="budPeople" type="number" min="1" max="20" placeholder="1"></div>
+      <div><label for="budDaily">Tageslimit vor Ort (€)</label><input id="budDaily" inputmode="decimal" placeholder="z. B. 80"></div>
     </div>
     <div class="bud-stats" id="budStats"></div>
+    <div class="bud-today" id="budToday" hidden></div>
     <div class="bud-cats" id="budCats"></div>
     <div class="bud-list" id="budList"></div>
     <div class="bud-add">
@@ -1912,6 +1971,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       </div>
       <div class="dlg-bar dlg-extra" id="dlgExtra">
         <button type="button" id="dlgExport" title="Nur diese Reise als Datei speichern, z. B. zum Weitergeben"><i class="ti ti-share" aria-hidden="true"></i>Exportieren</button>
+        <button type="button" id="dlgCopy" title="Neue Reise auf Basis dieser anlegen (z. B. nächstes Jahr)"><i class="ti ti-copy" aria-hidden="true"></i>Kopieren</button>
         <span class="sp"></span>
         <button type="button" class="danger-btn" id="dlgDelete"><i class="ti ti-trash" aria-hidden="true"></i>Reise löschen</button>
       </div>
@@ -2883,6 +2943,7 @@ function render(){
       const nav = gmapsUrl(navList);
       box.innerHTML = `<div class="day-head">
           <button class="day-title" title="Als Ziel für neue Orte wählen"><span class="dot"></span><span class="dn">${esc(g.title)}</span><span class="dd">${esc(g.sub)}</span></button>
+          ${!g.ideas && state.start ? `<span class="hol" data-date="${addDaysIso(state.start, g.key - 1)}"></span>` : ''}
           <span class="daystats" data-day="${g.key}">${g.stops.length ? g.stops.length + (g.stops.length === 1 ? ' Stopp' : ' Stopps') : ''}</span>
           ${!g.ideas && g.stops.length ? `<button class="dstart" type="button" data-day="${g.key}" title="Startzeit des Tages">${ti('sun')}<span>${dayStart(g.key)}</span></button>` : ''}
           ${!g.ideas && g.stops.length > 2 ? `<button class="opt-btn" type="button" title="Reihenfolge der Stopps dieses Tages optimieren (kürzester Weg)" aria-label="Route optimieren">${ti('route')}</button>` : ''}
@@ -2898,7 +2959,7 @@ function render(){
         if (g.stops.length) map.fitBounds(L.latLngBounds(g.stops.map(s => [s.lat, s.lon])).pad(0.3), fitOpts(14));
       };
       if (!g.ideas) {
-        box.insertAdjacentHTML('beforeend', `<div class="day-wx" data-day="${g.key}"></div>`);
+        box.insertAdjacentHTML('beforeend', `<div class="day-wx" data-day="${g.key}"></div>${sunLine(g.key)}`);
         const line = dayStayLine(g.key, n); if (line) box.appendChild(line);
       }
     }
@@ -4002,6 +4063,7 @@ function renderBudget(){
   });
   renderBudgetCurrencies();
   renderSplit();
+  renderBudgetDaily();
 }
 
 $('#budTotal').onchange = e => { const v = parsePrice(e.target.value); budgetOf(state).total = v != null && v > 0 ? v : null; save(); renderBudget(); };
@@ -5248,7 +5310,8 @@ function renderWeather(){
     if (!e) { el.innerHTML = p ? `<span class="wx-sub">${ti('cloud')} Wetter wird geladen …</span>` : ''; return; }
     const w = wxText(e);
     el.title = w.tip + (p.name ? ` – ${p.name}` : '');
-    el.innerHTML = `<span class="wx-ic">${w.icon}</span><span class="wx-main">${w.main}</span><span class="wx-sub">${w.sub}</span>`;
+    el.innerHTML = `<span class="wx-ic">${w.icon}</span><span class="wx-main">${w.main}</span><span class="wx-sub">${w.sub}</span>${isRainy(e) ? `<button type="button" class="planb" title="Ideen für drinnen">☔ Plan B</button>` : ''}`;
+    el.querySelector('.planb')?.addEventListener('click', ev => { ev.stopPropagation(); openPlanB(ev.currentTarget, i); });
   });
 }
 // für die Packliste: Wird es irgendwo nass, heiß oder kalt?
@@ -6645,7 +6708,8 @@ $('#colFromPlan').onclick = () => {
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); renderDeadlines(); if (curPane === 'info') renderInfo(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); renderDeadlines(); if (curPane === 'info') renderInfo(); renderTime(); renderBudgetDaily();
+      if (state.start && state.end) { const tr = state; Promise.all([...new Set([state.start.slice(0, 4), state.end.slice(0, 4)])].map(y => loadHolidays(state.country, y))).then(() => { if (state === tr) updateHolChips(); }); } setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
 }
 
 // ---------- Heute-Ansicht (während der Reise) ----------
@@ -6685,6 +6749,9 @@ function renderToday(){
         <button type="button" class="td-show">${ti('focus-2', 'Karte')}</button>
       </div></div>`
     : `<div class="td-next"><div class="td-lbl">${stops.length ? `Alle ${stops.length} Stopps geschafft 🎉` : 'Für heute ist nichts geplant.'}</div></div>`}
+    ${(() => { const pl = p || next; if (!pl || pl.lat == null) return ''; const st = sunTimes(pl.lat, pl.lon, date), tz = tzFor(), f = d => d ? d.toLocaleTimeString('de-DE', { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit' }) : '–';
+      const b = state.budget || {}, sp = (b.items || []).filter(x => x.date === date).reduce((a, x) => a + (x.eur || 0), 0);
+      return `<div class="td-stay">${ti('sunrise')} ${f(st.rise)} · ${ti('sunset-2')} ${f(st.set)}${b.daily ? ` &nbsp;·&nbsp; ${ti('wallet')} heute ${fmtEur(sp)} von ${fmtEur(b.daily)}` : ''}</div>`; })()}
     ${stay ? `<div class="td-stay">${ti(stayIcon(stay))} Heute Nacht: <b>${esc(stay.name)}</b>${stay.lat != null ? ` <a target="_blank" rel="noopener" href="${navUrl(stay, 'walk')}">${ti('navigation')}</a>` : ''}</div>` : (i < n ? `<div class="td-stay no">${ti('alert-triangle')} Für heute Nacht ist noch keine Unterkunft eingetragen.</div>` : '')}
     ${stops.some(s => s.visited) ? `<button type="button" class="td-reset">Häkchen „war da“ zurücksetzen</button>` : ''}`;
   if (next) {
@@ -7039,7 +7106,7 @@ async function renderSafe(){
   };
 }
 
-function renderInfo(){ if (!state) return; renderDeadlines(); renderSos(); renderPhrases(); renderSafe(); }
+function renderInfo(){ if (!state) return; renderDeadlines(); renderHolidays(); renderTz(); renderTips(); renderSos(); renderPhrases(); renderSafe(); }
 
 // ---------- Google-Maps-Links (teilen oder in die Suche einfügen) ----------
 // Lange Links enthalten Koordinaten/Ortsnamen; Kurzlinks (maps.app.goo.gl) lassen sich ohne Server nicht auflösen –
@@ -7086,6 +7153,295 @@ function dictate(btn, insert){
 }
 const micBtn = (title = 'Diktieren') => `<button type="button" class="mic" title="${title}" aria-label="${title}">${ti('microphone')}</button>`;
 const appendTo = el => txt => { const v = el.value; el.value = v + (v && !/\s$/.test(v) ? ' ' : '') + txt; el.dispatchEvent(new Event('input', { bubbles: true })); };
+
+// ---------- Zeitzone, Ortszeit, Jetlag ----------
+const COUNTRY_TZ = { JP: 'Asia/Tokyo', IT: 'Europe/Rome', FR: 'Europe/Paris', ES: 'Europe/Madrid', PT: 'Europe/Lisbon', GR: 'Europe/Athens', TR: 'Europe/Istanbul', GB: 'Europe/London', IE: 'Europe/Dublin',
+  NL: 'Europe/Amsterdam', BE: 'Europe/Brussels', AT: 'Europe/Vienna', CH: 'Europe/Zurich', DE: 'Europe/Berlin', HR: 'Europe/Zagreb', SI: 'Europe/Ljubljana', CZ: 'Europe/Prague', PL: 'Europe/Warsaw', HU: 'Europe/Budapest',
+  DK: 'Europe/Copenhagen', SE: 'Europe/Stockholm', NO: 'Europe/Oslo', FI: 'Europe/Helsinki', IS: 'Atlantic/Reykjavik', MT: 'Europe/Malta', CY: 'Asia/Nicosia', EE: 'Europe/Tallinn', LV: 'Europe/Riga', LT: 'Europe/Vilnius',
+  RO: 'Europe/Bucharest', BG: 'Europe/Sofia', ME: 'Europe/Podgorica', AL: 'Europe/Tirane', TH: 'Asia/Bangkok', VN: 'Asia/Ho_Chi_Minh', KH: 'Asia/Phnom_Penh', LA: 'Asia/Vientiane', CN: 'Asia/Shanghai', HK: 'Asia/Hong_Kong',
+  KR: 'Asia/Seoul', TW: 'Asia/Taipei', SG: 'Asia/Singapore', MY: 'Asia/Kuala_Lumpur', PH: 'Asia/Manila', IN: 'Asia/Kolkata', LK: 'Asia/Colombo', NP: 'Asia/Kathmandu', MV: 'Indian/Maldives', AE: 'Asia/Dubai', QA: 'Asia/Qatar',
+  OM: 'Asia/Muscat', JO: 'Asia/Amman', IL: 'Asia/Jerusalem', EG: 'Africa/Cairo', MA: 'Africa/Casablanca', TN: 'Africa/Tunis', ZA: 'Africa/Johannesburg', NA: 'Africa/Windhoek', KE: 'Africa/Nairobi', TZ: 'Africa/Dar_es_Salaam',
+  MU: 'Indian/Mauritius', SC: 'Indian/Mahe', NZ: 'Pacific/Auckland', CU: 'America/Havana', DO: 'America/Santo_Domingo', CR: 'America/Costa_Rica', AR: 'America/Argentina/Buenos_Aires', CL: 'America/Santiago',
+  PE: 'America/Lima', CO: 'America/Bogota', JM: 'America/Jamaica', BS: 'America/Nassau', RU: 'Europe/Moscow' };
+function tzFor(t = state){
+  const p = tripPoint(t) || {}, lon = p.lon, lat = p.lat, cc = t.country;
+  if (lon != null) {
+    if (cc === 'US') return lat < 25 && lon < -150 ? 'Pacific/Honolulu' : lat > 52 ? 'America/Anchorage' : lon > -87.5 ? 'America/New_York' : lon > -101 ? 'America/Chicago' : lon > -115 ? 'America/Denver' : 'America/Los_Angeles';
+    if (cc === 'CA') return lon > -66 ? 'America/Halifax' : lon > -90 ? 'America/Toronto' : lon > -102 ? 'America/Winnipeg' : lon > -115 ? 'America/Edmonton' : 'America/Vancouver';
+    if (cc === 'AU') return lon > 140 ? (lat > -29 ? 'Australia/Brisbane' : 'Australia/Sydney') : lon > 129 ? (lat > -26 ? 'Australia/Darwin' : 'Australia/Adelaide') : 'Australia/Perth';
+    if (cc === 'BR') return lon < -60 ? 'America/Manaus' : 'America/Sao_Paulo';
+    if (cc === 'MX') return lon > -88 ? 'America/Cancun' : lon < -105 ? 'America/Mazatlan' : 'America/Mexico_City';
+    if (cc === 'ID') return lon < 115 ? 'Asia/Jakarta' : lon < 128 ? 'Asia/Makassar' : 'Asia/Jayapura';
+    if (cc === 'ES' && lon < -13) return 'Atlantic/Canary';
+    if (cc === 'PT' && lon < -20) return 'Atlantic/Azores';
+  }
+  return COUNTRY_TZ[cc] || null;
+}
+const tzOffset = (tz, d = new Date()) => { try { return Math.round((new Date(d.toLocaleString('en-US', { timeZone: tz })) - new Date(d.toLocaleString('en-US', { timeZone: 'UTC' }))) / 60000); } catch { return null; } };
+const homeTz = () => { let h = localStorage.getItem('reiseplaner.homeTz'); if (!h) { h = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin'; if (!trips.some(t => tripDayToday(t))) localStorage.setItem('reiseplaner.homeTz', h); } return h; };
+const clockIn = (tz, d = new Date()) => d.toLocaleTimeString('de-DE', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+const fmtDiff = m => { const s = m >= 0 ? '+' : '−', a = Math.abs(m); return `${s}${Math.floor(a / 60)}${a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''} h`; };
+function renderTime(){
+  const el = $('#heroTime'), tz = state && tzFor();
+  if (!tz) { el.hidden = true; return; }
+  const ref = state.start ? new Date(state.start + 'T12:00Z') : new Date();
+  const diff = tzOffset(tz, ref) - tzOffset(homeTz(), ref);
+  el.hidden = !diff && !tripDayToday(state);
+  el.innerHTML = `<span>${ti('clock')} Ortszeit ${clockIn(tz)}</span>${diff ? `<span>${ti('arrows-diff')} ${fmtDiff(diff)} zu daheim</span>` : ''}`;
+}
+setInterval(() => { if (state && $('#home').hidden) renderTime(); }, 60000);
+function renderTz(){
+  const tz = tzFor(), box = $('#tzBox');
+  if (!tz) { $('#tzSum').textContent = ''; box.innerHTML = '<div class="pane-empty">Für dieses Land kenne ich die Zeitzone nicht.</div>'; return; }
+  const ref = state.start ? new Date(state.start + 'T12:00Z') : new Date(), h = homeTz();
+  const diff = tzOffset(tz, ref) - tzOffset(h, ref), hrs = Math.abs(diff) / 60;
+  $('#tzSum').textContent = diff ? fmtDiff(diff) : 'gleiche Zeit';
+  const tips = hrs < 3 ? ['Kaum Zeitunterschied – Jetlag spielt keine Rolle.'] : diff > 0 ? [
+    'Richtung Osten (die Uhr geht vor) ist Jetlag meist stärker.',
+    'Schon 2–3 Tage vorher jeden Tag 1 Stunde früher ins Bett gehen.',
+    'Im Flugzeug die Uhr gleich auf Ortszeit stellen und dann schlafen, wenn dort Nacht ist.',
+    'Am Ankunftstag morgens viel Tageslicht, abends wenig Bildschirm – und bis zum Abend durchhalten.',
+    `Faustregel: etwa ${Math.ceil(hrs * .8)} Tage, bis sich der Körper ganz umgestellt hat – plane die ersten Tage locker.`]
+    : ['Richtung Westen (die Uhr geht nach) fällt die Umstellung meist leichter.',
+    'Am Ankunftstag so lange wie möglich wach bleiben, nachmittags Sonne tanken.',
+    'Frühes Aufwachen in den ersten Nächten ist normal – für Sonnenaufgangs-Fotos nutzen!',
+    `Ungefähr ${Math.ceil(hrs * .6)} Tage bis zur vollen Umstellung.`];
+  box.innerHTML = `<div class="tz-row"><div class="tz-c"><small>Ortszeit</small><b>${clockIn(tz)}</b><small>${esc(tz.split('/').pop().replace(/_/g, ' '))}</small></div><div class="tz-c"><small>Daheim</small><b>${clockIn(h)}</b><small>${esc(h.split('/').pop().replace(/_/g, ' '))}</small></div></div>
+    <ul class="tz-tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+
+// ---------- Sonnenaufgang und -untergang (ohne Internet berechnet, NOAA-Näherung) ----------
+function sunTimes(lat, lon, iso){
+  const d = new Date(iso + 'T12:00Z'), N = Math.floor((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5);
+  const rad = Math.PI / 180, lh = lon / 15;
+  const calc = rise => {
+    const t = N + ((rise ? 6 : 18) - lh) / 24, M = .9856 * t - 3.289;
+    let L = (M + 1.916 * Math.sin(M * rad) + .020 * Math.sin(2 * M * rad) + 282.634) % 360; if (L < 0) L += 360;
+    let RA = Math.atan(.91764 * Math.tan(L * rad)) / rad; RA = (RA + 360) % 360;
+    RA = (RA + Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90) / 15;
+    const sinD = .39782 * Math.sin(L * rad), cosD = Math.cos(Math.asin(sinD));
+    const cosH = (Math.cos(90.833 * rad) - sinD * Math.sin(lat * rad)) / (cosD * Math.cos(lat * rad));
+    if (cosH > 1 || cosH < -1) return null;
+    const H = (rise ? 360 - Math.acos(cosH) / rad : Math.acos(cosH) / rad) / 15;
+    let UT = (H + RA - .06571 * t - 6.622 - lh) % 24; if (UT < 0) UT += 24;
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) + UT * 3600000);
+  };
+  return { rise: calc(true), set: calc(false) };
+}
+function sunLine(i){
+  const n = days().length, p = dayPlace(i, n), tz = tzFor(); if (!p || p.lat == null) return '';
+  const st = sunTimes(p.lat, p.lon, addDaysIso(state.start, i - 1));
+  const f = d => d ? d.toLocaleTimeString('de-DE', { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit' }) : '–';
+  return `<div class="sun-line"><span>${ti('sunrise')} ${f(st.rise)}</span><span>${ti('sunset-2')} ${f(st.set)}</span></div>`;
+}
+
+// ---------- Feiertage & Hochsaison ----------
+// Feiertage: date.nager.at (kostenlos, ohne Schlüssel), gespeichert. Dazu bekannte Reise-Hochsaisons.
+const SEASONS = {
+  JP: [['04-29', '05-05', 'Golden Week', 'Ganz Japan hat frei – Züge und Unterkünfte voll und teurer, Sehenswürdigkeiten überlaufen. Früh buchen!'], ['08-13', '08-16', 'Obon', 'Viele Japaner reisen zu ihren Familien – Züge sehr voll.'], ['12-29', '01-03', 'Neujahrsfeiertage', 'Viele Geschäfte, Museen und Restaurants geschlossen; Schreine sehr voll.'], ['03-20', '04-15', 'Kirschblüte (ungefähr)', 'Wunderschön, aber Hochsaison – Unterkünfte früh buchen.']],
+  CN: [['10-01', '10-07', 'Goldene Woche', 'Nationalfeiertag – riesige Reiseströme, Sehenswürdigkeiten überfüllt.']],
+  IT: [['08-10', '08-20', 'Ferragosto', 'Rund um den 15. August machen viele Läden in den Städten zu, Strände sind voll.']],
+  FR: [['07-14', '07-14', 'Nationalfeiertag', 'Feuerwerke, Paraden – manches geschlossen.'], ['08-01', '08-31', 'Hauptferienzeit', 'Küsten voll, in Paris haben kleine Läden teils zu.']],
+  ES: [['08-01', '08-31', 'Hauptferienzeit', 'Küsten und Inseln voll, Städte teils ruhiger.']],
+  TH: [['04-13', '04-15', 'Songkran', 'Thailändisches Neujahr: riesige Wasserschlachten – Handy wasserdicht verpacken!']],
+  KR: [['09-15', '09-18', 'Chuseok (ungefähr)', 'Erntedankfest – viele reisen, manches geschlossen.']],
+  US: [['11-25', '11-28', 'Thanksgiving (ungefähr)', 'Flüge und Straßen voll.']]
+};
+const HOL_KEY = 'reiseplaner.holidays', holCache = readJson(HOL_KEY, {}), holBusy = new Set();
+async function loadHolidays(cc, year){
+  const k = cc + '-' + year;
+  if (holCache[k] || holBusy.has(k) || !navigator.onLine) return holCache[k];
+  holBusy.add(k);
+  try {
+    const r = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${cc}`);
+    holCache[k] = r.ok ? (await r.json()).map(h => ({ date: h.date, local: h.localName, name: h.name })) : [];
+    try { localStorage.setItem(HOL_KEY, JSON.stringify(holCache)); } catch {}
+  } catch {} finally { holBusy.delete(k); }
+  return holCache[k];
+}
+function tripHolidays(t = state){
+  if (!t.start || !t.end) return [];
+  const out = [], years = [...new Set([t.start.slice(0, 4), t.end.slice(0, 4)])];
+  years.forEach(y => (holCache[t.country + '-' + y] || []).forEach(h => { if (h.date >= t.start && h.date <= t.end) out.push({ ...h, kind: 'hol' }); }));
+  (SEASONS[t.country] || []).forEach(([a, b, name, tip]) => {
+    for (let d = t.start; d <= t.end; d = addDaysIso(d, 1)) {
+      const md = d.slice(5), inside = a <= b ? md >= a && md <= b : md >= a || md <= b;
+      if (inside) out.push({ date: d, name, tip, kind: 'season' });
+    }
+  });
+  return out;
+}
+async function renderHolidays(){
+  if (!state?.start || !state?.end) { $('#holList').innerHTML = '<div class="pane-empty">Trag den Reisezeitraum ein.</div>'; $('#holSum').textContent = ''; return; }
+  const trip = state;
+  await Promise.all([...new Set([state.start.slice(0, 4), state.end.slice(0, 4)])].map(y => loadHolidays(state.country, y)));
+  if (state !== trip) return;
+  const list = tripHolidays(), hols = list.filter(x => x.kind === 'hol');
+  const seasons = Object.values(list.filter(x => x.kind === 'season').reduce((m, x) => { (m[x.name] ||= { ...x, from: x.date, to: x.date }).to = x.date; return m; }, {}));
+  $('#holSum').textContent = hols.length + seasons.length ? `${hols.length} Feiertage${seasons.length ? ' · Hochsaison' : ''}` : 'keine';
+  $('#holList').innerHTML = !hols.length && !seasons.length ? '<div class="pane-empty">Während deiner Reise sind keine Feiertage – prima!</div>'
+    : seasons.map(x => `<div class="hol-it season">${ti('alert-triangle')}<div><b>${esc(x.name)}</b> · ${dm(x.from)}${x.to !== x.from ? '–' + dm(x.to) : ''}<small>${esc(x.tip)}</small></div></div>`).join('')
+    + hols.map(h => `<div class="hol-it">${ti('flag')}<div><b data-tr-en="${esc(h.name)}">${esc(h.name)}</b> · ${wd(h.date)} ${dm(h.date)}<small>${esc(h.local)} – Banken, Behörden und manche Läden zu, Ausflugsziele voller</small></div></div>`).join('');
+  $('#holList').querySelectorAll('[data-tr-en]').forEach(async b => { const t = await translateText(b.dataset.trEn, 'en', 'de'); if (t && b.isConnected) b.textContent = t; });
+  updateHolChips();
+}
+function updateHolChips(){
+  if (!state) return;
+  const list = tripHolidays();
+  document.querySelectorAll('.day-head .hol[data-date]').forEach(el => {
+    const h = list.filter(x => x.date === el.dataset.date), hol = h.find(x => x.kind === 'hol'), se = h.find(x => x.kind === 'season');
+    el.className = 'hol' + (hol ? '' : se ? ' season' : '');
+    el.textContent = hol ? '🎌 Feiertag' : se ? se.name : '';
+    el.title = h.map(x => x.name + (x.tip ? ' – ' + x.tip : '')).join(' · ');
+  });
+}
+
+// ---------- Plan B bei Regen ----------
+const INDOOR = new Set(['museum', 'temple', 'shrine', 'church', 'castle', 'mall', 'shop', 'market', 'bazaar', 'anime', 'records', 'books', 'souvenir', 'restaurant', 'ramen', 'sushi', 'pizza', 'cafe', 'bakery', 'sweets', 'beer', 'bar', 'onsen', 'arcade', 'karaoke', 'theater', 'concert', 'cinema', 'planetarium', 'animalcafe', 'manholecard', 'goshuin', 'stampspot']);
+const isRainy = e => !e ? false : e.kind === 'climate' ? e.rainy * 2 > e.years : (e.pop ?? 0) >= 60 || (e.rain ?? 0) >= 3 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(e.code);
+function openPlanB(btn, i){
+  closeModePicker();
+  const n = days().length, p = dayPlace(i, n) || state.stops[0];
+  const cand = [
+    ...(state.ideas || []).filter(x => x.lat != null && !x.done && INDOOR.has(x.icon)).map(x => ({ o: x, kind: 'idea', from: 'Merkliste', icon: STOP_ICONS[x.icon].icon })),
+    ...state.stops.filter(s => effDay(s, n) !== i && stopIcons(s).some(k => INDOOR.has(k))).map(s => ({ o: s, kind: 'stop', from: effDay(s, n) ? `von Tag ${effDay(s, n)}` : 'ohne Tag', icon: stopIcon(s) }))
+  ].map(c => ({ ...c, d: p ? airDist(p, c.o) : 0 })).sort((a, b) => a.d - b.d).slice(0, 10);
+  const menu = document.createElement('div');
+  menu.className = 'mode-pick planb-pick'; menu.id = 'modePick';
+  menu.innerHTML = `<div class="wp-h">☔ Regen an Tag ${i} – Ideen für drinnen</div>` + (cand.length ? cand.map((c, k) => `<div class="pb">${ti(c.icon)}<span>${esc(c.o.name)}<small>${esc(c.from)} · ${c.d < 1000 ? Math.round(c.d) + ' m' : (c.d / 1000).toFixed(1).replace('.', ',') + ' km'}</small></span><button type="button" data-k="${k}">→ Tag ${i}</button></div>`).join('')
+    : `<div class="none">Keine Innen-Ziele gefunden. Tipp: Gib Orten auf der Merkliste Symbole wie Museum, Onsen, Arcade oder Mall – dann schlägt die App sie hier vor.</div>`);
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 100)) + 'px';
+  menu.style.top = (r.bottom + 6 + menu.offsetHeight > innerHeight ? Math.max(8, r.top - menu.offsetHeight - 6) : r.bottom + 6) + 'px';
+  menu.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => {
+    const c = cand[+b.dataset.k];
+    if (c.kind === 'idea') { state.ideas = state.ideas.filter(x => x !== c.o); state.stops.push({ id: uid(), name: c.o.name, lat: c.o.lat, lon: c.o.lon, note: '', day: i, videos: [], ...(c.o.icon ? { icon: c.o.icon } : {}) }); }
+    else { c.o.day = i; state.stops = state.stops.filter(x => x !== c.o).concat(c.o); }
+    closeModePicker(); save(); render(); toast(`„${c.o.name}“ ist jetzt an Tag ${i}.`);
+  });
+  setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
+}
+
+// ---------- Budget pro Tag ----------
+function renderBudgetDaily(){
+  const b = budgetOf(state), box = $('#budToday'), n = days().length;
+  if (document.activeElement !== $('#budDaily')) $('#budDaily').value = b.daily ? String(b.daily).replace('.', ',') : '';
+  const i = tripDayToday(state);
+  if (!b.daily && !i) { box.hidden = true; return; }
+  const today = todayIso(), items = b.items || [];
+  const spentToday = items.filter(x => x.date === today).reduce((a, x) => a + (x.eur || 0), 0);
+  const onSite = state.start ? items.filter(x => x.date >= state.start && x.date <= today).reduce((a, x) => a + (x.eur || 0), 0) : 0;
+  const proj = i ? onSite / i * n : null, limitAll = b.daily ? b.daily * n : null;
+  box.hidden = false;
+  box.innerHTML = i ? `<div class="bt-row"><b>Heute (Tag ${i})</b><span>${fmtEur(spentToday)}${b.daily ? ` von ${fmtEur(b.daily)}` : ''}</span></div>
+      ${b.daily ? `<div class="bt-bar"><i class="${spentToday > b.daily ? 'over' : ''}" style="width:${Math.min(100, spentToday / b.daily * 100)}%"></i></div><small>${spentToday <= b.daily ? `noch ${fmtEur(b.daily - spentToday)} für heute` : `${fmtEur(spentToday - b.daily)} über dem Tageslimit`}</small>` : ''}
+      <div class="bt-row" style="margin-top:8px"><span>Vor Ort ausgegeben (${i} ${i === 1 ? 'Tag' : 'Tage'})</span><b>${fmtEur(onSite)}</b></div>
+      <div class="bt-row"><span>Hochrechnung bis Reiseende</span><b>${fmtEur(proj)}</b></div>${limitAll ? `<small>${proj <= limitAll ? `${ti('circle-check')} im Rahmen (Limit gesamt ${fmtEur(limitAll)})` : `${ti('alert-triangle')} ca. ${fmtEur(proj - limitAll)} über dem Tageslimit`}</small>` : ''}`
+    : `<div class="bt-row"><b>Tageslimit</b><span>${fmtEur(b.daily)} × ${n || '?'} Tage = ${n ? fmtEur(b.daily * n) : '–'}</span></div><small>Während der Reise siehst du hier, was du heute schon ausgegeben hast – Ausgaben einfach unten eintragen.</small>`;
+}
+$('#budDaily').onchange = e => { const v = parsePrice(e.target.value); budgetOf(state).daily = v != null && v > 0 ? v : null; save(); renderBudgetDaily(); renderToday(); };
+
+// ---------- Landestipps ----------
+const TIPS = {
+  JP: [['cash', 'Trinkgeld ist nicht üblich – es kann sogar irritieren.'], ['coin', 'Viele kleine Läden, Tempel und Schreine nehmen nur Bargeld. Geld bekommst du an Automaten in 7-Eleven-Läden.'], ['shoe', 'In Ryokans, Tempeln und manchen Restaurants Schuhe ausziehen – für die Toilette gibt es oft eigene Hausschuhe.'], ['trash', 'Öffentliche Mülleimer sind selten: Müll mitnehmen.'], ['volume-off', 'In Zügen leise sein und nicht telefonieren.'], ['bath', 'Onsen: vorher gründlich waschen, nackt baden; Tattoos sind oft nicht erlaubt.'], ['plug', 'Strom 100 V, Stecker Typ A – Reisestecker-Adapter nötig.']],
+  IT: [['receipt', '„Coperto“ (Gedeck) und „Servizio“ stehen oft auf der Rechnung – Trinkgeld ist dann freiwillig, Aufrunden reicht.'], ['coffee', 'Kaffee an der Theke („al banco“) ist günstiger als am Tisch; Cappuccino trinkt man eher morgens.'], ['building-church', 'In Kirchen Schultern und Knie bedecken.'], ['ticket', 'Bus- und Regionalzugtickets vor der Fahrt entwerten.'], ['building', 'Kurtaxe („tassa di soggiorno“) wird oft vor Ort in der Unterkunft bezahlt.'], ['plug', '230 V – flache Eurostecker passen, große Schukostecker nicht immer.']],
+  FR: [['receipt', 'Bedienung ist im Preis („service compris“) – Aufrunden ist nett, aber kein Muss.'], ['message', 'Beim Betreten eines Ladens „Bonjour“ sagen – das gehört zur Höflichkeit.'], ['glass-full', 'Leitungswasser im Restaurant: nach „une carafe d’eau“ fragen – kostenlos.'], ['plug', '230 V – deutsche Stecker passen meist.']],
+  ES: [['clock', 'Spät essen: Mittag ab 14 Uhr, Abendessen oft erst ab 21 Uhr.'], ['receipt', 'Trinkgeld ist klein – ein paar Euro oder Aufrunden.'], ['moon', 'Mittags (Siesta) haben kleine Läden in Orten oft zu.'], ['plug', '230 V – deutsche Stecker passen.']],
+  PT: [['bread', 'Brot, Oliven und Butter vorab („Couvert“) kosten extra – einfach zurückgeben, wenn man nicht möchte.'], ['receipt', 'Trinkgeld etwa 5–10 %.'], ['plug', '230 V – deutsche Stecker passen.']],
+  GR: [['receipt', 'Trinkgeld etwa 5–10 %.'], ['droplet-off', 'Auf vielen Inseln Leitungswasser nicht trinken.'], ['toilet-paper', 'Toilettenpapier oft in den Eimer, nicht ins WC (enge Rohre).'], ['plug', '230 V – deutsche Stecker passen.']],
+  TR: [['receipt', 'Trinkgeld etwa 5–10 %.'], ['building-mosque', 'In Moscheen Schultern und Knie bedecken, Frauen ein Kopftuch; Schuhe ausziehen.'], ['droplet-off', 'Leitungswasser besser nicht trinken.'], ['plug', '230 V – deutsche Stecker passen.']],
+  US: [['receipt', 'Trinkgeld 15–20 % im Restaurant ist Pflicht – es ist Teil des Lohns.'], ['tag', 'Preise sind meist ohne Steuer – an der Kasse kommt sie dazu.'], ['id', 'ESTA rechtzeitig beantragen (nur über die offizielle Seite).'], ['plug', '120 V, Stecker Typ A/B – Adapter nötig.']],
+  GB: [['car', 'Linksverkehr – auch beim Überqueren der Straße zuerst nach rechts schauen.'], ['receipt', 'Trinkgeld 10–12,5 %, außer „service charge“ steht schon auf der Rechnung.'], ['credit-card', 'Kontaktlos zahlen klappt fast überall, auch im Bus.'], ['plug', 'Stecker Typ G – Adapter nötig.']],
+  TH: [['mood-smile', 'Den Kopf anderer nicht berühren und nicht mit den Füßen auf Menschen oder Buddha-Figuren zeigen.'], ['building-pavilion', 'Tempel: Schultern und Knie bedeckt, Schuhe aus.'], ['crown', 'Kritik am Königshaus ist strafbar.'], ['droplet-off', 'Leitungswasser nicht trinken.'], ['receipt', 'Kleines Trinkgeld ist willkommen.']],
+  CN: [['qrcode', 'Bezahlt wird fast nur per Alipay oder WeChat Pay – vor der Reise einrichten.'], ['world-off', 'Google, WhatsApp und Instagram sind gesperrt – Alternativen oder Roaming-eSIM vorbereiten.'], ['droplet-off', 'Leitungswasser nicht trinken.'], ['receipt', 'Trinkgeld ist nicht üblich.']],
+  KR: [['receipt', 'Trinkgeld ist nicht üblich.'], ['credit-card', 'T-money-Karte für Bus und U-Bahn.'], ['map', 'Naver Map oder Kakao Map funktionieren besser als Google Maps.'], ['plug', '220 V – deutsche Stecker passen.']],
+  HR: [['receipt', 'Trinkgeld etwa 10 %.'], ['currency-euro', 'Bezahlt wird seit 2023 in Euro.'], ['plug', '230 V – deutsche Stecker passen.']],
+  AT: [['receipt', 'Trinkgeld etwa 5–10 %, beim Zahlen direkt sagen.'], ['road', 'Für Autobahnen Vignette nötig.']],
+  CH: [['currency-frank', 'Bezahlt wird in Franken (Euro oft mit schlechtem Kurs).'], ['plug', 'Stecker Typ J – flache Eurostecker passen, Schuko nicht.'], ['road', 'Für Autobahnen Vignette nötig.']],
+  NL: [['bike', 'Radwege sind heilig – nicht darauf stehen oder laufen.'], ['credit-card', 'Karte ist üblich, manche Läden nehmen kein Bargeld.'], ['receipt', 'Trinkgeld klein, Aufrunden reicht.']],
+  MX: [['receipt', 'Trinkgeld 10–15 %.'], ['droplet-off', 'Leitungswasser nicht trinken.'], ['plug', '127 V, Stecker Typ A/B – Adapter nötig.']],
+  VN: [['walk', 'Straße überqueren: langsam und gleichmäßig gehen – die Roller weichen aus.'], ['coin', 'Auf Märkten handeln ist üblich.'], ['droplet-off', 'Leitungswasser nicht trinken.']],
+  ID: [['building-pavilion', 'Auf Bali in Tempeln Sarong tragen (oft ausleihbar).'], ['hand-stop', 'Mit der rechten Hand geben und essen.'], ['droplet-off', 'Leitungswasser nicht trinken.']],
+  MA: [['coin', 'Auf Märkten handeln ist Teil der Kultur.'], ['moon', 'Im Ramadan tagsüber nicht in der Öffentlichkeit essen oder trinken.'], ['shirt', 'Schultern und Knie bedecken.']],
+  EG: [['coin', 'Kleines Trinkgeld („Bakschisch“) wird überall erwartet – Kleingeld bereithalten.'], ['droplet-off', 'Leitungswasser nicht trinken.'], ['shirt', 'Schultern und Knie bedecken.']],
+  IN: [['hand-stop', 'Mit der rechten Hand essen und geben.'], ['shoe', 'Schuhe vor Tempeln und Häusern ausziehen.'], ['droplet-off', 'Nur Wasser aus verschlossenen Flaschen trinken.']]
+};
+function renderTips(){
+  const cc = state.country, list = TIPS[cc] || [];
+  $('#tipCountry').textContent = dn.of(cc);
+  const gen = [];
+  if (!list.length) {
+    if (ADAPTER.includes(cc)) gen.push(['plug', 'Andere Steckdosen als in Deutschland – Reisestecker-Adapter einpacken.']);
+    if (TROPICAL.includes(cc)) gen.push(['droplet-off', 'Leitungswasser besser nicht trinken.']);
+    gen.push(['info-circle', 'Die Reise- und Sicherheitshinweise des Auswärtigen Amts (unten bei „Notfall“) lohnen einen Blick.']);
+  }
+  $('#tipList').innerHTML = (list.length ? list : gen).map(([ic, t]) => `<div class="tip-it">${ti(ic)}<div>${esc(t)}</div></div>`).join('');
+}
+
+// ---------- Geld-Schnellrechner ----------
+$('#calcBtn').onclick = async e => {
+  const btn = e.currentTarget;
+  closeModePicker();
+  await loadRates();
+  const local = COUNTRY_CUR[state.country] || 'USD', cur = local === 'EUR' ? 'USD' : local, rate = rates?.rates?.[cur];
+  const menu = document.createElement('div');
+  menu.className = 'mode-pick calc-pick'; menu.id = 'modePick';
+  if (!rate) menu.innerHTML = `<div class="wp-h">Geld umrechnen</div><small>Noch kein Wechselkurs geladen – einmal mit Internet öffnen.</small>`;
+  else {
+    const q = ['JPY', 'KRW', 'VND', 'IDR', 'HUF', 'ISK'].includes(cur) ? [500, 1000, 3000, 10000] : [1, 5, 10, 50];
+    menu.innerHTML = `<div class="wp-h">Geld umrechnen${local === 'EUR' ? ' (Euro-Land – hier Dollar)' : ''}</div>
+      <div class="cr"><b>${cur}</b><input type="text" inputmode="decimal" class="c-loc" placeholder="0"></div>
+      <div class="cr"><b>EUR</b><input type="text" inputmode="decimal" class="c-eur" placeholder="0"></div>
+      <div class="quick">${q.map(v => `<button type="button" data-v="${v}">${v.toLocaleString('de-DE')} ${cur}</button>`).join('')}</div>
+      <small>1 € = ${rate.toLocaleString('de-DE', { maximumFractionDigits: 3 })} ${cur} · Kurs vom ${rates.date ? dm(rates.date) : '?'} (EZB)${navigator.onLine ? '' : ' · offline'}</small>`;
+  }
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 120)) + 'px';
+  menu.style.top = (r.bottom + 6) + 'px';
+  if (rate) {
+    const L = menu.querySelector('.c-loc'), E = menu.querySelector('.c-eur');
+    const fmt = (v, d) => Number.isFinite(v) ? v.toLocaleString('de-DE', { maximumFractionDigits: d }) : '';
+    L.oninput = () => { const v = parsePrice(L.value); E.value = v != null ? fmt(v / rate, 2) : ''; };
+    E.oninput = () => { const v = parsePrice(E.value); L.value = v != null ? fmt(v * rate, ['JPY', 'KRW', 'VND', 'IDR'].includes(cur) ? 0 : 2) : ''; };
+    menu.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { L.value = (+b.dataset.v).toLocaleString('de-DE'); L.oninput(); });
+    setTimeout(() => L.focus(), 30);
+  }
+  setTimeout(() => document.addEventListener('pointerdown', outsidePick), 0);
+};
+
+// ---------- Reise kopieren ----------
+$('#dlgCopy').onclick = async () => {
+  const t = dlgTrip; if (!t) return;
+  const def = t.start ? addDaysIso(t.start, 364) : isoOf(new Date());
+  const ans = prompt('Neue Reise – Startdatum (TT.MM.JJJJ):', def.split('-').reverse().join('.'));
+  if (!ans) return;
+  let start = null; const a = ans.trim();
+  let m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(a); if (m) start = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a); if (m) start = a;
+  if (!start || !isDate(start)) { toast('Bitte das Datum als TT.MM.JJJJ eingeben.', true); return; }
+  const shift = t.start ? Math.round((new Date(start + 'T12:00') - new Date(t.start + 'T12:00')) / 864e5) : 0;
+  const sh = d => d ? addDaysIso(d, shift) : d;
+  const map = {}, nid = old => (map[old] ||= uid());
+  const c = JSON.parse(JSON.stringify(t));
+  Object.assign(c, { id: uid(), title: (t.title || tripTitle(t)).replace(/\s*\(Kopie\)$/, '') + ' (Kopie)', start, end: t.end ? sh(t.end) : '', updated: Date.now(), img: 0, journal: {}, calSent: null, settles: [], dlDone: {} });
+  c.stops = (t.stops || []).map(s => { const x = { ...s, id: nid(s.id) }; delete x.visited; return x; });
+  c.stays = (t.stays || []).map(y => { const x = { ...y, id: nid(y.id), from: sh(y.from), to: sh(y.to), booked: false }; delete x.cancelUntil; return x; });
+  c.flights = (t.flights || []).map(f => ({ ...f, id: nid(f.id), date: sh(f.date), code: '' }));
+  c.packing = (t.packing || []).map(p => ({ ...p, id: uid(), done: false }));
+  c.ideas = (t.ideas || []).map(i => ({ ...i, id: uid(), done: false }));
+  c.collect = (t.collect || []).map(x => { const y = { ...x, id: uid(), done: false, date: '' }; delete y.photo; if (x.stopId) y.stopId = map[x.stopId]; return y; });
+  c.deadlines = (t.deadlines || []).map(d => ({ ...d, id: uid(), date: sh(d.date), done: false }));
+  c.notes = (t.notes || []).map(n => ({ ...n, id: uid() }));
+  c.budget = { ...(t.budget || {}), items: [] };
+  const clean = cleanTrip(c); if (!clean) { toast('Kopieren hat nicht geklappt.', true); return; }
+  clean.updated = Date.now();
+  trips.push(clean);
+  try { const b = await idb.get(t.id); if (b) { await setTripImage(clean.id, b); clean.img = Date.now(); setImgHave(clean.id, clean.img); } } catch {}
+  save(clean); closeDialog(); renderHome();
+  toast(`„${tripTitle(clean)}“ angelegt – Stopps, Unterkünfte, Flüge, Packliste und Notizen übernommen.`, false, { label: 'Öffnen', fn: () => openTrip(clean.id) });
+};
 
 // ---------- Reisebilanz & Abzeichen ----------
 function tripKm(t){
@@ -8044,6 +8400,7 @@ function cleanTrip(t){
       const num = v => Number.isFinite(+v) && v !== null && v !== '' ? Math.round(+v * 100) / 100 : null;
       return {
         total: num(b.total) > 0 ? num(b.total) : null,
+        ...(num(b.daily) > 0 ? { daily: num(b.daily) } : {}),
         people: Number.isInteger(b.people) && b.people > 0 && b.people <= 20 ? b.people : 1,
         items: (Array.isArray(b.items) ? b.items : []).slice(0, 1000).map(i => {
           const eur = num(i?.eur), text = str(i?.text, 80).trim();
