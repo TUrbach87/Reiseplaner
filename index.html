@@ -298,15 +298,24 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .chip.set{color:var(--ink);border-color:var(--line2)}
 .chip.set .ti{color:var(--gold)}
 .chip.closed{color:#ff9aa8;border-color:rgba(255,120,140,.45)}
-.stop.hl{border-color:var(--c,var(--gold));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--gold)) 45%,transparent)}
+.stop.hl{border-color:var(--c,var(--gold));background:color-mix(in srgb,var(--c,var(--gold)) 14%,var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--gold)) 55%,transparent)}
+.stop.hl .num{filter:saturate(2) brightness(1.12);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}
 .pin{transition:transform .18s}
-.pin.hl{transform:scale(1.35);transform-origin:50% 100%;z-index:9}
+.pin.hl{transform:scale(1.35);transform-origin:50% 100%;z-index:9;opacity:1!important}
+/* Farbe beim Markieren kräftiger: satter, heller, mit Leuchten in der Tagesfarbe */
+.pin.hl .b{filter:saturate(2.2) brightness(1.12) contrast(1.1);border-color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 55%,transparent),0 0 18px 4px color-mix(in srgb,var(--c) 85%,transparent),0 6px 16px rgba(0,0,0,.6)}
+.pin.hl .t{color:#000;font-weight:800}
+.pin.hl .pin-sym{filter:saturate(2) brightness(1.15);border-color:#fff}
 .pin.hl::after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--c);animation:pinPulse 1.2s ease-out infinite;pointer-events:none}
 @keyframes pinPulse{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}
 .pin-sym{position:absolute;right:-9px;top:-9px;width:19px;height:19px;border-radius:50%;background:#0b1120;border:1.5px solid var(--c);color:var(--c);display:grid;place-items:center;z-index:2}
 .pin-sym .ti{font-size:11px}
 .results li.hl{background:var(--card2);box-shadow:inset 3px 0 0 #ff2e6a}
 .res-sym{color:var(--gold);margin-right:5px;font-size:15px}
+.results small.trl em{font-style:normal}
+.tr-line{font-size:12px;color:var(--gold2);margin:3px 0 0 74px;display:flex;align-items:center;gap:5px;line-height:1.3;opacity:.9}
+.tr-line .ti{font-size:13px;flex:none}
+.tr-line span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Art der Unterkunft */
 .kind-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;margin-bottom:4px}
 .kind-pick button{flex-direction:column;gap:3px;padding:7px 3px;font-size:10.5px;line-height:1.15;white-space:normal;text-align:center;border-color:var(--line);color:var(--muted);border-radius:10px}
@@ -1861,17 +1870,19 @@ $('#searchForm').onsubmit = async e => {
     if (!d.length) { ul.innerHTML = `<li>Nichts gefunden in ${esc(dn.of(state.country))}.</li>`; return; }
     ul.innerHTML = '';
     d.forEach(p => {
-      const name = p.name || p.display_name.split(',')[0];
+      let name = p.name || p.display_name.split(',')[0];
       // Übersetzung: deutscher Name + Name in Landessprache (bzw. umgekehrt, wenn es keinen deutschen gibt)
       const nd = p.namedetails || {}, local = (nd.name || '').trim(), de = (nd['name:de'] || '').trim();
-      const other = local && local.toLowerCase() !== name.toLowerCase() ? local : (de && de.toLowerCase() !== name.toLowerCase() ? de : '');
+      let other = local && local.toLowerCase() !== name.toLowerCase() ? local : (de && de.toLowerCase() !== name.toLowerCase() ? de : '');
+      // Originalname (Landessprache) merken – wird beim Stopp unter dem deutschen Namen angezeigt
+      let original = local && local.toLowerCase() !== name.toLowerCase() ? local : '';
       const same = x => [name, other, local, de].some(v => v && v.toLowerCase() === x.toLowerCase());
       const where = p.display_name.split(',').map(x => x.trim()).filter(x => x && !same(x)).slice(0, 3).join(', ');
       const ll = [+p.lat, +p.lon];
       const cm = L.circleMarker(ll, { radius: 7, color: '#ff7aa2', fillColor: '#ff7aa2', fillOpacity: .35, weight: 2 }).addTo(searchLayer).bindTooltip(name + (other ? ` (${other})` : ''));
       const sym = osmIcon(p.category, p.type), oh = p.extratags?.opening_hours;
       const li = document.createElement('li');
-      li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b>${other ? `<small class="trl">${ti('language')} ${esc(other)}</small>` : ''}<small>${esc(where || p.display_name)}</small></span>
+      li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b><small class="trl"${other ? '' : ' hidden'}>${ti('language')} <em>${other ? 'Original: ' + esc(other) : ''}</em></small><small>${esc(where || p.display_name)}</small></span>
         <button type="button" class="mk" title="Auf die Merkliste" aria-label="Auf die Merkliste">${ti('bookmark')}</button><button type="button" class="add">${ti('plus', esc(targetLabel()))}</button>`;
       if (sym) li.querySelector('span b').insertAdjacentHTML('beforebegin', `<i class="ti ti-${STOP_ICONS[sym].icon} res-sym" title="${STOP_ICONS[sym].label}" aria-hidden="true"></i>`);
       // Vorschlag in der Karte hervorheben: Maus darüber bzw. antippen
@@ -1879,11 +1890,19 @@ $('#searchForm').onsubmit = async e => {
       li.addEventListener('mouseenter', () => hl(true));
       li.addEventListener('mouseleave', () => hl(false));
       li.querySelector('span').onclick = () => { ul.querySelectorAll('li.hl').forEach(x => x.dispatchEvent(new Event('mouseleave'))); hl(true); map.flyTo(ll, 15); };
+      // Kein deutscher Name in OpenStreetMap? Dann übersetzen: deutscher Name oben, Original darunter
+      if (!de && !GERMAN.includes(state.country)) translateDe(local || name).then(t => {
+        if (!t || !li.isConnected) return;
+        original = local || name; name = t; other = original;
+        li.querySelector('span b').textContent = t;
+        const tr = li.querySelector('.trl'); tr.hidden = false; tr.querySelector('em').textContent = 'Original: ' + original;
+        cm.setTooltipContent(esc(t) + ' (' + esc(original) + ')');
+      });
       li.querySelector('.mk').onclick = () => remember(name, ll[0], ll[1], [other, where.split(',')[0]].filter(Boolean).join(' · '), sym);
       li.querySelector('.add').onclick = () => {
         const a = activeDay(), ref = state.start ? new Date(addDaysIso(state.start, a ? a - 1 : 0) + 'T12:00') : new Date();
         const ph = oh && parseOsmHours(oh, ref);
-        addStop(name, ll[0], ll[1], { ...(sym ? { icon: sym } : {}), ...(ph ? { hours: { days: ph.days, raw: String(oh).slice(0, 300), src: 'osm' } } : {}) });
+        addStop(name, ll[0], ll[1], { ...(original ? { local: original } : { trans: '' }), ...(sym ? { icon: sym } : {}), ...(ph ? { hours: { days: ph.days, raw: String(oh).slice(0, 300), src: 'osm' } } : {}) });
         ul.innerHTML = ''; searchLayer.clearLayers(); $('#q').value = '';
       };
       ul.appendChild(li);
@@ -1891,6 +1910,77 @@ $('#searchForm').onsubmit = async e => {
     map.fitBounds(L.featureGroup(searchLayer.getLayers()).getBounds().pad(0.3), fitOpts(14));
   } catch { ul.innerHTML = '<li>Suche fehlgeschlagen – Internetverbindung?</li>'; }
 };
+
+// ---------- Übersetzung von Ortsnamen ins Deutsche ----------
+// Dienst: MyMemory (kostenlos, ohne Schlüssel). Es werden nur Ortsnamen gesendet. Ergebnisse bleiben im Speicher.
+const LANG_OF = { IT: 'it', FR: 'fr', ES: 'es', PT: 'pt', NL: 'nl', BE: 'nl', GR: 'el', CY: 'el', TR: 'tr', HR: 'hr', SI: 'sl', RS: 'sr', BA: 'bs', ME: 'sr', AL: 'sq', MK: 'mk',
+  PL: 'pl', CZ: 'cs', SK: 'sk', HU: 'hu', RO: 'ro', BG: 'bg', SE: 'sv', NO: 'no', DK: 'da', FI: 'fi', IS: 'is', EE: 'et', LV: 'lv', LT: 'lt', MT: 'mt', IE: 'en', GB: 'en',
+  US: 'en', CA: 'en', AU: 'en', NZ: 'en', ZA: 'en', IN: 'en', SG: 'en', JP: 'ja', CN: 'zh-CN', TW: 'zh-TW', KR: 'ko', TH: 'th', VN: 'vi', ID: 'id', MY: 'ms', PH: 'en',
+  MX: 'es', AR: 'es', CL: 'es', PE: 'es', CO: 'es', CR: 'es', CU: 'es', DO: 'es', UY: 'es', BR: 'pt', MA: 'fr', TN: 'fr', EG: 'ar', AE: 'ar', JO: 'ar', QA: 'ar', SA: 'ar',
+  IL: 'he', RU: 'ru', UA: 'uk', GE: 'ka', HK: 'zh-TW', LK: 'en', MV: 'en', KE: 'en', TZ: 'en', MU: 'en', SC: 'en', LU: 'fr', MC: 'fr' };
+const GERMAN = ['DE', 'AT', 'CH', 'LI'];
+const TRANS_KEY = 'reiseplaner.trans';
+const transCache = readJson(TRANS_KEY, {});
+const transBusy = new Map();
+const decodeHtml = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+const translateDe = (text, cc = state?.country) => GERMAN.includes(cc) ? Promise.resolve(null) : translateText(text, LANG_OF[cc] || 'en', 'de');
+// Deutscher Name → Landessprache (z. B. „Kolosseum“ → „Colosseo“), damit man das Schild vor Ort erkennt
+const translateLocal = (text, cc = state?.country) => GERMAN.includes(cc) || (LANG_OF[cc] || 'en') === 'de' ? Promise.resolve(null) : translateText(text, 'de', LANG_OF[cc] || 'en');
+const langName = cc => { try { return new Intl.DisplayNames(['de'], { type: 'language' }).of(LANG_OF[cc] || 'en'); } catch { return 'Landessprache'; } };
+async function translateText(text, from, to){
+  text = String(text || '').trim();
+  if (!text) return null;
+  const key = from + '|' + (to === 'de' ? '' : to + '|') + text;
+  if (key in transCache) return transCache[key];
+  if (transBusy.has(key)) return transBusy.get(key);
+  const job = (async () => {
+    try {
+      const c = new AbortController(), tm = setTimeout(() => c.abort(), 8000);
+      const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 200))}&langpair=${encodeURIComponent(from)}|${encodeURIComponent(to)}`, { signal: c.signal });
+      clearTimeout(tm);
+      const d = await r.json();
+      let out = d?.responseStatus == 200 ? decodeHtml(String(d.responseData?.translatedText || '')).trim() : '';
+      if (!out || /MYMEMORY|QUERY LENGTH|INVALID|LIMIT/i.test(out)) return null;   // Fehler-/Kontingent-Meldungen nicht übernehmen
+      if (out === out.toUpperCase() && text !== text.toUpperCase()) out = out.charAt(0) + out.slice(1).toLowerCase();
+      // gleiche Wörter (nur andere Schreibweise) → keine echte Übersetzung
+      const same = out.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') === text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+      transCache[key] = same ? '' : out;
+      try { localStorage.setItem(TRANS_KEY, JSON.stringify(transCache)); } catch {}
+      return transCache[key];
+    } catch { return null; }
+    finally { transBusy.delete(key); }
+  })();
+  transBusy.set(key, job);
+  return job;
+}
+// Bestehende Stopps ohne Übersetzung im Hintergrund übersetzen (nacheinander, schonend)
+let transQueueRunning = false;
+async function translateStops(){
+  if (transQueueRunning || !state || GERMAN.includes(state.country) || !navigator.onLine) return;
+  transQueueRunning = true;
+  const trip = state;
+  try {
+    for (const s of trip.stops.slice()) {
+      if (state !== trip) break;
+      if (s.local || s.trans != null) continue;                 // schon übersetzt oder Original bekannt
+      const t = await translateDe(s.name, trip.country);
+      if (t === null) continue;                                // Dienst nicht erreichbar – später erneut
+      if (t === '') {                                          // Name ist schon deutsch → Name in Landessprache dazu
+        const l = await translateLocal(s.name, trip.country);
+        if (l === null) continue;
+        if (l) s.localMt = l;
+      }
+      s.trans = t;                                             // '' = Name braucht keine Übersetzung
+      const el = document.querySelector(`[data-id="${s.id}"] .tr-line`);
+      if (el) { el.innerHTML = transLine(s); el.hidden = !el.innerHTML; }
+      persist();
+    }
+  } finally { transQueueRunning = false; }
+}
+// Zeile unter dem Stoppnamen: Original (wenn der Name deutsch ist) bzw. deutsche Übersetzung
+const transLine = s => s.local && s.local.toLowerCase() !== s.name.toLowerCase() ? `${ti('language')} <span>Original: ${esc(s.local)}</span>`
+  : s.trans ? `${ti('language')} <span>Deutsch: ${esc(s.trans)}</span>`
+  : s.localMt ? `${ti('language')} <span>${esc(langName(state.country))}: ${esc(s.localMt)}</span>` : '';
 
 // ---------- Stopps ----------
 function addStop(name, lat, lon, extra = {}){
@@ -2352,6 +2442,7 @@ function stopCard(s, num, ds, color){
         <input class="name" value="${esc(s.name)}" aria-label="Name">
         <button class="del" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>
       </div>
+      <div class="tr-line"${transLine(s) ? '' : ' hidden'}>${transLine(s)}</div>
       <div class="row stop-row">
         ${n ? `<select class="daysel" aria-label="Tag"><option value="">Merkliste</option>${ds.map(d => `<option value="${d.i}" ${effDay(s, n) === d.i ? 'selected' : ''}>${d.label} · ${d.date.replace(/\.$/, '')}</option>`).join('')}</select>` : ''}
         <button type="button" class="chip nbtn${s.note?.trim() ? ' set' : ''}" title="${s.note?.trim() ? esc(s.note) : 'Notiz eintragen'}">${ti('notes')}<span>${s.note?.trim() ? esc(s.note.trim().split('\n')[0]) : 'Notiz'}</span></button>
@@ -2372,7 +2463,7 @@ function stopCard(s, num, ds, color){
       <div class="vid-err"></div>
     </div>
     <div class="leg" data-leg="${s.id}"></div>`;
-  wrap.querySelector('.name').onchange = e => { s.name = e.target.value; save(); render(); };
+  wrap.querySelector('.name').onchange = e => { s.name = e.target.value; if (!s.local) { delete s.trans; delete s.localMt; } save(); render(); };
   wrap.querySelector('.nbtn').onclick = () => openNote(s);
   wrap.querySelector('.hbtn').onclick = () => openHours(s);
   wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, s);
@@ -4926,7 +5017,7 @@ $('#idForm').onsubmit = e => {
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); updateRail(); } catch (e) { console.warn(e); } return r; };
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); updateRail(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
 }
 
 // ---------- Reise öffnen / Startbildschirm ----------
@@ -5545,7 +5636,7 @@ async function buildPrint(t, parts, withPhotos){
   if (on('plan')) {
     const rows = route.map((s, i) => {
       const d = n ? effDay(s, n) : null, m = i ? MODES[legMode(s)] : null;
-      return `<tr><td class="no" style="--c:${n ? dayColor(d) : COLORS[0]}"><b>${i + 1}</b></td><td>${pIc(STOP_ICONS[s.icon])}<b>${esc(s.name)}</b>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.hours?.days && d ? `<div class="note">🕑 ${WD[visitWeekday(s)]} ${dayHoursText(s.hours.days[visitWeekday(s)])}</div>` : ''}</td>
+      return `<tr><td class="no" style="--c:${n ? dayColor(d) : COLORS[0]}"><b>${i + 1}</b></td><td>${pIc(STOP_ICONS[s.icon])}<b>${esc(s.name)}</b>${s.local && s.local.toLowerCase() !== s.name.toLowerCase() ? `<div class="note">🌐 Original: ${esc(s.local)}</div>` : s.trans ? `<div class="note">🌐 Deutsch: ${esc(s.trans)}</div>` : s.localMt ? `<div class="note">🌐 ${esc(langName(t.country))}: ${esc(s.localMt)}</div>` : ''}${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.hours?.days && d ? `<div class="note">🕑 ${WD[visitWeekday(s)]} ${dayHoursText(s.hours.days[visitWeekday(s)])}</div>` : ''}</td>
         <td>${d ? `Tag ${d}<br><small>${esc(ds[d - 1]?.date || '')}</small>` : '<small>ohne Tag</small>'}</td><td>${m ? `${m.label}<br><small>ca. ${Math.round(kmBetween(route[i - 1], s))} km Luftlinie</small>` : '<small>Start</small>'}</td></tr>`;
     }).join('');
     const ideasOnly = t.stops.filter(s => !route.includes(s));
@@ -5666,6 +5757,9 @@ function cleanTrip(t){
       ...(MODES[s.mode] ? { mode: s.mode } : {}),
       ...(str(s.wiki, 150).trim() ? { wiki: str(s.wiki, 150).trim() } : {}),
       ...(STOP_ICONS[s.icon] ? { icon: s.icon } : {}),
+      ...(str(s.local, 150).trim() ? { local: str(s.local, 150).trim() } : {}),
+      ...(typeof s.trans === 'string' ? { trans: str(s.trans, 150) } : {}),
+      ...(str(s.localMt, 150).trim() ? { localMt: str(s.localMt, 150).trim() } : {}),
       ...(() => {
         const d = s.hours?.days, tm = v => /^([01]\d|2[0-4]):[0-5]\d$/.test(v);
         if (!Array.isArray(d) || d.length !== 7) return {};
