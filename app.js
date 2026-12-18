@@ -704,6 +704,7 @@ function optimizeDay(i){
 // ---------- Stopps ----------
 function addStop(name, lat, lon, extra = {}){
   const a = activeDay();
+  if (a === '' && extra.day == null && !pendingVideo && !extra.videos?.length) { remember(name, lat, lon, '', extra.icon, extra.local); return; }
   const s = { id: uid(), name, lat, lon, note: '', day: a === null ? '' : a, videos: [], ...extra };
   if (pendingVideo) { s.videos.push(pendingVideo); pendingVideo = null; renderPending(); }
   state.stops.push(s);
@@ -817,7 +818,7 @@ function render(){
     m.on('mouseover', () => document.querySelector(`[data-id="${s.id}"] > .stop`)?.classList.add('hl'));
     m.on('mouseout', () => { if (hlId !== s.id) document.querySelector(`[data-id="${s.id}"] > .stop`)?.classList.remove('hl'); });
     m
-      .addTo(markerLayer).bindTooltip(esc(s.name) + (n ? ` · ${d ? 'Tag ' + d : 'Merkliste'}` : '') + (s.videos?.length ? ` · ${ti('brand-tiktok')} ${s.videos.length}` : ''), { direction: 'top' });
+      .addTo(markerLayer).bindTooltip(esc(s.name) + (n ? ` · ${d ? 'Tag ' + d : 'ohne Tag'}` : '') + (s.videos?.length ? ` · ${ti('brand-tiktok')} ${s.videos.length}` : ''), { direction: 'top' });
     m.on('dragend', () => { const p = m.getLatLng(); s.lat = p.lat; s.lon = p.lng; save(); render(); });
   });
   // Unterkünfte als Bett-Symbol
@@ -837,7 +838,7 @@ function render(){
   // Gruppen
   const groups = n
     ? [...ds.map(d => ({ key: d.i, title: d.label, sub: d.date, color: dayColor(d.i), stops: state.stops.filter(s => effDay(s, n) === d.i) })),
-       { key: '', title: 'Merkliste', sub: 'noch nicht eingeplant', color: IDEA_COLOR, stops: ideas, ideas: true }]
+       { key: '', title: 'Ohne Tag', sub: 'Stopps ohne festen Tag', color: IDEA_COLOR, stops: ideas, ideas: true }]
     : [{ key: 'all', title: null, color: COLORS[0], stops: state.stops }];
 
   const plan = $('#plan');
@@ -1352,7 +1353,7 @@ function stopCard(s, num, ds, color){
       </div>
       <div class="tr-line" data-tr="${s.id}"${transLine(s) ? '' : ' hidden'}>${transLine(s)}</div>
       <div class="row stop-row">
-        ${n ? `<select class="daysel" aria-label="Tag"><option value="">Merkliste</option>${ds.map(d => `<option value="${d.i}" ${effDay(s, n) === d.i ? 'selected' : ''}>${d.label} · ${d.date.replace(/\.$/, '')}</option>`).join('')}</select>` : ''}
+        ${n ? `<select class="daysel" aria-label="Tag"><option value="idea">→ Merkliste</option><option value="" ${effDay(s, n) ? '' : 'selected'}>Ohne Tag</option>${ds.map(d => `<option value="${d.i}" ${effDay(s, n) === d.i ? 'selected' : ''}>${d.label} · ${d.date.replace(/\.$/, '')}</option>`).join('')}</select>` : ''}
         <button type="button" class="chip nbtn${s.note?.trim() ? ' set' : ''}" title="${s.note?.trim() ? esc(s.note) : 'Notiz eintragen'}">${ti('notes')}<span>${s.note?.trim() ? esc(s.note.trim().split('\n')[0]) : 'Notiz'}</span></button>
         <button type="button" class="chip hbtn${hoursChip(s).cls}" title="Öffnungszeiten">${hoursChip(s).html}</button>
         ${n && effDay(s, n) ? `<button type="button" class="chip tbtn" data-sid="${s.id}" title="Ankunft und Aufenthalt planen">${ti('calendar-time')}<span>Zeit</span></button>` : ''}
@@ -1388,6 +1389,16 @@ function stopCard(s, num, ds, color){
   });
   const daySel = wrap.querySelector('.daysel');
   if (daySel) daySel.onchange = e => {
+    if (e.target.value === 'idea') {
+      const lose = [s.videos?.length && 'angeheftete Videos', s.hours && 'Öffnungszeiten', s.time && 'Uhrzeit'].filter(Boolean);
+      if (lose.length && !confirm(`„${s.name}“ auf die Merkliste verschieben? Dabei gehen ${lose.join(', ')} verloren.`)) { e.target.value = effDay(s, days().length) || ''; return; }
+      state.stops = state.stops.filter(x => x !== s);
+      (state.ideas ||= []).unshift({ id: uid(), name: s.name, note: s.note || '', lat: s.lat, lon: s.lon, ...(STOP_ICONS[s.icon] ? { icon: s.icon } : {}), ...(s.local ? { local: s.local } : {}),
+        ...(typeof s.trans === 'string' ? { trans: s.trans } : {}), ...(s.localMt ? { localMt: s.localMt } : {}), done: false });
+      save(); render(); renderIdeas(); updateRail();
+      toast(`„${s.name}“ ist jetzt auf der Merkliste.`, false, { label: 'Merkliste', fn: () => showPane('ideas') });
+      return;
+    }
     s.day = e.target.value === '' ? '' : +e.target.value;
     // ans Ende des neuen Tages setzen
     state.stops = state.stops.filter(x => x !== s).concat(s);
@@ -3046,7 +3057,7 @@ function buildGpx(){
   // Stopps als Wegpunkte (in Organic Maps: Lesezeichen)
   t.stops.forEach(s => {
     const d = effDay(s, n), num = route.indexOf(s) + 1;
-    const when = d ? `Tag ${d} · ${ds[d - 1].date}` : 'Merkliste';
+    const when = d ? `Tag ${d} · ${ds[d - 1].date}` : 'ohne Tag';
     out.push(pt('wpt', s.lat, s.lon, `<name>${xmlEsc((num ? num + '. ' : '☆ ') + s.name)}</name><desc>${xmlEsc(when + (s.note ? ' · ' + s.note : ''))}</desc><type>${d ? 'Stopp' : 'Merkliste'}</type>`));
   });
   (t.stays || []).filter(y => y.lat != null).forEach(y => {
@@ -3393,10 +3404,8 @@ async function openGuide(s, force){
   $('#gBody').querySelectorAll('.gn button').forEach(b => b.onclick = () => {
     const x = near[+b.dataset.i];
     if (state.stops.some(st => st.name === x.title)) { toast('Steht schon in deinem Reiseplan.'); return; }
-    state.stops.push({ id: uid(), name: x.title, lat: x.lat, lon: x.lon, note: '', day: '', videos: [] });   // auf die Merkliste
-    save(); render();
+    remember(x.title, x.lat, x.lon, '', null);
     b.disabled = true; b.innerHTML = ti('check', 'Gemerkt');
-    toast(`„${x.title}“ auf die Merkliste gesetzt.`);
   });
   bindGuideFoot();
 }
@@ -4198,7 +4207,7 @@ function renderIdeas(){
       el.querySelector('.tx').onclick = () => map.flyTo([i.lat, i.lon], 15);
       el.querySelector('.go').onclick = () => {
         state.ideas = state.ideas.filter(x => x !== i);
-        addStop(i.name, i.lat, i.lon, { ...(STOP_ICONS[i.icon] ? { icon: i.icon } : {}), ...(i.local ? { local: i.local } : {}), ...(typeof i.trans === 'string' ? { trans: i.trans } : {}), ...(i.localMt ? { localMt: i.localMt } : {}) });
+        addStop(i.name, i.lat, i.lon, { ...(activeDay() === '' ? { day: 1 } : {}), ...(STOP_ICONS[i.icon] ? { icon: i.icon } : {}), ...(i.local ? { local: i.local } : {}), ...(typeof i.trans === 'string' ? { trans: i.trans } : {}), ...(i.localMt ? { localMt: i.localMt } : {}) });
         renderIdeas(); updateRail();
         toast(`„${i.name}“ ist jetzt im Reiseplan.`, false, { label: 'Ansehen', fn: () => showPane('plan') });
       };
