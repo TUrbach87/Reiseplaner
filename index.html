@@ -288,7 +288,7 @@ aside{display:flex;align-items:flex-start}
 aside[data-pane] section[data-pane]{display:none}
 aside[data-pane="stays"] section[data-pane="stays"],aside[data-pane="flight"] section[data-pane="flight"],aside[data-pane="plan"] section[data-pane="plan"],
 aside[data-pane="ideas"] section[data-pane="ideas"],aside[data-pane="budget"] section[data-pane="budget"],aside[data-pane="pack"] section[data-pane="pack"],
-aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"],aside[data-pane="notes"] section[data-pane="notes"],aside[data-pane="japan"] section[data-pane="japan"]{display:block}
+aside[data-pane="journal"] section[data-pane="journal"],aside[data-pane="settings"] section[data-pane="settings"],aside[data-pane="collect"] section[data-pane="collect"],aside[data-pane="notes"] section[data-pane="notes"],aside[data-pane="japan"] section[data-pane="japan"],aside[data-pane="info"] section[data-pane="info"]{display:block}
 aside section[data-pane]{border-top:1px solid var(--line)}
 #journalSec:not(.no-dates) #jEmpty{display:none}
 #journalSec.no-dates>:not(.sec-title):not(#jEmpty){display:none}
@@ -605,6 +605,86 @@ aside section[data-pane]{border-top:1px solid var(--line)}
 .bdg.locked{opacity:.62}
 .bdg.locked .bdg-ic{filter:grayscale(1)}
 @media (max-width:560px){.st-grid{grid-template-columns:repeat(3,1fr)}}
+/* Wichtiges: Fristen */
+.dl-it{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px}
+.dl-it input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
+.dl-it .ti{color:var(--gold);font-size:18px;flex:none}
+.dl-it .tx{flex:1;min-width:0}
+.dl-it b{display:block;font-weight:500;font-size:13.5px}
+.dl-it small{display:block;font-size:11.5px;color:var(--faint)}
+.dl-it em{font-style:normal;font-size:11.5px;white-space:nowrap;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.dl-it.over em{border-color:#c2465a;color:#ff9aa8;background:rgba(138,35,51,.2)}
+.dl-it.soon em{border-color:rgba(255,190,80,.6);color:#ffd27a}
+.dl-it.done{opacity:.55}.dl-it.done b{text-decoration:line-through}
+.dl-it .x{border:0;padding:4px;color:var(--faint)}
+.dl-add{display:flex;gap:6px;margin-top:10px}
+.dl-add input{padding:8px 10px;font-size:13px}
+.dl-add input[type=date]{flex:0 0 140px}
+.dl-add button{padding:6px 12px}
+.dl-tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.dl-tools button{font-size:12.5px;padding:6px 11px;border-radius:999px}
+/* Notfall */
+.sos-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.sos-n{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(224,80,95,.12);border:1px solid rgba(224,80,95,.5);color:var(--ink);text-decoration:none}
+.sos-n b{font-size:24px;color:#ff8a95;font-variant-numeric:tabular-nums}
+.sos-n small{font-size:11px;color:var(--muted)}
+.sos-n .ti{font-size:18px;color:#ff8a95}
+.sos-show{width:100%;justify-content:center;margin-top:10px;padding:11px}
+.sos-form{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.sos-form summary{cursor:pointer;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.sos-form input{padding:8px 10px;font-size:13px}
+.sos-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sos-links .btn{font-size:12.5px;padding:6px 11px;border-radius:999px}
+/* Sprachführer */
+.phr-cats{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.phr-cats button{font-size:12px;padding:5px 11px;border-radius:999px;color:var(--muted)}
+.phr-cats button.on{background:var(--goldbg);border-color:var(--gold);color:var(--gold2)}
+.phr{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px}
+.phr .tx{flex:1;min-width:0}
+.phr .de{font-size:11.5px;color:var(--faint)}
+.phr .tr{font-size:15.5px;color:var(--head);font-family:var(--serif)}
+.phr .rm{font-size:12px;color:var(--gold2);font-style:italic}
+.phr button{padding:6px;border:0;color:var(--gold);flex:none}
+.phr button .ti{font-size:19px}
+.phr .mt{font-size:10px;color:var(--faint);border:1px solid var(--line2);border-radius:999px;padding:0 6px;margin-left:4px;font-family:var(--sans)}
+/* Doku-Safe */
+.safe-lock{text-align:center;padding:14px;background:var(--card);border:1px dashed var(--line2);border-radius:14px}
+.safe-lock .ti{font-size:34px;color:var(--gold)}
+.safe-lock p{font-size:13px;color:var(--muted);margin:6px 0 10px;line-height:1.5}
+.safe-lock input{max-width:260px;margin:4px auto;display:block;text-align:center}
+.safe-lock button{margin-top:8px}
+.safe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.safe-it{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px;cursor:pointer;text-align:center}
+.safe-it .pv{aspect-ratio:4/3;border-radius:8px;background:var(--card2);display:grid;place-items:center;overflow:hidden;color:var(--gold)}
+.safe-it .pv img{width:100%;height:100%;object-fit:cover}
+.safe-it .pv .ti{font-size:30px}
+.safe-it b{display:block;font-size:12px;font-weight:500;margin-top:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.safe-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.safe-bar button,.safe-bar label.btn{font-size:12.5px;padding:7px 12px}
+/* Große Anzeige */
+.big-modal{background:rgba(0,0,0,.92)}
+.big-box{width:min(720px,94vw);max-height:92vh;overflow:auto;background:#fff;color:#111;border-radius:20px;padding:22px 24px;text-align:center;position:relative}
+.big-box .bx{position:absolute;top:10px;right:12px;border:0;color:#666;padding:6px}
+.big-box .bg-tr{font-size:clamp(30px,7vw,56px);line-height:1.25;font-weight:600;margin:10px 0}
+.big-box .bg-rm{font-size:20px;color:#555;font-style:italic}
+.big-box .bg-de{font-size:15px;color:#777;margin-top:10px}
+.big-box.sos{text-align:left;background:#fff6f6}
+.big-box.sos h2{color:#c62f3e;margin:0 0 8px;font-size:26px}
+.big-box.sos .row2{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:17px;margin-top:6px}
+.big-box.sos .row2 span:nth-child(odd){color:#777}
+.big-box.sos .nums{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.big-box.sos .nums a{flex:1;min-width:120px;text-align:center;background:#c62f3e;color:#fff;border-radius:14px;padding:10px;text-decoration:none;font-size:15px}
+.big-box.sos .nums a b{display:block;font-size:30px}
+.big-box.sos .lp{margin-top:12px;padding:10px 12px;background:#fff;border:2px solid #c62f3e;border-radius:12px;font-size:20px}
+.big-box img{max-width:100%;border-radius:10px}
+.mic-on{background:#e0245e!important;color:#fff!important;border-color:#e0245e!important;animation:micPulse 1.2s infinite}
+@keyframes micPulse{50%{box-shadow:0 0 0 6px rgba(224,36,94,.25)}}
+/* Diktieren */
+.jd-tw{position:relative}
+.jd-tw .mic{position:absolute;right:6px;bottom:8px;width:32px;height:32px;padding:0;justify-content:center;border-radius:50%;color:var(--gold);background:var(--card)}
+.jd-tw textarea{padding-right:44px}
+.mic .ti{font-size:17px}
+#idMic{flex:none;padding:0 10px}
 /* Punkte unter der Wischreihe (nur Handy) */
 .tile-dots{display:none}
 .tile-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1.5px solid var(--gold);background:transparent;transition:background .2s,transform .2s}
@@ -1231,6 +1311,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <button type="button" class="rt" data-pane="journal"><i class="ti ti-book" aria-hidden="true"></i><span>Tagebuch</span></button>
     <button type="button" class="rt" data-pane="japan" id="rtJapanBtn" hidden><i class="ti ti-torii" aria-hidden="true"></i><span>Japan</span></button>
     <button type="button" class="rt" data-pane="collect"><i class="ti ti-rubber-stamp" aria-hidden="true"></i><span>Sammeln</span><em class="rt-n" id="rtCollect"></em></button>
+    <button type="button" class="rt" data-pane="info"><i class="ti ti-shield-check" aria-hidden="true"></i><span>Wichtiges</span><em class="rt-n" id="rtInfo"></em></button>
     <button type="button" class="rt" data-pane="settings"><i class="ti ti-settings" aria-hidden="true"></i><span>Einstellungen</span></button>
   </nav>
   <div class="pane-wrap">
@@ -1357,6 +1438,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
     <form class="search" id="idForm" autocomplete="off">
       <i class="ti ti-bookmark-plus" aria-hidden="true" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--faint)"></i>
       <input id="idText" placeholder="Idee oder Notiz, z. B. Uffizien vorab buchen" maxlength="120" style="padding-left:38px">
+      <button type="button" class="mic" id="idMic" title="Diktieren" aria-label="Diktieren"><i class="ti ti-microphone" aria-hidden="true"></i></button>
       <button class="primary" type="submit" aria-label="Merken"><i class="ti ti-plus" aria-hidden="true"></i></button>
     </form>
     <div id="idList"></div>
@@ -1402,12 +1484,51 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
         <span class="sep"></span>
         <label class="btn nt-ph" title="Foto einfügen"><input type="file" id="ntPhoto" accept="image/*" hidden><i class="ti ti-photo-plus" aria-hidden="true"></i></label>
         <button type="button" data-cmd="removeFormat" title="Formatierung entfernen" aria-label="Formatierung entfernen"><i class="ti ti-clear-formatting" aria-hidden="true"></i></button>
+        <button type="button" class="mic" id="ntMic" title="Diktieren" aria-label="Diktieren"><i class="ti ti-microphone" aria-hidden="true"></i></button>
         <button type="button" data-cmd="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><i class="ti ti-arrow-back-up" aria-hidden="true"></i></button>
         <button type="button" data-cmd="redo" title="Wiederholen" aria-label="Wiederholen"><i class="ti ti-arrow-forward-up" aria-hidden="true"></i></button>
       </div>
       <div class="nt-body" id="ntBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notiz" data-ph="Hier schreiben …"></div>
       <div class="dlg-bar" style="margin-top:10px"><button type="button" class="danger-btn" id="ntDel"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button><span class="sp"></span><button type="button" class="primary" id="ntSave"><i class="ti ti-device-floppy" aria-hidden="true"></i>Speichern</button></div>
     </div>
+  </section>
+
+  <!-- Wichtiges: Fristen, Notfall, Sprachführer, Doku-Safe -->
+  <section data-pane="info" id="dlSec">
+    <div class="sec-title"><span>Fristen &amp; Erinnerungen</span><span id="dlSum"></span></div>
+    <div id="dlList"></div>
+    <div class="dl-add"><input id="dlTitle" maxlength="80" placeholder="Eigene Frist, z. B. Ghibli-Museum-Tickets kaufen"><input type="date" id="dlDate"><button type="button" class="primary" id="dlAdd" aria-label="Frist hinzufügen"><i class="ti ti-plus" aria-hidden="true"></i></button></div>
+    <div class="dl-tools"><button type="button" id="dlIcs"><i class="ti ti-calendar-down" aria-hidden="true"></i>Als Kalender-Datei</button><button type="button" id="dlGcal"><i class="ti ti-brand-google" aria-hidden="true"></i>In Google Kalender</button></div>
+  </section>
+  <section data-pane="info" id="sosSec">
+    <div class="sec-title"><span>Notfall</span><span id="sosCountry"></span></div>
+    <div class="sos-nums" id="sosNums"></div>
+    <button type="button" class="gold-btn sos-show" id="sosShow"><i class="ti ti-id-badge-2" aria-hidden="true"></i>Notfall-Karte zeigen</button>
+    <details class="sos-form" id="sosForm">
+      <summary><i class="ti ti-pencil" aria-hidden="true"></i>Meine Notfall-Angaben bearbeiten</summary>
+      <p class="j-note" style="margin-top:6px">Gilt für alle Reisen und bleibt nur auf diesem Gerät (kein Abgleich, keine Sicherungsdatei).</p>
+      <div class="grid2"><div><label for="sosBlood">Blutgruppe</label><input id="sosBlood" maxlength="10" placeholder="z. B. A+"></div><div><label for="sosAllergy">Allergien</label><input id="sosAllergy" maxlength="100" placeholder="z. B. Erdnüsse, Penicillin"></div></div>
+      <label for="sosMeds" style="margin-top:8px">Medikamente / Vorerkrankungen</label><input id="sosMeds" maxlength="200" placeholder="z. B. Insulin, Asthma-Spray">
+      <div class="grid2"><div><label for="sosContact">Notfallkontakt</label><input id="sosContact" maxlength="60" placeholder="Name"></div><div><label for="sosContactTel">Telefon</label><input id="sosContactTel" inputmode="tel" maxlength="30" placeholder="+49 …"></div></div>
+      <div class="grid2"><div><label for="sosIns">Auslandskrankenversicherung</label><input id="sosIns" maxlength="60" placeholder="Name"></div><div><label for="sosInsTel">Notruf der Versicherung</label><input id="sosInsTel" inputmode="tel" maxlength="30" placeholder="+49 …"></div></div>
+      <label for="sosPolicy" style="margin-top:8px">Versicherungsnummer</label><input id="sosPolicy" maxlength="40">
+      <div class="set-h" style="margin-top:14px">Diese Reise</div>
+      <div class="grid2"><div><label for="sosEmb">Deutsche Botschaft / Konsulat</label><input id="sosEmb" maxlength="80" placeholder="z. B. Botschaft Tokyo"></div><div><label for="sosEmbTel">Telefon</label><input id="sosEmbTel" inputmode="tel" maxlength="30"></div></div>
+    </details>
+    <div class="sos-links">
+      <a class="btn" id="sosAA" target="_blank" rel="noopener"><i class="ti ti-world" aria-hidden="true"></i>Reise- &amp; Sicherheitshinweise</a>
+      <a class="btn" href="https://krisenvorsorgeliste.diplo.de/" target="_blank" rel="noopener"><i class="ti ti-list-check" aria-hidden="true"></i>Krisenvorsorgeliste</a>
+    </div>
+  </section>
+  <section data-pane="info" id="phrSec">
+    <div class="sec-title"><span>Sprachführer</span><span id="phrLang"></span></div>
+    <div class="phr-cats" id="phrCats"></div>
+    <div id="phrList"></div>
+    <div class="dl-add"><input id="phrOwn" maxlength="120" placeholder="Eigener Satz auf Deutsch, z. B. Ich suche den Gullideckel"><button type="button" class="primary" id="phrOwnAdd" title="Übersetzen und merken"><i class="ti ti-language" aria-hidden="true"></i></button></div>
+  </section>
+  <section data-pane="info" id="safeSec">
+    <div class="sec-title"><span>Doku-Safe</span><span id="safeSum"></span></div>
+    <div id="safeBox"></div>
   </section>
 
   <!-- Japan-Extras (nur bei Reisen nach Japan) -->
@@ -1630,6 +1751,11 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
   </div>
 </div>
 
+<!-- Große Anzeige (Sprachführer zeigen, Notfall-Karte) -->
+<div class="modal big-modal" id="bigDlg" hidden>
+  <div class="big-box" id="bigBox"></div>
+</div>
+
 <!-- Dialog: Reisebilanz & Abzeichen -->
 <div class="modal" id="statDlg" hidden>
   <div class="dlg stat-dlg">
@@ -1663,7 +1789,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
   <div class="dlg">
     <div class="dlg-body">
       <h2><i class="ti ti-notes" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Notiz <small class="dlg-sub" id="noteFor"></small></h2>
-      <textarea id="noteText" rows="8" maxlength="1000" placeholder="z. B. Tickets für 10:30 gebucht · Eingang Via Celio Vibenna · Wasser mitnehmen"></textarea>
+      <div class="jd-tw"><textarea id="noteText" rows="8" maxlength="1000" placeholder="z. B. Tickets für 10:30 gebucht · Eingang Via Celio Vibenna · Wasser mitnehmen"></textarea><button type="button" class="mic" id="noteMic" title="Diktieren" aria-label="Diktieren"><i class="ti ti-microphone" aria-hidden="true"></i></button></div>
       <div class="dlg-bar" style="margin-top:12px"><button type="button" class="danger-btn" id="noteDel"><i class="ti ti-trash" aria-hidden="true"></i>Leeren</button><span class="sp"></span><button type="button" id="noteClose">Abbrechen</button><button type="button" class="primary" id="noteSave">Speichern</button></div>
     </div>
   </div>
@@ -1823,6 +1949,7 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
       </div>
       <div><label for="yNote">Notiz</label><input id="yNote" maxlength="300" placeholder="Check-in ab 15 Uhr, Frühstück inklusive …"></div>
       <label class="check"><input type="checkbox" id="yBooked"> Schon gebucht</label>
+      <div style="margin-top:8px"><label for="yCancel2">Kostenlos stornierbar bis (optional)</label><input type="date" id="yCancel2"></div>
       <div class="dlg-err" id="yErr"></div>
       <div class="dlg-bar">
         <button type="button" class="danger-btn" id="yDelete"><i class="ti ti-trash" aria-hidden="true"></i>Löschen</button>
@@ -2296,6 +2423,11 @@ $('#searchForm').onsubmit = async e => {
   // Koordinaten statt Ortsname? (z. B. „41.8902, 12.4922“ oder „41°53'24.7"N 12°29'32.0"E“)
   const co = parseCoords(q);
   if (co) { showCoordResult(co, ul); return; }
+  const gm = parseMapsLink(q);
+  if (gm) {
+    if (gm.coords) { showCoordResult(gm.coords, ul); return; }
+    if (gm.query) { $('#q').value = gm.query; ul.innerHTML = ''; $('#searchForm').requestSubmit(); return; }
+  }
   try {
     const r = await fetch(`${NOM}/search?format=jsonv2&limit=8&namedetails=1&extratags=1&accept-language=de&countrycodes=${state.country.toLowerCase()}&q=${encodeURIComponent(q)}`);
     const d = await r.json();
@@ -3102,6 +3234,7 @@ function openNote(s){
   setTimeout(() => { const t = $('#noteText'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 50);
 }
 const closeNote = () => { $('#noteDlg').hidden = true; noteStop = null; };
+$('#noteMic').onclick = e => dictate(e.currentTarget, appendTo($('#noteText')));
 $('#noteSave').onclick = () => { if (noteStop) { noteStop.note = $('#noteText').value.trim(); save(); render(); } closeNote(); };
 $('#noteDel').onclick = () => { $('#noteText').value = ''; $('#noteText').focus(); };
 $('#noteClose').onclick = closeNote;
@@ -3650,6 +3783,7 @@ function openStay(y, presetFrom, gap){
   $('#yLink').value = y?.link || '';
   $('#yNote').value = y?.note || '';
   $('#yBooked').checked = !!y?.booked;
+  $('#yCancel2').value = y?.cancelUntil || '';
   stayKind = y?.kind || null; stayKindPicked = !!y?.kind; renderStayKinds();
   stayLoc = y?.lat != null ? { lat: y.lat, lon: y.lon } : null;
   $('#yLoc').innerHTML = stayLoc ? `${ti('circle-check')} Auf der Karte eingetragen` : '';
@@ -3740,6 +3874,7 @@ $('#stayForm').onsubmit = e => {
   Object.assign(y, { name, from, to, addr: $('#yAddr').value.trim(), lat: stayLoc?.lat ?? null, lon: stayLoc?.lon ?? null,
     link, price, booked: $('#yBooked').checked, note: $('#yNote').value.trim() });
   if (stayKind) y.kind = stayKind; else delete y.kind;
+  if ($('#yCancel2').value) y.cancelUntil = $('#yCancel2').value; else delete y.cancelUntil;
   state.stays ||= [];
   if (!stayEdit) state.stays.push(y);
   save(); closeStay(); render();
@@ -4001,12 +4136,13 @@ function renderJournal(){
     else {
       const en = jEntry(date);
       card.insertAdjacentHTML('beforeend', `<div class="moods">${MOODS.map(m => `<button type="button" class="${en.mood === m ? 'on' : ''}">${m}</button>`).join('')}</div>
-        <textarea class="jd-text" placeholder="Wie war der Tag? Was habt ihr erlebt, gegessen, entdeckt …">${esc(en.text)}</textarea>
+        <div class="jd-tw"><textarea class="jd-text" placeholder="Wie war der Tag? Was habt ihr erlebt, gegessen, entdeckt …">${esc(en.text)}</textarea>${micBtn()}</div>
         <div class="jd-photos"></div>`);
       card.querySelectorAll('.moods button').forEach(b => b.onclick = () => { en.mood = en.mood === b.textContent ? '' : b.textContent; save(); renderJournal(); });
       let tm;
       card.querySelector('textarea').oninput = ev => { en.text = ev.target.value.slice(0, 5000); clearTimeout(tm); tm = setTimeout(() => { save(); }, 600); };
       card.querySelector('textarea').onblur = () => { clearTimeout(tm); save(); renderJSum(); };
+      card.querySelector('.jd-tw .mic').onclick = e => dictate(e.currentTarget, appendTo(card.querySelector('textarea')));
       const grid = card.querySelector('.jd-photos');
       en.photos.forEach((ph, k) => {
         const b = document.createElement('button');
@@ -5807,11 +5943,12 @@ sel.addEventListener('change', () => renderHero(days().length));
 })();
 
 // ---------- Kachelleiste: Bereiche der Reise ----------
-const PANES = ['stays', 'flight', 'plan', 'ideas', 'notes', 'budget', 'pack', 'journal', 'collect', 'japan', 'settings'];
+const PANES = ['stays', 'flight', 'plan', 'ideas', 'notes', 'budget', 'pack', 'journal', 'collect', 'japan', 'info', 'settings'];
 let curPane = PANES.includes(localStorage.getItem('reiseplaner.pane')) ? localStorage.getItem('reiseplaner.pane') : 'plan';
 function showPane(p){
   if (!PANES.includes(p)) p = 'plan';
   if (p !== 'notes' && typeof ntEdit !== 'undefined' && ntEdit && ntDirty) saveNote();
+  if (p === 'info' && state && typeof renderInfo === 'function') setTimeout(renderInfo, 0);
   const changed = p !== curPane;
   curPane = p; localStorage.setItem('reiseplaner.pane', p);
   $('#sheet').dataset.pane = p;
@@ -6072,6 +6209,7 @@ function remember(name, lat, lon, note, icon, local){
   save(); renderIdeas(); updateRail();
   toast(`„${name}“ gemerkt.`, false, { label: 'Merkliste', fn: () => showPane('ideas') });
 }
+$('#idMic').onclick = e => dictate(e.currentTarget, appendTo($('#idText')));
 $('#idForm').onsubmit = e => {
   e.preventDefault();
   const t = $('#idText').value.trim(); if (!t) { $('#idText').focus(); return; }
@@ -6175,6 +6313,7 @@ $('#ntTb').querySelectorAll('button[data-cmd]').forEach(b => b.onclick = () => {
   else document.execCommand(c, false, null);
   ntToolState(); ntChanged();
 });
+$('#ntMic').onclick = e => dictate(e.currentTarget, txt => { ntRestore(); document.execCommand('insertText', false, txt + ' '); ntChanged(); });
 $('#ntTb').querySelectorAll('button[data-ins]').forEach(b => b.onclick = () => { ntRestore(); document.execCommand('insertText', false, b.dataset.ins); ntChanged(); });
 $('#ntSize').onchange = e => { ntRestore(); document.execCommand('fontSize', false, e.target.value); e.target.value = '3'; ntChanged(); };
 $('#ntPhoto').onchange = async e => {
@@ -6506,7 +6645,7 @@ $('#colFromPlan').onclick = () => {
 // Bei jedem Neuzeichnen auch Flug, Merkliste und Kachel-Zahlen auffrischen
 {
   const _render = render;
-  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
+  render = function(...a){ const r = _render.apply(this, a); try { renderFlights(); renderIdeas(); renderNotes(); renderCollect(); renderJapan(); renderCollectMarkers(); updateRail(); setTimeout(updateSchedule, 0); renderToday(); if (nearOn) renderNear(); renderDeadlines(); if (curPane === 'info') renderInfo(); setTimeout(translateStops, 300); } catch (e) { console.warn(e); } return r; };
 }
 
 // ---------- Heute-Ansicht (während der Reise) ----------
@@ -6622,6 +6761,331 @@ function renderNear(){
     }
   });
 }
+
+// ---------- Fristen & Erinnerungen ----------
+// Automatisch aus der Reise (Online-Check-in, Einreise-Genehmigung, Stornofristen, fehlende Unterkünfte, Packen …) + eigene Fristen.
+const daysUntil = d => Math.round((new Date(d + 'T12:00') - new Date(todayIso() + 'T12:00')) / 864e5);
+function deadlines(t = state){
+  const L = [], st = t.start, add = (key, title, date, icon, sub) => { if (date) L.push({ key, title, date, icon, sub, auto: true }); };
+  if (st) {
+    if (ENTRY[t.country]) add('entry', `${ENTRY[t.country]} beantragen`, addDaysIso(st, -30), 'id', 'spätestens 72 h vorher – lieber früh');
+    if (!ID_CARD.includes(t.country)) add('pass', 'Reisepass prüfen (mind. 6 Monate gültig)', addDaysIso(st, -60), 'id', 'ggf. neuen Pass beantragen – dauert Wochen');
+    if (t.country === 'JP') add('vjw', 'Visit Japan Web ausfüllen (Einreise/Zoll-QR-Code)', addDaysIso(st, -7), 'qrcode', 'spart Zeit bei der Ankunft');
+    add('ins', 'Auslandskrankenversicherung prüfen', addDaysIso(st, -14), 'first-aid-kit', '');
+    if ((t.packing || []).some(p => !p.done)) add('pack', `Packen (${(t.packing || []).filter(p => !p.done).length} Dinge offen)`, addDaysIso(st, -2), 'luggage', '');
+    const missing = t.start && t.end ? nightsBetween(t.start, t.end) - new Set((t.stays || []).flatMap(y => { const a = []; for (let d = y.from; d < y.to; d = addDaysIso(d, 1)) a.push(d); return a; }).filter(d => d >= t.start && d < t.end)).size : 0;
+    if (missing > 0) add('stays', `Unterkunft buchen (${missing} ${missing === 1 ? 'Nacht' : 'Nächte'} fehlen)`, addDaysIso(st, -45), 'bed', '');
+  }
+  (t.flights || []).filter(f => f.date).forEach(f => add('ci-' + f.id, `Online-Check-in: ${flightTitle(f)}`, addDaysIso(f.date, -1), 'plane-departure', 'öffnet meist 24–48 h vor Abflug'));
+  (t.stays || []).filter(y => y.cancelUntil).forEach(y => add('cx-' + y.id, `Kostenlos stornieren bis: ${y.name}`, y.cancelUntil, 'calendar-x', 'danach fallen Gebühren an'));
+  (t.deadlines || []).forEach(d => L.push({ key: d.id, title: d.title, date: d.date, icon: 'bell', sub: 'eigene Frist', own: d }));
+  const done = t.dlDone || {};
+  return L.map(x => ({ ...x, done: x.own ? !!x.own.done : !!done[x.key] })).sort((a, b) => (a.done - b.done) || a.date.localeCompare(b.date));
+}
+function renderDeadlines(){
+  const list = deadlines(), box = $('#dlList');
+  const open = list.filter(x => !x.done), urgent = open.filter(x => daysUntil(x.date) <= 7);
+  $('#dlSum').textContent = list.length ? `${open.length} offen` : '';
+  $('#rtInfo').textContent = urgent.length || ''; $('#rtInfo').classList.toggle('warn', urgent.some(x => daysUntil(x.date) < 0));
+  box.innerHTML = list.length ? '' : `<div class="pane-empty">Trag den Reisezeitraum ein – dann erscheinen hier Fristen wie Online-Check-in, Einreise-Genehmigungen und Stornofristen.</div>`;
+  list.forEach(x => {
+    const n = daysUntil(x.date), el = document.createElement('div');
+    el.className = 'dl-it' + (x.done ? ' done' : n < 0 ? ' over' : n <= 7 ? ' soon' : '');
+    el.innerHTML = `<input type="checkbox" ${x.done ? 'checked' : ''} aria-label="Erledigt">${ti(x.icon)}<div class="tx"><b>${esc(x.title)}</b><small>${wd(x.date)} ${dm(x.date)}${x.sub ? ' · ' + esc(x.sub) : ''}</small></div>
+      <em>${x.done ? 'erledigt' : n < 0 ? `${-n} ${-n === 1 ? 'Tag' : 'Tage'} überfällig` : n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`}</em>${x.own ? `<button type="button" class="x" aria-label="Löschen">${ti('x')}</button>` : ''}`;
+    el.querySelector('input').onchange = e => { if (x.own) x.own.done = e.target.checked; else { (state.dlDone ||= {})[x.key] = e.target.checked; if (!e.target.checked) delete state.dlDone[x.key]; } save(); renderDeadlines(); };
+    el.querySelector('.x')?.addEventListener('click', () => { state.deadlines = state.deadlines.filter(d => d !== x.own); save(); renderDeadlines(); });
+    box.appendChild(el);
+  });
+}
+$('#dlAdd').onclick = () => {
+  const title = $('#dlTitle').value.trim(), date = $('#dlDate').value;
+  if (!title || !date) { toast('Bitte Text und Datum eintragen.', true); return; }
+  (state.deadlines ||= []).push({ id: uid(), title: title.slice(0, 80), date, done: false });
+  $('#dlTitle').value = ''; $('#dlDate').value = ''; save(); renderDeadlines();
+};
+const dlEvents = () => deadlines().filter(x => !x.done).map(x => ({ key: 'dl-' + x.key, title: `⏰ ${x.title}`, start: x.date, end: addDaysIso(x.date, 1), desc: `${tripTitle(state)}${x.sub ? '\n' + x.sub : ''}`, location: '' }));
+$('#dlIcs').onclick = async () => {
+  const ev = dlEvents(); if (!ev.length) { toast('Keine offenen Fristen.'); return; }
+  const res = await saveText(buildIcs(ev), fileName(tripTitle(state)) + '-Fristen.ics', 'text/calendar', 'Kalender-Datei', '.ics');
+  if (res) toast(`${ev.length} Fristen ${res}`);
+};
+$('#dlGcal').onclick = async () => {
+  if (!sync.url) { toast('Dafür zuerst Google Drive verbinden (Startbildschirm → Menü).', true); return; }
+  const ev = dlEvents();
+  try { const r = await callScript({ action: 'calendar', tripId: state.id + '-fristen', events: ev }); toast(`${r.count} Fristen im Kalender „${r.calendar}“.`); }
+  catch (e) { toast('Kalender: ' + e.message, true); }
+};
+
+// ---------- Notfall ----------
+const EMERGENCY = { JP: [['110', 'Polizei', 'shield'], ['119', 'Rettung & Feuer', 'ambulance']], US: [['911', 'Notruf', 'urgent']], CA: [['911', 'Notruf', 'urgent']], MX: [['911', 'Notruf', 'urgent']],
+  GB: [['999', 'Notruf', 'urgent'], ['112', 'EU-Notruf', 'urgent']], AU: [['000', 'Notruf', 'urgent']], NZ: [['111', 'Notruf', 'urgent']], CH: [['112', 'Notruf', 'urgent'], ['117', 'Polizei', 'shield'], ['144', 'Rettung', 'ambulance']],
+  TH: [['191', 'Polizei', 'shield'], ['1669', 'Rettung', 'ambulance'], ['1155', 'Touristenpolizei', 'shield']], CN: [['110', 'Polizei', 'shield'], ['120', 'Rettung', 'ambulance'], ['119', 'Feuer', 'flame']],
+  KR: [['112', 'Polizei', 'shield'], ['119', 'Rettung & Feuer', 'ambulance']], TW: [['110', 'Polizei', 'shield'], ['119', 'Rettung & Feuer', 'ambulance']], IN: [['112', 'Notruf', 'urgent']],
+  EG: [['122', 'Polizei', 'shield'], ['123', 'Rettung', 'ambulance']], BR: [['190', 'Polizei', 'shield'], ['192', 'Rettung', 'ambulance']], ZA: [['10111', 'Polizei', 'shield'], ['10177', 'Rettung', 'ambulance']],
+  VN: [['113', 'Polizei', 'shield'], ['115', 'Rettung', 'ambulance']], PH: [['911', 'Notruf', 'urgent']], SG: [['999', 'Polizei', 'shield'], ['995', 'Rettung', 'ambulance']], MY: [['999', 'Notruf', 'urgent']],
+  AE: [['999', 'Polizei', 'shield'], ['998', 'Rettung', 'ambulance']], IL: [['100', 'Polizei', 'shield'], ['101', 'Rettung', 'ambulance']], MA: [['19', 'Polizei', 'shield'], ['15', 'Rettung', 'ambulance']],
+  ID: [['112', 'Notruf', 'urgent'], ['118', 'Rettung', 'ambulance']], TR: [['112', 'Notruf', 'urgent']] };
+const SOS_KEY = 'reiseplaner.emergency';
+const sosData = () => readJson(SOS_KEY, {});
+const SOS_FIELDS = { sosBlood: 'blood', sosAllergy: 'allergy', sosMeds: 'meds', sosContact: 'contact', sosContactTel: 'contactTel', sosIns: 'ins', sosInsTel: 'insTel', sosPolicy: 'policy' };
+const sosNums = cc => EMERGENCY[cc] || [['112', 'Notruf (Europa)', 'urgent']];
+function renderSos(){
+  const d = sosData(), dnc = dn.of(state.country);
+  $('#sosCountry').textContent = dnc;
+  $('#sosNums').innerHTML = sosNums(state.country).map(([n, l, ic]) => `<a class="sos-n" href="tel:${n}">${ti(ic)}<b>${n}</b><small>${l}</small></a>`).join('')
+    + (d.insTel ? `<a class="sos-n" href="tel:${esc(d.insTel.replace(/\s/g, ''))}">${ti('first-aid-kit')}<b style="font-size:15px">${esc(d.insTel)}</b><small>Versicherung</small></a>` : '')
+    + (state.embassy?.tel ? `<a class="sos-n" href="tel:${esc(state.embassy.tel.replace(/\s/g, ''))}">${ti('building-bank')}<b style="font-size:15px">${esc(state.embassy.tel)}</b><small>${esc(state.embassy.name || 'Botschaft')}</small></a>` : '');
+  for (const [id, k] of Object.entries(SOS_FIELDS)) if (document.activeElement !== $('#' + id)) $('#' + id).value = d[k] || '';
+  if (document.activeElement !== $('#sosEmb')) $('#sosEmb').value = state.embassy?.name || '';
+  if (document.activeElement !== $('#sosEmbTel')) $('#sosEmbTel').value = state.embassy?.tel || '';
+  $('#sosAA').href = `https://www.auswaertiges-amt.de/de/service/laenderinformationen?search=${encodeURIComponent(new Intl.DisplayNames(['de'], { type: 'region' }).of(state.country))}`;
+}
+Object.entries(SOS_FIELDS).forEach(([id, k]) => $('#' + id).addEventListener('change', e => { const d = sosData(); d[k] = e.target.value.trim(); localStorage.setItem(SOS_KEY, JSON.stringify(d)); renderSos(); }));
+['sosEmb', 'sosEmbTel'].forEach(id => $('#' + id).addEventListener('change', () => { state.embassy = { name: $('#sosEmb').value.trim().slice(0, 80), tel: $('#sosEmbTel').value.trim().slice(0, 30) }; save(); renderSos(); }));
+function openBig(html, cls = ''){ $('#bigBox').className = 'big-box ' + cls; $('#bigBox').innerHTML = `<button type="button" class="bx" aria-label="Schließen">${ti('x')}</button>` + html; $('#bigBox .bx').onclick = () => { $('#bigDlg').hidden = true; }; $('#bigDlg').hidden = false; }
+$('#bigDlg').onclick = e => { if (e.target.id === 'bigDlg') $('#bigDlg').hidden = true; };
+$('#sosShow').onclick = async () => {
+  const d = sosData(), lang = (LANG_OF[state.country] || 'en').split('-')[0];
+  let allergyLine = '';
+  if (d.allergy) {
+    const tr = lang !== 'de' ? await translateText(`Ich bin allergisch gegen: ${d.allergy}`, 'de', LANG_OF[state.country] || 'en') : '';
+    allergyLine = `<div class="lp">⚠️ ${esc(tr || '')}${tr ? '<br>' : ''}<small style="color:#777">Ich bin allergisch gegen: ${esc(d.allergy)}</small></div>`;
+  }
+  const row = (k, v) => v ? `<span>${k}</span><b>${esc(v)}</b>` : '';
+  openBig(`<h2>🆘 Notfall · ${esc(dn.of(state.country))}</h2>
+    <div class="nums">${sosNums(state.country).map(([n, l]) => `<a href="tel:${n}"><b>${n}</b>${l}</a>`).join('')}</div>
+    ${allergyLine}
+    <div class="row2">${row('Blutgruppe', d.blood)}${row('Medikamente', d.meds)}${row('Notfallkontakt', [d.contact, d.contactTel].filter(Boolean).join(' · '))}${row('Versicherung', [d.ins, d.policy].filter(Boolean).join(' · '))}${row('Versicherungs-Notruf', d.insTel)}${row('Botschaft', [state.embassy?.name, state.embassy?.tel].filter(Boolean).join(' · '))}${row('Unterkunft heute', (() => { const y = staysOn(todayIso())[0]; return y ? [y.name, y.addr].filter(Boolean).join(', ') : ''; })())}</div>
+    ${!Object.values(d).some(Boolean) ? '<p style="color:#777;margin-top:12px">Tipp: Trag unter „Meine Notfall-Angaben“ Blutgruppe, Allergien und Notfallkontakt ein.</p>' : ''}`, 'sos');
+};
+
+// ---------- Sprachführer ----------
+// Eingebaut: ja (mit Umschrift), it, fr, es, en, pt. Andere Sprachen: maschinell übersetzt (MyMemory, gespeichert).
+const PHRASES = [
+  ['basic', 'Hallo / Guten Tag', { ja: ['こんにちは', 'Konnichiwa'], it: 'Buongiorno', fr: 'Bonjour', es: 'Hola, buenos días', en: 'Hello', pt: 'Olá, bom dia' }],
+  ['basic', 'Danke', { ja: ['ありがとうございます', 'Arigatō gozaimasu'], it: 'Grazie', fr: 'Merci', es: 'Gracias', en: 'Thank you', pt: 'Obrigado / Obrigada' }],
+  ['basic', 'Bitte (wenn man um etwas bittet)', { ja: ['お願いします', 'Onegai shimasu'], it: 'Per favore', fr: "S'il vous plaît", es: 'Por favor', en: 'Please', pt: 'Por favor' }],
+  ['basic', 'Entschuldigung', { ja: ['すみません', 'Sumimasen'], it: 'Mi scusi', fr: 'Excusez-moi', es: 'Disculpe', en: 'Excuse me', pt: 'Desculpe' }],
+  ['basic', 'Ja / Nein', { ja: ['はい / いいえ', 'Hai / Iie'], it: 'Sì / No', fr: 'Oui / Non', es: 'Sí / No', en: 'Yes / No', pt: 'Sim / Não' }],
+  ['basic', 'Sprechen Sie Englisch?', { ja: ['英語を話せますか？', 'Eigo o hanasemasu ka?'], it: 'Parla inglese?', fr: 'Parlez-vous anglais ?', es: '¿Habla inglés?', en: 'Do you speak German?', pt: 'Fala inglês?' }],
+  ['basic', 'Ich verstehe nicht', { ja: ['わかりません', 'Wakarimasen'], it: 'Non capisco', fr: 'Je ne comprends pas', es: 'No entiendo', en: "I don't understand", pt: 'Não entendo' }],
+  ['way', 'Wo ist …?', { ja: ['…はどこですか？', '… wa doko desu ka?'], it: "Dov'è …?", fr: 'Où est … ?', es: '¿Dónde está …?', en: 'Where is …?', pt: 'Onde fica …?' }],
+  ['way', 'Wo ist die Toilette?', { ja: ['トイレはどこですか？', 'Toire wa doko desu ka?'], it: "Dov'è il bagno?", fr: 'Où sont les toilettes ?', es: '¿Dónde está el baño?', en: 'Where is the toilet?', pt: 'Onde é a casa de banho?' }],
+  ['way', 'Eine Fahrkarte nach …, bitte', { ja: ['…までの切符をお願いします', '… made no kippu o onegai shimasu'], it: 'Un biglietto per …, per favore', fr: 'Un billet pour …, s\'il vous plaît', es: 'Un billete a …, por favor', en: 'A ticket to …, please', pt: 'Um bilhete para …, por favor' }],
+  ['way', 'Fährt dieser Zug nach …?', { ja: ['この電車は…に行きますか？', 'Kono densha wa … ni ikimasu ka?'], it: 'Questo treno va a …?', fr: 'Ce train va-t-il à … ?', es: '¿Este tren va a …?', en: 'Does this train go to …?', pt: 'Este comboio vai para …?' }],
+  ['way', 'Ich habe mich verlaufen', { ja: ['道に迷いました', 'Michi ni mayoimashita'], it: 'Mi sono perso', fr: 'Je suis perdu', es: 'Me he perdido', en: "I'm lost", pt: 'Estou perdido' }],
+  ['food', 'Die Speisekarte, bitte', { ja: ['メニューをお願いします', 'Menyū o onegai shimasu'], it: 'Il menù, per favore', fr: 'La carte, s\'il vous plaît', es: 'La carta, por favor', en: 'The menu, please', pt: 'A ementa, por favor' }],
+  ['food', 'Die Rechnung, bitte', { ja: ['お会計をお願いします', 'O-kaikei o onegai shimasu'], it: 'Il conto, per favore', fr: "L'addition, s'il vous plaît", es: 'La cuenta, por favor', en: 'The bill, please', pt: 'A conta, por favor' }],
+  ['food', 'Wasser, bitte', { ja: ['お水をお願いします', 'O-mizu o onegai shimasu'], it: "Dell'acqua, per favore", fr: "De l'eau, s'il vous plaît", es: 'Agua, por favor', en: 'Water, please', pt: 'Água, por favor' }],
+  ['food', 'Ich esse kein Fleisch', { ja: ['肉は食べられません', 'Niku wa taberaremasen'], it: 'Non mangio carne', fr: 'Je ne mange pas de viande', es: 'No como carne', en: "I don't eat meat", pt: 'Não como carne' }],
+  ['food', 'Sehr lecker!', { ja: ['とてもおいしいです！', 'Totemo oishii desu!'], it: 'Buonissimo!', fr: 'Très bon !', es: '¡Muy rico!', en: 'Delicious!', pt: 'Muito bom!' }],
+  ['shop', 'Wie viel kostet das?', { ja: ['いくらですか？', 'Ikura desu ka?'], it: 'Quanto costa?', fr: 'Combien ça coûte ?', es: '¿Cuánto cuesta?', en: 'How much is it?', pt: 'Quanto custa?' }],
+  ['shop', 'Kann ich mit Karte zahlen?', { ja: ['カードで払えますか？', 'Kādo de haraemasu ka?'], it: 'Posso pagare con la carta?', fr: 'Je peux payer par carte ?', es: '¿Puedo pagar con tarjeta?', en: 'Can I pay by card?', pt: 'Posso pagar com cartão?' }],
+  ['collect', 'Wo ist der Stempel?', { ja: ['スタンプはどこですか？', 'Sutanpu wa doko desu ka?'], it: "Dov'è il timbro?", fr: 'Où est le tampon ?', es: '¿Dónde está el sello?', en: 'Where is the stamp?', pt: 'Onde está o carimbo?' }],
+  ['collect', 'Ein Goshuin, bitte', { ja: ['御朱印をお願いします', 'Goshuin o onegai shimasu'] }],
+  ['collect', 'Eine Gullideckel-Karte, bitte', { ja: ['マンホールカードをください', 'Manhōru kādo o kudasai'] }],
+  ['collect', 'Darf ich ein Foto machen?', { ja: ['写真を撮ってもいいですか？', 'Shashin o totte mo ii desu ka?'], it: 'Posso fare una foto?', fr: 'Je peux prendre une photo ?', es: '¿Puedo hacer una foto?', en: 'May I take a photo?', pt: 'Posso tirar uma foto?' }],
+  ['sos', 'Hilfe!', { ja: ['助けて！', 'Tasukete!'], it: 'Aiuto!', fr: 'Au secours !', es: '¡Socorro!', en: 'Help!', pt: 'Socorro!' }],
+  ['sos', 'Bitte rufen Sie einen Arzt', { ja: ['医者を呼んでください', 'Isha o yonde kudasai'], it: 'Chiami un medico, per favore', fr: 'Appelez un médecin, s\'il vous plaît', es: 'Llame a un médico, por favor', en: 'Please call a doctor', pt: 'Chame um médico, por favor' }],
+  ['sos', 'Ich bin allergisch gegen …', { ja: ['…のアレルギーがあります', '… no arerugī ga arimasu'], it: 'Sono allergico a …', fr: 'Je suis allergique à …', es: 'Soy alérgico a …', en: "I'm allergic to …", pt: 'Sou alérgico a …' }],
+  ['sos', 'Wo ist das nächste Krankenhaus?', { ja: ['一番近い病院はどこですか？', 'Ichiban chikai byōin wa doko desu ka?'], it: "Dov'è l'ospedale più vicino?", fr: "Où est l'hôpital le plus proche ?", es: '¿Dónde está el hospital más cercano?', en: 'Where is the nearest hospital?', pt: 'Onde fica o hospital mais próximo?' }]
+];
+const PHR_CATS = { basic: 'Grundlagen', way: 'Unterwegs', food: 'Essen', shop: 'Einkaufen', collect: 'Sammeln', sos: 'Notfall', own: 'Eigene' };
+const SPEAK_LANG = { ja: 'ja-JP', it: 'it-IT', fr: 'fr-FR', es: 'es-ES', en: 'en-GB', pt: 'pt-PT', el: 'el-GR', tr: 'tr-TR', nl: 'nl-NL', ko: 'ko-KR', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', th: 'th-TH', vi: 'vi-VN', hr: 'hr-HR', pl: 'pl-PL', cs: 'cs-CZ', sv: 'sv-SE', da: 'da-DK', no: 'nb-NO', fi: 'fi-FI', hu: 'hu-HU', ru: 'ru-RU', ar: 'ar-SA', he: 'he-IL', id: 'id-ID' };
+let phrCat = 'basic';
+const PHR_OWN = 'reiseplaner.phrases';
+function speak(text, lang){
+  if (!('speechSynthesis' in window)) { toast('Vorlesen wird von diesem Browser nicht unterstützt.', true); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/…/g, ' ')); u.lang = SPEAK_LANG[lang] || lang; u.rate = .9;
+  const v = speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith(u.lang.toLowerCase().slice(0, 2)));
+  if (v) u.voice = v; else toast('Für diese Sprache ist auf dem Gerät evtl. keine Stimme installiert.');
+  speechSynthesis.speak(u);
+}
+async function renderPhrases(){
+  const lang = LANG_OF[state.country] || 'en', base = lang.split('-')[0], de = GERMAN.includes(state.country);
+  $('#phrLang').textContent = de ? 'Deutsch – nicht nötig' : apLangName(base);
+  $('#phrCats').innerHTML = Object.entries(PHR_CATS).filter(([k]) => k !== 'collect' || base === 'ja' || true).map(([k, l]) => `<button type="button" data-c="${k}" class="${phrCat === k ? 'on' : ''}">${l}</button>`).join('');
+  $('#phrCats').querySelectorAll('button').forEach(b => b.onclick = () => { phrCat = b.dataset.c; renderPhrases(); });
+  const own = (readJson(PHR_OWN, {})[lang] || []).map(x => ['own', x.de, { [base]: x.tr }, true]);
+  const list = (phrCat === 'own' ? own : PHRASES.filter(p => p[0] === phrCat)).filter(p => p[2][base] || !['collect'].includes(p[0]) || !/Goshuin|Gullideckel-Karte/.test(p[1]));
+  const box = $('#phrList'); box.innerHTML = list.length ? '' : `<div class="pane-empty">${phrCat === 'own' ? 'Noch keine eigenen Sätze. Unten einen Satz auf Deutsch eintragen – die App übersetzt ihn.' : 'Keine Sätze in dieser Gruppe.'}</div>`;
+  if (de) { box.innerHTML = '<div class="pane-empty">Diese Reise geht in ein deutschsprachiges Land.</div>'; return; }
+  for (const p of list) {
+    let tr = p[2][base], rm = '', mt = false;
+    if (Array.isArray(tr)) [tr, rm] = tr;
+    const el = document.createElement('div'); el.className = 'phr';
+    el.innerHTML = `<div class="tx"><div class="de">${esc(p[1])}</div><div class="tr">${tr ? esc(tr) : '<span style="color:var(--faint);font-size:13px">wird übersetzt …</span>'}</div>${rm ? `<div class="rm">${esc(rm)}</div>` : ''}</div>
+      <button type="button" class="sp" title="Vorlesen" aria-label="Vorlesen">${ti('volume')}</button><button type="button" class="bg" title="Groß zeigen" aria-label="Groß zeigen">${ti('maximize')}</button>${p[3] ? `<button type="button" class="rmv" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>` : ''}`;
+    box.appendChild(el);
+    if (!tr) {
+      const t = await translateText(p[1].replace(/\s*\(.*?\)/g, ''), 'de', lang);
+      if (!el.isConnected) continue;
+      tr = t || p[1]; mt = !!t;
+      el.querySelector('.tr').innerHTML = `${esc(tr)}${mt ? '<span class="mt">maschinell</span>' : ''}`;
+    }
+    el.querySelector('.sp').onclick = () => speak(tr, lang);
+    el.querySelector('.bg').onclick = () => openBig(`<div class="bg-tr" lang="${lang}">${esc(tr)}</div>${rm ? `<div class="bg-rm">${esc(rm)}</div>` : ''}<div class="bg-de">${esc(p[1])}</div><button type="button" class="btn" style="margin-top:14px;background:#111;color:#fff" onclick="speak(${esc(JSON.stringify(tr))}, '${lang}')">🔊 Vorlesen</button>`);
+    el.querySelector('.rmv')?.addEventListener('click', () => { const all = readJson(PHR_OWN, {}); all[lang] = (all[lang] || []).filter(x => x.de !== p[1]); localStorage.setItem(PHR_OWN, JSON.stringify(all)); renderPhrases(); });
+  }
+}
+$('#phrOwnAdd').onclick = async () => {
+  const de = $('#phrOwn').value.trim(); if (!de) return;
+  const lang = LANG_OF[state.country] || 'en';
+  const tr = await translateText(de, 'de', lang);
+  if (!tr) { toast('Übersetzung gerade nicht möglich (Internet?).', true); return; }
+  const all = readJson(PHR_OWN, {}); (all[lang] ||= []).unshift({ de: de.slice(0, 120), tr }); localStorage.setItem(PHR_OWN, JSON.stringify(all));
+  $('#phrOwn').value = ''; phrCat = 'own'; renderPhrases();
+};
+$('#phrOwn').onkeydown = e => { if (e.key === 'Enter') $('#phrOwnAdd').click(); };
+
+// ---------- Doku-Safe ----------
+// Fotos/PDFs von Pass, Tickets, Versicherungskarte … verschlüsselt (AES-GCM, Schlüssel aus dem Passwort per PBKDF2).
+// Nur auf diesem Gerät: kein Google-Drive-Abgleich, nicht in der Sicherungsdatei. Passwort vergessen = Inhalt weg.
+const SAFE_KEY = 'reiseplaner.safe';
+let safeKey = null, safeTimer = null;
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const safeMeta = () => readJson(SAFE_KEY, null);
+const setSafeMeta = m => localStorage.setItem(SAFE_KEY, JSON.stringify(m));
+async function deriveKey(pw, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function enc(key, data){ const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), ct: await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data) }; }
+const dec = (key, iv, ct) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, ct);
+const encText = async (key, t) => { const r = await enc(key, new TextEncoder().encode(t)); return { iv: r.iv, ct: b64(r.ct) }; };
+const decText = async (key, o) => new TextDecoder().decode(await dec(key, o.iv, unb64(o.ct)));
+function safeTouch(){ clearTimeout(safeTimer); safeTimer = setTimeout(lockSafe, 5 * 60000); }
+function lockSafe(){ safeKey = null; clearTimeout(safeTimer); document.querySelectorAll('[data-safe-url]').forEach(el => URL.revokeObjectURL(el.dataset.safeUrl)); if (!$('#bigDlg').hidden && $('#bigBox').dataset.safe) $('#bigDlg').hidden = true; renderSafe(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && safeKey) lockSafe(); });
+async function renderSafe(){
+  const m = safeMeta(), box = $('#safeBox');
+  $('#safeSum').textContent = m ? `${m.items.length} ${m.items.length === 1 ? 'Dokument' : 'Dokumente'}${safeKey ? ' · offen' : ' · gesperrt'}` : '';
+  if (!crypto?.subtle) { box.innerHTML = '<div class="pane-empty">Der Safe braucht eine sichere Verbindung (https) – auf GitHub Pages klappt es.</div>'; return; }
+  if (!m) {
+    box.innerHTML = `<div class="safe-lock">${ti('lock-plus')}<p>Fotos von Reisepass, Tickets oder Versicherungskarte – <b>verschlüsselt</b> und nur auf diesem Gerät, auch offline griffbereit.<br>Wähle ein Passwort. <b>Ohne Passwort kommt niemand mehr an die Dokumente – auch du nicht.</b></p>
+      <input type="password" id="safePw1" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="new-password"><input type="password" id="safePw2" placeholder="Passwort wiederholen" autocomplete="new-password">
+      <button type="button" class="primary" id="safeCreate">${ti('lock')} Safe einrichten</button></div>`;
+    $('#safeCreate').onclick = async () => {
+      const a = $('#safePw1').value, b = $('#safePw2').value;
+      if (a.length < 6) { toast('Bitte mindestens 6 Zeichen.', true); return; }
+      if (a !== b) { toast('Die Passwörter sind nicht gleich.', true); return; }
+      const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey(a, salt);
+      setSafeMeta({ salt: b64(salt), check: await encText(key, 'reiseplaner-ok'), items: [] });
+      safeKey = key; safeTouch(); renderSafe(); toast('Safe eingerichtet.');
+    };
+    return;
+  }
+  if (!safeKey) {
+    box.innerHTML = `<div class="safe-lock">${ti('lock')}<p>${m.items.length} ${m.items.length === 1 ? 'Dokument ist' : 'Dokumente sind'} sicher verschlossen.</p>
+      <input type="password" id="safePw" placeholder="Passwort" autocomplete="current-password"><button type="button" class="primary" id="safeOpen">${ti('lock-open')} Öffnen</button>
+      <div style="margin-top:10px"><button type="button" class="danger-btn" id="safeReset" style="font-size:11.5px;padding:4px 10px">Passwort vergessen – Safe leeren</button></div></div>`;
+    const open = async () => {
+      try { const key = await deriveKey($('#safePw').value, unb64(m.salt)); if (await decText(key, m.check) !== 'reiseplaner-ok') throw 0; safeKey = key; safeTouch(); renderSafe(); }
+      catch { toast('Falsches Passwort.', true); $('#safePw').select(); }
+    };
+    $('#safeOpen').onclick = open; $('#safePw').onkeydown = e => { if (e.key === 'Enter') open(); };
+    $('#safeReset').onclick = async () => {
+      if (!confirm('Alle Dokumente im Safe endgültig löschen? Das lässt sich nicht rückgängig machen.')) return;
+      for (const it of m.items) { try { await idb.del('safe-' + it.id); } catch {} }
+      localStorage.removeItem(SAFE_KEY); renderSafe();
+    };
+    return;
+  }
+  safeTouch();
+  box.innerHTML = `<div class="safe-grid" id="safeGrid"></div>
+    <div class="safe-bar"><label class="btn gold-btn"><input type="file" id="safeFile" accept="image/*,application/pdf" multiple hidden>${ti('file-plus')}Dokument hinzufügen</label><span class="sp" style="flex:1"></span><button type="button" id="safeLock">${ti('lock')} Sperren</button></div>
+    <p class="j-note">Sperrt sich nach 5 Minuten oder wenn die App in den Hintergrund geht.</p>`;
+  const grid = $('#safeGrid');
+  if (!m.items.length) grid.innerHTML = '<div class="pane-empty" style="grid-column:1/-1">Noch leer.</div>';
+  for (const it of m.items) {
+    const el = document.createElement('div'); el.className = 'safe-it';
+    let title = '?'; try { title = await decText(safeKey, it.title); } catch {}
+    el.innerHTML = `<div class="pv">${ti(it.pdf ? 'file-type-pdf' : 'id')}</div><b>${esc(title)}</b>`;
+    grid.appendChild(el);
+    try {
+      const rec = await idb.get('safe-' + it.id);
+      const blob = new Blob([await dec(safeKey, rec.iv, rec.ct)], { type: it.type || 'image/jpeg' }), u = URL.createObjectURL(blob);
+      el.dataset.safeUrl = u;
+      if (!it.pdf) el.querySelector('.pv').innerHTML = `<img alt="" src="${u}">`;
+      el.onclick = () => {
+        safeTouch();
+        if (it.pdf) { window.open(u, '_blank'); return; }
+        openBig(`<div style="font-weight:600;margin-bottom:8px">${esc(title)}</div><img src="${u}" alt=""><div style="margin-top:12px"><button type="button" class="btn danger-btn" id="safeDel">${ti('trash')} Löschen</button></div>`);
+        $('#bigBox').dataset.safe = '1';
+        $('#safeDel').onclick = async () => {
+          if (!confirm(`„${title}“ aus dem Safe löschen?`)) return;
+          try { await idb.del('safe-' + it.id); } catch {}
+          const mm = safeMeta(); mm.items = mm.items.filter(x => x.id !== it.id); setSafeMeta(mm);
+          $('#bigDlg').hidden = true; renderSafe();
+        };
+      };
+    } catch { el.querySelector('.pv').innerHTML = ti('alert-triangle'); }
+  }
+  $('#safeLock').onclick = lockSafe;
+  $('#safeFile').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const f of files) {
+      const title = (prompt(`Titel für „${f.name}“:`, f.name.replace(/\.[^.]+$/, '')) || f.name).slice(0, 60);
+      const pdf = f.type === 'application/pdf';
+      const data = pdf ? await f.arrayBuffer() : await (await shrinkImage(f)).arrayBuffer();
+      const r = await enc(safeKey, data), id = uid();
+      await idb.set('safe-' + id, { iv: r.iv, ct: r.ct });
+      const mm = safeMeta(); mm.items.push({ id, title: await encText(safeKey, title), type: pdf ? 'application/pdf' : 'image/jpeg', pdf, ts: Date.now() }); setSafeMeta(mm);
+    }
+    renderSafe(); toast('Im Safe gespeichert (verschlüsselt).');
+  };
+}
+
+function renderInfo(){ if (!state) return; renderDeadlines(); renderSos(); renderPhrases(); renderSafe(); }
+
+// ---------- Google-Maps-Links (teilen oder in die Suche einfügen) ----------
+// Lange Links enthalten Koordinaten/Ortsnamen; Kurzlinks (maps.app.goo.gl) lassen sich ohne Server nicht auflösen –
+// dann wird der mitgeteilte Ortsname/Adresse gesucht (Google Maps teilt „Name\nAdresse\nLink“).
+const MAPS_RE = /https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps\S*|maps\.google\.[a-z.]+\S*|maps\.app\.goo\.gl\/\S+|goo\.gl\/maps\/\S+)/i;
+function parseMapsLink(text){
+  const t = String(text || ''), m = MAPS_RE.exec(t); if (!m) return null;
+  const url = m[0].replace(/[)\]}>.,!?]+$/, '');
+  let dec = url; try { dec = decodeURIComponent(url); } catch {}
+  let co = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(dec) || /[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(dec) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(dec);
+  const place = /\/place\/([^/@?]+)/.exec(dec)?.[1]?.replace(/\+/g, ' ').trim();
+  const qName = /[?&](?:q|query)=([^&]+)/.exec(dec)?.[1]?.replace(/\+/g, ' ').trim();
+  const rest = t.replace(MAPS_RE, ' ').split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const name = place || (qName && !/^-?\d/.test(qName) ? qName : '') || rest[0] || '';
+  return { url, name, query: [place || rest[0], rest[1]].filter(Boolean).join(', ') || name, coords: co ? { lat: +co[1], lon: +co[2] } : null };
+}
+// Reise für geteilte Orte: gerade laufende, sonst die nächste, sonst die zuletzt geöffnete
+const shareTrip = () => trips.find(t => tripDayToday(t)) || trips.filter(t => t.start && t.start >= todayIso()).sort((a, b) => a.start.localeCompare(b.start))[0] || state || trips[0];
+async function handleMapsShare(text){
+  const m = parseMapsLink(text); if (!m) return false;
+  const t = shareTrip(); if (!t) { toast('Leg zuerst eine Reise an – dann kannst du Orte aus Google Maps teilen.', true); return true; }
+  if (state !== t || !$('#home').hidden) openTrip(t.id);
+  showPane('plan');
+  setTimeout(() => {
+    if (m.coords) { $('#q').value = `${m.coords.lat}, ${m.coords.lon}`; showCoordResult(m.coords, $('#results')).then(() => { if (m.name) { const nm = $('#results .co-name'); if (nm) nm.textContent = m.name + ' · aus Google Maps'; } }); }
+    else { $('#q').value = m.query || m.name; $('#searchForm').requestSubmit(); }
+    toast(`Ort aus Google Maps für „${tripTitle(t)}“ – unten übernehmen.`);
+  }, 300);
+  return true;
+}
+
+// ---------- Spracheingabe (Diktieren) ----------
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, recogBtn = null;
+function dictate(btn, insert){
+  if (!SpeechRec) { toast('Spracheingabe gibt es in Chrome (Handy und PC) – dieser Browser kann es leider nicht.', true); return; }
+  if (recog) { const same = recogBtn === btn; recog.stop(); if (same) return; }
+  const r = new SpeechRec(); r.lang = 'de-DE'; r.continuous = true; r.interimResults = false;
+  r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) insert(e.results[i][0].transcript.trim()); };
+  r.onerror = e => { if (e.error === 'not-allowed') toast('Bitte das Mikrofon für diese Seite erlauben.', true); };
+  r.onend = () => { btn.classList.remove('mic-on'); if (recog === r) { recog = null; recogBtn = null; } };
+  recog = r; recogBtn = btn; btn.classList.add('mic-on');
+  try { r.start(); toast('Sprich jetzt … zum Beenden nochmal tippen.'); } catch { btn.classList.remove('mic-on'); recog = null; }
+}
+const micBtn = (title = 'Diktieren') => `<button type="button" class="mic" title="${title}" aria-label="${title}">${ti('microphone')}</button>`;
+const appendTo = el => txt => { const v = el.value; el.value = v + (v && !/\s$/.test(v) ? ' ' : '') + txt; el.dispatchEvent(new Event('input', { bubbles: true })); };
 
 // ---------- Reisebilanz & Abzeichen ----------
 function tripKm(t){
@@ -7515,10 +7979,13 @@ function cleanTrip(t){
         lat: hasLoc ? lat : null, lon: hasLoc ? lon : null,
         link: /^https?:\/\//i.test(y.link) ? str(y.link, 1000) : '',
         price: Number.isFinite(price) ? price : null, booked: !!y.booked, note: str(y.note, 300), ...whoClean(y),
-        ...(STAY_KINDS[y.kind] ? { kind: y.kind } : {}), ...transClean(y)
+        ...(STAY_KINDS[y.kind] ? { kind: y.kind } : {}), ...transClean(y), ...(isDate(y.cancelUntil) ? { cancelUntil: y.cancelUntil } : {})
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
+    deadlines: (Array.isArray(t.deadlines) ? t.deadlines : []).slice(0, 100).map(d => ({ id: str(d?.id, 40) || uid(), title: str(d?.title, 80).trim(), date: isDate(d?.date), done: !!d?.done })).filter(d => d.title && d.date),
+    ...(t.dlDone && typeof t.dlDone === 'object' ? { dlDone: Object.fromEntries(Object.entries(t.dlDone).slice(0, 200).filter(([k, v]) => str(k, 60) && v === true)) } : {}),
+    ...(t.embassy && typeof t.embassy === 'object' ? { embassy: { name: str(t.embassy.name, 80), tel: str(t.embassy.tel, 30) } } : {}),
     ...(t.japan && typeof t.japan === 'object' ? { japan: (() => { const j = t.japan, num = v => Number.isFinite(+v) ? Math.max(0, Math.round(+v)) : null;
       return { fares: Object.fromEntries(Object.entries(j.fares || {}).slice(0, 200).filter(([k, v]) => str(k, 90) && num(v) != null).map(([k, v]) => [str(k, 90), num(v)])),
         extra: (Array.isArray(j.extra) ? j.extra : []).slice(0, 100).map(x => ({ id: str(x?.id, 40) || uid(), name: str(x?.name, 60), yen: num(x?.yen) ?? 0 })).filter(x => x.name),
@@ -8179,7 +8646,11 @@ async function handleShare(p){
   const raw = ['url', 'text', 'title'].map(k => p.get(k)).filter(Boolean).join(' ');
   if (!raw) return;
   const link = (raw.match(/https?:\/\/[^\s]*tiktok\.com\/[^\s]*/i) || [])[0]?.replace(/[)\]}>.,!?]+$/, '');
-  if (!link) { toast('Im geteilten Inhalt ist kein TikTok-Link.', true); return; }
+  if (!link) {
+    const txt = ['title', 'text', 'url'].map(k => p.get(k)).filter(Boolean).join('\n');
+    if (await handleMapsShare(txt)) return;
+    toast('Im geteilten Inhalt ist kein TikTok- oder Google-Maps-Link.', true); return;
+  }
   pendingVideo = await tiktokMeta(link);
   renderPending();
   if (trips.length === 1) openTrip(trips[0].id);         // nur eine Reise: gleich dorthin
