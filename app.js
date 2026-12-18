@@ -3134,6 +3134,7 @@ async function loadWeather(){
   if (token === wxToken) {
     renderWeather();
     if (!document.activeElement?.closest?.('#journalSec')) renderJournal();   // Wetter auch im Tagebuch – aber nicht beim Schreiben stören
+    renderPackWx();
   }
 }
 
@@ -3479,6 +3480,7 @@ const packNorm = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
 function renderPack(){
   state.packing ||= [];
+  renderPackWx();
   const list = state.packing, done = list.filter(p => p.done).length;
   $('#packSum').textContent = list.length ? `${done} von ${list.length} gepackt` : '';
   $('#packProg').style.width = list.length ? (done / list.length * 100) + '%' : '0';
@@ -5793,6 +5795,54 @@ function audioRow(date, en){
   rb.onclick = () => toggleRecord(date, rb);
   row.appendChild(rb);
   return row;
+}
+
+// ---------- Packliste nach Wetter ----------
+// Wertet das Wetter aller Reisetage aus (Vorhersage, sonst typisches Wetter der letzten Jahre) und schlägt passende Sachen vor.
+function packWeather(){
+  const n = days().length; if (!n) return null;
+  const list = [];
+  days().forEach(d => { const date = addDaysIso(state.start, d.i - 1), p = dayPlace(d.i, n), e = p && wxCache[wxKey(p, date)]; if (e && e.max != null) list.push({ e, date, i: d.i }); });
+  if (!list.length) return { n, count: 0 };
+  const isWet = e => e.kind === 'climate' ? e.years && e.rainy / e.years >= .5 : (e.pop ?? 0) >= 50 || (e.rain ?? 0) >= 1 || (e.code >= 51 && e.code <= 67) || e.code >= 71;
+  const isSnow = e => (e.code >= 71 && e.code <= 77) || e.code === 85 || e.code === 86 || (e.max <= 1 && isWet(e));   // bei Frost fällt der Niederschlag als Schnee
+  const isRain = e => isWet(e) && !isSnow(e);
+  const max = Math.max(...list.map(x => x.e.max)), min = Math.min(...list.map(x => x.e.min));
+  const rainDays = list.filter(x => isRain(x.e)).length, snowDays = list.filter(x => isSnow(x.e)).length;
+  const hotDays = list.filter(x => x.e.max >= 27).length, spread = Math.max(...list.map(x => x.e.max - x.e.min));
+  const fc = list.filter(x => x.e.kind !== 'climate').length;
+  const S = [], add = (cat, text, why) => { if (!S.some(s => s.text === text)) S.push({ cat, text, why }); };
+  const dRain = `an ${rainDays} von ${list.length} Tagen Regen`;
+  if (rainDays) { add('travel', 'Regenschirm', dRain); if (rainDays / list.length >= .3 || rainDays >= 3) { add('clothes', 'Regenjacke', dRain); add('clothes', 'Wasserfeste Schuhe', dRain); add('travel', 'Wasserdichte Hülle fürs Handy', dRain); } }
+  if (max >= 22) { add('clothes', 'Sonnenbrille', `bis ${Math.round(max)}°`); add('care', 'Sonnencreme (hoher LSF)', `bis ${Math.round(max)}°`); }
+  if (max >= 27) { add('clothes', 'Sonnenhut / Kappe', `${hotDays} heiße ${hotDays === 1 ? 'Tag' : 'Tage'} über 27°`); add('clothes', 'Leichte Kleider / Hemden', `bis ${Math.round(max)}°`); add('travel', 'Trinkflasche', 'viel trinken bei Hitze'); add('care', 'After-Sun-Lotion', 'nach viel Sonne'); }
+  if (max >= 30) add('travel', 'Kühltuch / Handventilator', `bis ${Math.round(max)}°`);
+  if (max >= 25 && (TROPICAL.includes(state.country) || rainDays)) add('health', 'Mückenschutz', 'warm und feucht');
+  if (min <= 14) add('clothes', 'Pullover / Strickjacke', `nachts bis ${Math.round(min)}°`);
+  if (min <= 7) add('clothes', 'Warme Jacke', `nachts bis ${Math.round(min)}°`);
+  if (min <= 3) add('clothes', 'Mütze, Schal, Handschuhe', `bis ${Math.round(min)}°`);
+  if (min <= -3) add('clothes', 'Thermo-Unterwäsche', `Frost bis ${Math.round(min)}°`);
+  if (snowDays) add('clothes', 'Winterschuhe mit Profil', `an ${snowDays} ${snowDays === 1 ? 'Tag' : 'Tagen'} Schnee`);
+  if (spread >= 12 && max >= 15) add('clothes', 'Dünne Jacke für den Zwiebellook', `bis ${Math.round(spread)}° Unterschied zwischen Tag und Nacht`);
+  return { n, count: list.length, max, min, rainDays, snowDays, fc, sugg: S };
+}
+function renderPackWx(){
+  const box = $('#packWx'); if (!box || !state) return;
+  const w = packWeather();
+  if (!w) { box.hidden = true; return; }
+  box.hidden = false;
+  if (!w.count) { box.innerHTML = `<div class="pw-h">${ti('cloud')}<span><b>Wetter für die Reise</b><small>${state.stops.length ? 'wird geladen …' : 'Sobald Orte im Reiseplan stehen, kommen hier Packtipps nach dem Wetter.'}</small></span></div>`; return; }
+  const has = t => (state.packing || []).some(p => packNorm(p.text) === packNorm(t));
+  const open = w.sugg.filter(s => !has(s.text));
+  const src = w.fc === w.count ? 'Wettervorhersage' : w.fc ? `Vorhersage für ${w.fc} Tage, sonst typisches Wetter` : 'typisches Wetter der letzten Jahre';
+  box.innerHTML = `<div class="pw-h">${ti(w.rainDays ? 'cloud-rain' : w.max >= 27 ? 'sun' : w.min <= 3 ? 'snowflake' : 'cloud-sun')}<span><b>Wetter für die Reise</b><small>${src}</small></span>
+      ${open.length > 1 ? `<button type="button" class="pw-all">${ti('plus')} Alle ${open.length}</button>` : ''}</div>
+    <div class="pw-stats"><span>${ti('temperature-plus')} bis ${Math.round(w.max)}°</span><span>${ti('temperature-minus')} ab ${Math.round(w.min)}°</span>
+      <span>${ti('umbrella')} ${w.rainDays ? `${w.rainDays} von ${w.count} Tagen Regen` : 'kaum Regen'}</span>${w.snowDays ? `<span>${ti('snowflake')} ${w.snowDays} × Schnee</span>` : ''}</div>
+    <div class="pw-list">${w.sugg.map((s, k) => `<button type="button" class="pw-it${has(s.text) ? ' on' : ''}" data-k="${k}" ${has(s.text) ? 'disabled' : ''}>${ti(has(s.text) ? 'check' : 'plus')}<span>${esc(s.text)}<small>${esc(s.why)}</small></span></button>`).join('')
+      || `<div class="pw-none">${ti('mood-smile')} Angenehmes Wetter – keine besonderen Sachen nötig.</div>`}</div>`;
+  box.querySelectorAll('.pw-it:not(.on)').forEach(b => b.onclick = () => { const s = w.sugg[+b.dataset.k]; addPackItem(s.text, s.cat); save(); renderPack(); });
+  box.querySelector('.pw-all')?.addEventListener('click', () => { open.forEach(s => addPackItem(s.text, s.cat)); save(); renderPack(); toast(`${open.length} Sachen auf die Packliste gesetzt.`); });
 }
 
 // ---------- Reisebilanz & Abzeichen ----------
