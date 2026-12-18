@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://tile.openstreetmap.de">
@@ -23,10 +23,10 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
 </script>
 <script>
 // Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
-try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=54"><\/script>'); } } catch {}
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=55"><\/script>'); } } catch {}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<link rel="stylesheet" href="app.css?v=54">
+<link rel="stylesheet" href="app.css?v=55">
 </head>
 <body>
 <div class="app">
@@ -954,6 +954,6 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
-<script defer src="app.js?v=54"></script>
+<script defer src="app.js?v=55"></script>
 </body>
 </html>

@@ -1505,4 +1505,45 @@ body.playing .leaflet-control-container .leaflet-top,body.playing .offline-badge
 :root[data-light] .modal{background:rgba(40,40,50,.55)}
 :root[data-light] .leaflet-container,:root[data-light] #map{background:#dfe5ec}
 :root[data-light] .stop input.name,:root[data-light] .stop .note{color:var(--ink)}
-:root[data-light] .rt-n{color:#fff;background:var(--faint)}
+:root[data-light] .rt-n{color:#fff;background:var(--faint)}/* ---------- Premium-Designs „Atelier“ (hell) und „Atelier Nacht“ ---------- */
+:root[data-theme="atelier"]{color-scheme:light;--bg:#EAE3D4;--panel:#F5F0E6;--card:#FFFDF8;--card2:#F1EADC;--field:#FFFDF8;--line:#E3DBCB;--line2:#D3C7B0;--ink:#16181D;--muted:#4A4D55;--faint:#77746D;--ph:#A8A49B;--gold:#A9824B;--gold2:#86622C;--goldbg:rgba(169,130,75,.12);--danger:#B4534A;--head:#16181D;--hero:#EFE8DA;--p1:#22252C;--p2:#16181D;--onp:#F5F0E6;--veil:245,240,230;--serif:'Fraunces',Georgia,serif}
+:root[data-theme="atelier-night"]{--bg:#0A0B0E;--panel:#121418;--card:#1A1D22;--card2:#20242A;--field:#16191D;--line:#2A2E35;--line2:#3A3F48;--ink:#EDE6D8;--muted:#C6C0B4;--faint:#938E84;--ph:#6B675F;--gold:#C9A56A;--gold2:#E0C088;--goldbg:rgba(201,165,106,.13);--danger:#E0837A;--head:#F3ECDF;--hero:#16191E;--p1:#D4B27A;--p2:#C09658;--onp:#141007;--veil:18,20,24;--serif:'Fraunces',Georgia,serif}
+:root[data-theme^="atelier"] .hero h1,:root[data-theme^="atelier"] .home-head h1{font-weight:300;letter-spacing:-.01em}
+:root[data-theme^="atelier"] .hero h1{font-size:38px;line-height:1.05}
+:root[data-theme^="atelier"] .home-head h1{font-size:52px}
+:root[data-theme^="atelier"] .brand{letter-spacing:.3em;font-weight:600}
+:root[data-theme^="atelier"] .stats{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+:root[data-theme^="atelier"] .stat{background:transparent!important;border:0;border-left:1px solid var(--line);border-radius:0;padding:10px 12px;text-align:center}
+:root[data-theme^="atelier"] .stat:first-child{border-left:0}
+:root[data-theme^="atelier"] .stat b{font-weight:400;font-size:23px;color:var(--head)}
+:root[data-theme^="atelier"] .stat span{font-size:9px;letter-spacing:.18em}
+:root[data-theme^="atelier"] .sec-title{color:var(--gold);font-size:10.5px;letter-spacing:.28em}
+:root[data-theme^="atelier"] .day-title .dn{font-weight:400;font-size:19px}
+:root[data-theme^="atelier"] .day.active{background:color-mix(in srgb,var(--card) 55%,transparent);border-color:var(--line)}
+:root[data-theme^="atelier"] .stop{border-radius:16px;box-shadow:0 10px 26px -20px rgba(60,40,10,.45)}
+:root[data-theme^="atelier"] input,:root[data-theme^="atelier"] select{border-radius:12px}
+:root[data-theme^="atelier"] button.primary{background:var(--p1);border-radius:999px;padding-left:18px;padding-right:18px;letter-spacing:.02em}
+:root[data-theme^="atelier"] button.primary:hover{background:var(--p2);filter:none}
+:root[data-theme^="atelier"] .tile{border-radius:24px}
+:root[data-theme^="atelier"] .tile:hover,:root[data-theme^="atelier"] .tile:focus-visible{box-shadow:0 28px 50px -24px rgba(40,25,5,.45)}
+:root[data-theme^="atelier"] .tile.add b{font-weight:400}
+:root[data-theme^="atelier"] .rail{background:var(--panel)}
+:root[data-theme^="atelier"] .rt{border-radius:16px;background:transparent;border-color:transparent}
+:root[data-theme^="atelier"] .rt:hover{background:var(--card);border-color:var(--line)}
+:root[data-theme="atelier"] .rt.on{background:var(--ink);border-color:var(--ink);color:var(--panel);box-shadow:none}
+:root[data-theme="atelier"] .rt.on .ti{color:#C9A56A}
+:root[data-theme="atelier-night"] .rt.on{background:var(--goldbg);border-color:rgba(201,165,106,.5);box-shadow:none}
+:root[data-theme="atelier"] .home{background:radial-gradient(1200px 640px at 10% -10%,#FBF8F1 0%,transparent 60%),var(--bg)}
+:root[data-theme="atelier-night"] .home{background:radial-gradient(1100px 600px at 0% -10%,#1E2128 0%,transparent 60%),radial-gradient(900px 500px at 100% 110%,#211B14 0%,transparent 60%),var(--bg)}
+:root[data-theme="atelier"] .theme.on,:root[data-theme="atelier"] .theme.on small{color:var(--ink)}
+@media (min-width:801px){
+  :root[data-theme^="atelier"] .app{background:var(--bg)}
+  :root[data-theme^="atelier"] #map{margin:16px;height:calc(100% - 32px);border-radius:24px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(30,20,5,.5),0 0 0 1px var(--line)}
+  :root[data-theme^="atelier"] aside{border-right:0;box-shadow:1px 0 0 var(--line)}
+}
+:root[data-light] .globe-hint{background:rgba(255,253,248,.92);border-color:var(--line);box-shadow:0 6px 18px -10px rgba(0,0,0,.3)}
+:root[data-theme^="atelier"] .cover,:root[data-theme^="atelier"] .dlg-cover{background:linear-gradient(180deg,#1B2A35 0%,#2E3C47 45%,#7A5B45 82%,#C08A5A 100%)}
+:root[data-light] .leaflet-control-attribution{background:rgba(var(--veil),.88)!important;color:var(--muted)!important}
+:root[data-light] .leaflet-control-attribution a{color:var(--ink)!important}
+:root[data-light] .leaflet-control-attribution.mini::before{color:var(--ink)}
+:root[data-theme^="atelier"] .leaflet-bottom.leaflet-right .leaflet-control-attribution{border-top-left-radius:10px}

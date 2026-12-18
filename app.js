@@ -7458,7 +7458,9 @@ const THEMES = {
   ocean:    { label: 'Ozean',          sub: 'Petrol & Türkis',  c: ['#061a22', '#0d2f3b', '#3fd0c9'] },
   forest:   { label: 'Wald',           sub: 'Tannengrün & Kupfer', c: ['#0e1712', '#17271e', '#d99a5c'] },
   sand:     { label: 'Sand',           sub: 'hell & warm',      c: ['#f2eadc', '#ffffff', '#b5552f'], light: true },
-  clear:    { label: 'Klar',           sub: 'hell & frisch',    c: ['#eaeff6', '#ffffff', '#2563eb'], light: true }
+  clear:    { label: 'Klar',           sub: 'hell & frisch',    c: ['#eaeff6', '#ffffff', '#2563eb'], light: true },
+  atelier:  { label: 'Atelier',        sub: 'Premium · hell',   c: ['#F5F0E6', '#FFFDF8', '#A9824B'], light: true },
+  'atelier-night': { label: 'Atelier Nacht', sub: 'Premium · dunkel', c: ['#121418', '#1A1D22', '#C9A56A'] }
 };
 function applyTheme(k){
   if (!THEMES[k]) k = 'midnight';
