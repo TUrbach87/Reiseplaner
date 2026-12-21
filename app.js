@@ -1341,6 +1341,14 @@ $('#ohAuto').onclick = async () => {
   finally { b.disabled = false; }
 };
 
+// Diese Angaben wandern beim Verschieben zwischen Reiseplan und Merkliste mit
+const placeCarry = x => {
+  const o = {};
+  for (const k of ['icon', 'icons', 'hours', 'local', 'trans', 'localMt', 'wiki']) if (x[k] != null && x[k] !== '') o[k] = JSON.parse(JSON.stringify(x[k]));
+  if (typeof x.trans === 'string') o.trans = x.trans;
+  if (x.videos?.length) o.videos = JSON.parse(JSON.stringify(x.videos));
+  return o;
+};
 function stopCard(s, num, ds, color){
   const n = ds.length;
   const wrap = document.createElement('div');
@@ -1394,11 +1402,9 @@ function stopCard(s, num, ds, color){
   const daySel = wrap.querySelector('.daysel');
   if (daySel) daySel.onchange = e => {
     if (e.target.value === 'idea') {
-      const lose = [s.videos?.length && 'angeheftete Videos', s.hours && 'Öffnungszeiten', s.time && 'Uhrzeit'].filter(Boolean);
-      if (lose.length && !confirm(`„${s.name}“ auf die Merkliste verschieben? Dabei gehen ${lose.join(', ')} verloren.`)) { e.target.value = effDay(s, days().length) || ''; return; }
+      if (s.time && !confirm(L2(`„${s.name}“ auf die Merkliste verschieben? Die geplante Uhrzeit geht dabei verloren.`, `Move “${s.name}” to the wishlist? The planned time will be lost.`))) { e.target.value = effDay(s, days().length) || ''; return; }
       state.stops = state.stops.filter(x => x !== s);
-      (state.ideas ||= []).unshift({ id: uid(), name: s.name, note: s.note || '', lat: s.lat, lon: s.lon, ...(STOP_ICONS[s.icon] ? { icon: s.icon } : {}), ...(s.local ? { local: s.local } : {}),
-        ...(typeof s.trans === 'string' ? { trans: s.trans } : {}), ...(s.localMt ? { localMt: s.localMt } : {}), done: false });
+      (state.ideas ||= []).unshift({ id: uid(), name: s.name, note: s.note || '', lat: s.lat, lon: s.lon, ...placeCarry(s), done: false });
       save(); render(); renderIdeas(); updateRail();
       toast(`„${s.name}“ ist jetzt auf der Merkliste.`, false, { label: 'Merkliste', fn: () => showPane('ideas') });
       return;
@@ -1412,6 +1418,12 @@ function stopCard(s, num, ds, color){
   wrap.querySelector('.show').onclick = () => map.flyTo([s.lat, s.lon], 15);
   wrap.querySelector('.guide-btn').onclick = () => openGuide(s);
 
+  bindVideos(wrap, s);
+  return wrap;
+}
+
+// Angeheftete TikTok-Videos (Stopps und Orte der Merkliste)
+function bindVideos(wrap, s){
   // Angeheftete Videos
   const vids = wrap.querySelector('.vids');
   (s.videos || []).forEach((v, i) => {
@@ -1451,7 +1463,6 @@ function stopCard(s, num, ds, color){
   ok.onclick = submit;
   inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
   inp.onpaste = () => setTimeout(() => { if (isTikTok(inp.value)) submit(); }, 0);
-  return wrap;
 }
 
 function onDrop(){
@@ -4339,6 +4350,7 @@ function renderIdeas(){
   $('#idSum').textContent = list.length ? `${open} offen` : '';
   box.innerHTML = list.length ? '' : `<div class="pane-empty" style="margin-top:10px">Noch nichts gemerkt. Tipp: Bei der Ortssuche unter <b>Reiseplan</b> legt ${ti('bookmark')} einen Ort hier ab, statt ihn gleich in die Route zu nehmen.</div>`;
   list.forEach(i => {
+    if (i.lat != null) { box.appendChild(ideaCard(i)); return; }
     const el = document.createElement('div');
     el.className = 'idea' + (i.done ? ' done' : '');
     const place = i.lat != null;
@@ -4355,13 +4367,66 @@ function renderIdeas(){
       el.querySelector('.tx').onclick = () => map.flyTo([i.lat, i.lon], 15);
       el.querySelector('.go').onclick = () => {
         state.ideas = state.ideas.filter(x => x !== i);
-        addStop(i.name, i.lat, i.lon, { ...(activeDay() === '' ? { day: 1 } : {}), ...(STOP_ICONS[i.icon] ? { icon: i.icon } : {}), ...(i.local ? { local: i.local } : {}), ...(typeof i.trans === 'string' ? { trans: i.trans } : {}), ...(i.localMt ? { localMt: i.localMt } : {}) });
+        addStop(i.name, i.lat, i.lon, { ...(activeDay() === '' ? { day: 1 } : {}), note: i.note || '', ...placeCarry(i) });
         renderIdeas(); updateRail();
         toast(`„${i.name}“ ist jetzt im Reiseplan.`, false, { label: 'Ansehen', fn: () => showPane('plan') });
       };
     }
     box.appendChild(el);
   });
+}
+// Ort der Merkliste – gleiche Möglichkeiten wie ein Stopp im Reiseplan (Symbole, Notiz, Öffnungszeiten, Infos, Videos)
+function ideaCard(i){
+  const ic = stopIcons(i), hc = hoursChip(i);
+  const wrap = document.createElement('div');
+  wrap.className = 'idea-card' + (i.done ? ' done' : '');
+  wrap.dataset.id = i.id;
+  wrap.innerHTML = `
+    <div class="stop">
+      <div class="stop-top">
+        <input type="checkbox" class="idone" ${i.done ? 'checked' : ''} title="${L2('Erledigt', 'Done')}" aria-label="${L2('Erledigt', 'Done')}">
+        <button type="button" class="sicon${ic.length ? ' set' : ''}${ic.length > 1 ? ' multi' : ''}" title="${ic.length ? esc(ic.map(k => STOP_ICONS[k].label).join(', ')) + ' – Symbole ändern' : 'Symbole wählen (Museum, Schrein, Gullideckel …)'}" aria-label="Symbole wählen">${ic.length ? ic.slice(0, 3).map(k => ti(STOP_ICONS[k].icon)).join('') + (ic.length > 3 ? `<em>+${ic.length - 3}</em>` : '') : ti('category-plus')}</button>
+        <input class="name" value="${esc(i.name)}" aria-label="Name">
+        <button class="del" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>
+      </div>
+      <div class="tr-line" data-tr="${i.id}"${transLine(i) ? '' : ' hidden'}>${transLine(i)}</div>
+      <div class="row stop-row">
+        <button type="button" class="chip nbtn${i.note?.trim() ? ' set' : ''}" title="${i.note?.trim() ? esc(i.note) : 'Notiz eintragen'}">${ti('notes')}<span>${i.note?.trim() ? esc(i.note.trim().split('\n')[0]) : 'Notiz'}</span></button>
+        <button type="button" class="chip hbtn${hc.cls}" title="Öffnungszeiten">${hc.html}</button>
+      </div>
+      <div class="actions">
+        <button class="go" title="In den Reiseplan übernehmen">${ti('plus', 'in Route')}</button>
+        <button class="show" title="Auf der Karte zeigen">${ti('focus-2', 'Zeigen')}</button>
+        <button class="guide-btn" title="Reiseführer: Infos, Fotos und Sehenswertes in der Nähe">${ti('book-2', 'Infos')}</button>
+        <a class="btn" target="_blank" rel="noopener" title="In Google Maps öffnen" href="https://www.google.com/maps/search/?api=1&query=${i.lat},${i.lon}">${ti('brand-google-maps', 'Maps')}</a>
+        <a class="btn" target="_blank" rel="noopener" title="TikTok-Videos zu diesem Ort suchen" href="https://www.tiktok.com/search?q=${encodeURIComponent(i.name)}">${ti('brand-tiktok', 'Suchen')}</a>
+        <button class="tt-add tt" title="TikTok-Video an diesen Ort heften">${ti('video-plus', 'Video')}</button>
+      </div>
+      <div class="vids"></div>
+      <div class="addvid" hidden>
+        <input placeholder="TikTok-Link hier einfügen …" inputmode="url">
+        <button class="primary">Anheften</button>
+      </div>
+      <div class="vid-err"></div>
+    </div>`;
+  wrap.querySelector('.idone').onchange = e => { i.done = e.target.checked; save(); renderIdeas(); updateRail(); };
+  wrap.querySelector('.name').onchange = e => { const v = e.target.value.trim(); if (!v) { e.target.value = i.name; return; } i.name = v; if (!i.local) { delete i.trans; delete i.localMt; } save(); render(); };
+  wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, i, { multi: true });
+  wrap.querySelector('.nbtn').onclick = () => openNote(i);
+  wrap.querySelector('.hbtn').onclick = () => openHours(i);
+  wrap.querySelector('.del').onclick = () => { state.ideas = state.ideas.filter(x => x !== i); save(); renderIdeas(); updateRail(); };
+  wrap.querySelector('.show').onclick = () => map.flyTo([i.lat, i.lon], 15);
+  wrap.querySelector('.guide-btn').onclick = () => openGuide(i);
+  wrap.querySelector('.go').onclick = () => {
+    state.ideas = state.ideas.filter(x => x !== i);
+    addStop(i.name, i.lat, i.lon, { ...(activeDay() === '' ? { day: 1 } : {}), note: i.note || '', ...placeCarry(i) });
+    renderIdeas(); updateRail();
+    toast(`„${i.name}“ ist jetzt im Reiseplan.`, false, { label: 'Ansehen', fn: () => showPane('plan') });
+  };
+  const card = wrap.querySelector('.stop');
+  card.addEventListener('click', e => { if (!e.target.closest('button,a,input,select,textarea,.vid')) marqueeCard(card); });
+  bindVideos(wrap, i);
+  return wrap;
 }
 function remember(name, lat, lon, note, icon, local){
   (state.ideas ||= []);
@@ -5426,7 +5491,7 @@ function openPlanB(btn, i){
   menu.style.top = (r.bottom + 6 + menu.offsetHeight > innerHeight ? Math.max(8, r.top - menu.offsetHeight - 6) : r.bottom + 6) + 'px';
   menu.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => {
     const c = cand[+b.dataset.k];
-    if (c.kind === 'idea') { state.ideas = state.ideas.filter(x => x !== c.o); state.stops.push({ id: uid(), name: c.o.name, lat: c.o.lat, lon: c.o.lon, note: '', day: i, videos: [], ...(c.o.icon ? { icon: c.o.icon } : {}) }); }
+    if (c.kind === 'idea') { state.ideas = state.ideas.filter(x => x !== c.o); state.stops.push({ id: uid(), name: c.o.name, lat: c.o.lat, lon: c.o.lon, note: c.o.note || '', day: i, videos: [], ...placeCarry(c.o) }); }
     else { c.o.day = i; state.stops = state.stops.filter(x => x !== c.o).concat(c.o); }
     closeModePicker(); save(); render(); toast(`„${c.o.name}“ ist jetzt an Tag ${i}.`);
   });
@@ -7977,6 +8042,22 @@ const transClean = x => ({
   ...(typeof x?.trans === 'string' ? { trans: str(x.trans, 150) } : {}),
   ...(str(x?.localMt, 150).trim() ? { localMt: str(x.localMt, 150).trim() } : {})
 });
+// Gemeinsame Prüfungen für Stopps und Orte der Merkliste
+function iconsClean(s){
+  const l = [...new Set((Array.isArray(s.icons) ? s.icons : []).concat(s.icon ? [s.icon] : []))].filter(k => STOP_ICONS[k]).slice(0, 8);
+  const first = STOP_ICONS[s.icon] ? s.icon : l[0];
+  return l.length ? { icon: first, ...(l.length > 1 ? { icons: [first, ...l.filter(k => k !== first)] } : {}) } : {};
+}
+function hoursClean(s){
+  const d = s.hours?.days, tm = v => /^([01]\d|2[0-4]):[0-5]\d$/.test(v);
+  if (!Array.isArray(d) || d.length !== 7) return {};
+  const days = d.map(r => (Array.isArray(r) ? r : []).slice(0, 2).filter(x => Array.isArray(x) && tm(x[0]) && tm(x[1])).map(x => [x[0], x[1]]));
+  return { hours: { days, raw: str(s.hours.raw, 300), src: s.hours.src === 'osm' ? 'osm' : '' } };
+}
+const videosClean = s => (Array.isArray(s.videos) ? s.videos : []).filter(v => isTikTok(str(v?.url))).map(v => ({
+  url: str(v.url), id: /^\d+$/.test(v.id) ? v.id : null, title: str(v.title), author: str(v.author, 100),
+  thumb: /^https:\/\//.test(v.thumb) ? str(v.thumb, 2000) : ''
+}));
 function cleanTrip(t){
   if (!t || typeof t !== 'object' || !str(t.id, 40)) return null;
   const stops = (Array.isArray(t.stops) ? t.stops : []).map(s => {
@@ -7987,25 +8068,15 @@ function cleanTrip(t){
       day: Number.isInteger(s.day) && s.day > 0 ? s.day : '',
       ...(MODES[s.mode] ? { mode: s.mode } : {}),
       ...(str(s.wiki, 150).trim() ? { wiki: str(s.wiki, 150).trim() } : {}),
-      ...(() => { const l = [...new Set((Array.isArray(s.icons) ? s.icons : []).concat(s.icon ? [s.icon] : []))].filter(k => STOP_ICONS[k]).slice(0, 8);
-        const first = STOP_ICONS[s.icon] ? s.icon : l[0];
-        return l.length ? { icon: first, ...(l.length > 1 ? { icons: [first, ...l.filter(k => k !== first)] } : {}) } : {}; })(),
+      ...iconsClean(s),
       ...(/^\d{2}:\d{2}$/.test(s.time || '') ? { time: s.time } : {}),
       ...(Number.isInteger(s.stay) && s.stay > 0 && s.stay <= 1440 ? { stay: s.stay } : {}),
       ...(s.visited ? { visited: true } : {}),
       ...(str(s.local, 150).trim() ? { local: str(s.local, 150).trim() } : {}),
       ...(typeof s.trans === 'string' ? { trans: str(s.trans, 150) } : {}),
       ...(str(s.localMt, 150).trim() ? { localMt: str(s.localMt, 150).trim() } : {}),
-      ...(() => {
-        const d = s.hours?.days, tm = v => /^([01]\d|2[0-4]):[0-5]\d$/.test(v);
-        if (!Array.isArray(d) || d.length !== 7) return {};
-        const days = d.map(r => (Array.isArray(r) ? r : []).slice(0, 2).filter(x => Array.isArray(x) && tm(x[0]) && tm(x[1])).map(x => [x[0], x[1]]));
-        return { hours: { days, raw: str(s.hours.raw, 300), src: s.hours.src === 'osm' ? 'osm' : '' } };
-      })(),
-      videos: (Array.isArray(s.videos) ? s.videos : []).filter(v => isTikTok(str(v?.url))).map(v => ({
-        url: str(v.url), id: /^\d+$/.test(v.id) ? v.id : null, title: str(v.title), author: str(v.author, 100),
-        thumb: /^https:\/\//.test(v.thumb) ? str(v.thumb, 2000) : ''
-      }))
+      ...hoursClean(s),
+      videos: videosClean(s)
     };
   }).filter(Boolean);
   return {
@@ -8054,7 +8125,9 @@ function cleanTrip(t){
     ideas: (Array.isArray(t.ideas) ? t.ideas : []).slice(0, 300).map(i => {
       const lat = Number(i?.lat), lon = Number(i?.lon), has = i?.lat != null && Number.isFinite(lat) && Number.isFinite(lon);
       const name = str(i?.name, 120).trim(); if (!name) return null;
-      return { id: str(i.id, 40) || uid(), name, note: str(i.note, 200), ...(has ? { lat, lon } : {}), ...(STOP_ICONS[i.icon] ? { icon: i.icon } : {}), ...transClean(i), done: !!i.done };
+      const vids = has ? videosClean(i) : [];
+      return { id: str(i.id, 40) || uid(), name, note: str(i.note, 1000), ...(has ? { lat, lon } : {}), ...(has ? iconsClean(i) : STOP_ICONS[i.icon] ? { icon: i.icon } : {}), ...transClean(i),
+        ...(has ? hoursClean(i) : {}), ...(vids.length ? { videos: vids } : {}), ...(has && str(i.wiki, 150).trim() ? { wiki: str(i.wiki, 150).trim() } : {}), done: !!i.done };
     }).filter(Boolean),
     notes: (Array.isArray(t.notes) ? t.notes : []).slice(0, 300).map(n => n && typeof n === 'object' ? {
       id: str(n.id, 40) || uid(), title: str(n.title, 120), html: cleanNoteHtml(n.html),

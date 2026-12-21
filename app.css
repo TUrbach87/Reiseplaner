@@ -967,6 +967,11 @@ button.cty{cursor:pointer;text-transform:none;letter-spacing:0;font-weight:500;m
 .idea .x{border:0;color:var(--faint);padding:6px}
 .idea .x:hover{color:var(--danger)}
 .idea input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);flex:none;margin:0}
+.idea-card{margin-top:8px}
+.idea-card .idone{width:18px;height:18px;accent-color:var(--gold);flex:none;margin:0 2px}
+.idea-card.done .stop{opacity:.6}
+.idea-card.done input.name{text-decoration:line-through;color:var(--faint)}
+.idea-card .actions .go{color:var(--gold2);border-color:var(--gold)}
 .results li .mk{padding:6px 8px}
 .results small.trl{color:var(--gold2);font-size:12.5px}
 .results small.trl .ti{font-size:13px}
