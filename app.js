@@ -1206,8 +1206,68 @@ function openIconPicker(btn, s, opts = {}){
 
 // Notiz-Fenster
 let noteStop = null;
+let notePh = [], notePending = null;
+const NOTE_PH_MAX = 12;
+async function renderNotePhotos(){
+  const box = $('#notePhotos'), list = notePh.slice();
+  box.innerHTML = list.map((id, k) => `<div class="np-th" data-k="${k}"><img alt=""><button type="button" class="x" title="${L2('Foto entfernen', 'Remove photo')}" aria-label="${L2('Foto entfernen', 'Remove photo')}">${ti('x')}</button></div>`).join('')
+    + (list.length < NOTE_PH_MAX ? `<label class="np-add" title="${L2('Fotos hinzufügen', 'Add photos')}">${ti('camera-plus')}<span>${L2('Foto', 'Photo')}</span><input type="file" accept="image/*" multiple hidden></label>` : '');
+  box.querySelectorAll('.np-th').forEach(async el => {
+    const k = +el.dataset.k, u = await photoUrl(list[k]);
+    if (u) el.querySelector('img').src = u; else el.classList.add('missing');
+    el.querySelector('img').onclick = () => openNotePhotos(notePh, k);
+    el.querySelector('.x').onclick = () => { notePh.splice(k, 1); renderNotePhotos(); };
+  });
+  const inp = box.querySelector('.np-add input');
+  if (inp) inp.onchange = e => {
+    const files = [...e.target.files].slice(0, NOTE_PH_MAX - notePh.length); e.target.value = '';
+    if (!files.length) return;
+    const add = box.querySelector('.np-add'); add.classList.add('busy'); add.querySelector('span').textContent = '…';
+    const run = (async () => {
+      let bad = 0;
+      for (const f of files) {
+        try { const blob = await shrinkImage(f), id = uid(); await idb.set('ph-' + id, blob); photoUrls[id] = URL.createObjectURL(blob); notePh.push(id); }
+        catch { bad++; }
+      }
+      return bad;
+    })();
+    notePending = Promise.all([notePending, run]);
+    run.then(bad => {
+      if (bad) toast(L2('Ein Foto ließ sich nicht öffnen (z. B. HEIC – in der Kamera „Kompatibel/JPEG“ wählen).', 'A photo could not be opened (e.g. HEIC – choose “Most compatible/JPEG” in the camera).'), true);
+      renderNotePhotos();
+    });
+  };
+}
+// Fotos groß ansehen (Wischen bzw. Pfeiltasten)
+let npList = [], npK = 0;
+async function npShow(){
+  const id = npList[npK]; $('#npImg').src = (await photoUrl(id)) || '';
+  $('#npCount').textContent = npList.length > 1 ? `${npK + 1} / ${npList.length}` : '';
+  $('#npPrev').hidden = $('#npNext').hidden = npList.length < 2;
+}
+function openNotePhotos(list, k = 0){ if (!list?.length) return; npList = list.slice(); npK = k; $('#npView').hidden = false; npShow(); }
+const npStep = d => { npK = (npK + d + npList.length) % npList.length; npShow(); };
+$('#npPrev').onclick = () => npStep(-1);
+$('#npNext').onclick = () => npStep(1);
+$('#npClose').onclick = () => { $('#npView').hidden = true; };
+$('#npView').onclick = e => { if (e.target.id === 'npView') $('#npView').hidden = true; };
+addEventListener('keydown', e => { if ($('#npView').hidden) return; if (e.key === 'Escape') $('#npView').hidden = true; if (e.key === 'ArrowLeft') npStep(-1); if (e.key === 'ArrowRight') npStep(1); });
+{ let x0 = null; $('#npView').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  $('#npView').addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50 && npList.length > 1) npStep(dx < 0 ? 1 : -1); }); }
+// Kleine Vorschaubilder unter der Notiz eines Stopps bzw. Orts
+function notePhotoStrip(wrap, s){
+  const row = wrap.querySelector('.np-strip'); if (!row) return;
+  const l = s.photos || [];
+  row.hidden = !l.length;
+  row.innerHTML = l.slice(0, 6).map((id, k) => `<button type="button" class="np-mini" data-k="${k}" aria-label="${L2('Foto ansehen', 'View photo')}"><img alt=""></button>`).join('') + (l.length > 6 ? `<button type="button" class="np-mini more" data-k="6">+${l.length - 6}</button>` : '');
+  row.querySelectorAll('.np-mini').forEach(async b => {
+    const k = +b.dataset.k; b.onclick = () => openNotePhotos(l, k);
+    const img = b.querySelector('img'); if (img) { const u = await photoUrl(l[k]); if (u) img.src = u; else b.classList.add('missing'); }
+  });
+}
 function openNote(s){
   noteStop = s;
+  notePh = (s.photos || []).slice(); notePending = null; renderNotePhotos();
   $('#noteFor').textContent = s.name;
   $('#noteText').value = s.note || '';
   $('#noteDlg').hidden = false;
@@ -1215,7 +1275,11 @@ function openNote(s){
 }
 const closeNote = () => { $('#noteDlg').hidden = true; noteStop = null; };
 $('#noteMic').onclick = e => dictate(e.currentTarget, appendTo($('#noteText')));
-$('#noteSave').onclick = () => { if (noteStop) { noteStop.note = $('#noteText').value.trim(); save(); render(); } closeNote(); };
+$('#noteSave').onclick = async () => {
+  if (notePending) { const b = $('#noteSave'); b.disabled = true; try { await notePending; } catch {} b.disabled = false; notePending = null; }
+  if (noteStop) { noteStop.note = $('#noteText').value.trim(); if (notePh.length) noteStop.photos = notePh.slice(); else delete noteStop.photos; save(); render(); }
+  closeNote();
+};
 $('#noteDel').onclick = () => { $('#noteText').value = ''; $('#noteText').focus(); };
 $('#noteClose').onclick = closeNote;
 $('#noteDlg').onclick = e => { if (e.target.id === 'noteDlg') closeNote(); };
@@ -1341,12 +1405,16 @@ $('#ohAuto').onclick = async () => {
   finally { b.disabled = false; }
 };
 
+// Notiz-Knopf eines Stopps/Orts (mit Zahl der Fotos)
+const noteChip = s => { const t = s.note?.trim(), n = s.photos?.length || 0;
+  return `<button type="button" class="chip nbtn${t || n ? ' set' : ''}" title="${t ? esc(s.note) : 'Notiz eintragen'}">${ti('notes')}<span>${t ? esc(t.split('\n')[0]) : n ? L2('Fotos', 'Photos') : 'Notiz'}</span>${n ? `<em class="np-n">${ti('photo')}${n}</em>` : ''}</button>`; };
 // Diese Angaben wandern beim Verschieben zwischen Reiseplan und Merkliste mit
 const placeCarry = x => {
   const o = {};
   for (const k of ['icon', 'icons', 'hours', 'local', 'trans', 'localMt', 'wiki']) if (x[k] != null && x[k] !== '') o[k] = JSON.parse(JSON.stringify(x[k]));
   if (typeof x.trans === 'string') o.trans = x.trans;
   if (x.videos?.length) o.videos = JSON.parse(JSON.stringify(x.videos));
+  if (x.photos?.length) o.photos = x.photos.slice();
   return o;
 };
 function stopCard(s, num, ds, color){
@@ -1366,10 +1434,11 @@ function stopCard(s, num, ds, color){
       <div class="tr-line" data-tr="${s.id}"${transLine(s) ? '' : ' hidden'}>${transLine(s)}</div>
       <div class="row stop-row">
         ${n ? `<select class="daysel" aria-label="Tag"><option value="idea">→ Merkliste</option><option value="" ${effDay(s, n) ? '' : 'selected'}>Ohne Tag</option>${ds.map(d => `<option value="${d.i}" ${effDay(s, n) === d.i ? 'selected' : ''}>${d.label} · ${d.date.replace(/\.$/, '')}</option>`).join('')}</select>` : ''}
-        <button type="button" class="chip nbtn${s.note?.trim() ? ' set' : ''}" title="${s.note?.trim() ? esc(s.note) : 'Notiz eintragen'}">${ti('notes')}<span>${s.note?.trim() ? esc(s.note.trim().split('\n')[0]) : 'Notiz'}</span></button>
+        ${noteChip(s)}
         <button type="button" class="chip hbtn${hoursChip(s).cls}" title="Öffnungszeiten">${hoursChip(s).html}</button>
         ${n && effDay(s, n) ? `<button type="button" class="chip tbtn" data-sid="${s.id}" title="Ankunft und Aufenthalt planen">${ti('calendar-time')}<span>Zeit</span></button>` : ''}
       </div>
+      <div class="np-strip" hidden></div>
       <div class="actions">
         <button class="show" title="Auf der Karte zeigen">${ti('focus-2', 'Zeigen')}</button>
         <button class="guide-btn" title="Reiseführer: Infos, Fotos und Sehenswertes in der Nähe">${ti('book-2', 'Infos')}</button>
@@ -1387,6 +1456,7 @@ function stopCard(s, num, ds, color){
     <div class="leg" data-leg="${s.id}"></div>`;
   wrap.querySelector('.name').onchange = e => { s.name = e.target.value; if (!s.local) { delete s.trans; delete s.localMt; } save(); render(); };
   wrap.querySelector('.nbtn').onclick = () => openNote(s);
+  notePhotoStrip(wrap, s);
   wrap.querySelector('.hbtn').onclick = () => openHours(s);
   wrap.querySelector('.tbtn')?.addEventListener('click', e => openTimePicker(e.currentTarget, s));
   wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, s, { multi: true });
@@ -2099,7 +2169,8 @@ const photoUrls = {};
 // Alle Fotos einer Reise: Tagebuch + Sammlung (Gullideckel-Karten, Stempel …)
 const tripPhotoIds = t => [...Object.values(t.journal || {}).flatMap(e => (e.photos || []).map(p => p.id)), ...(t.collect || []).flatMap(c => c.photo ? [c.photo] : []),
   ...(t.budget?.items || []).flatMap(i => i.receipt ? [i.receipt] : []),
-  ...(t.notes || []).flatMap(n => [...String(n.html || '').matchAll(/data-ph="([\w-]{1,40})"/g)].map(m => m[1]))];
+  ...(t.notes || []).flatMap(n => [...String(n.html || '').matchAll(/data-ph="([\w-]{1,40})"/g)].map(m => m[1])),
+  ...(t.stops || []).flatMap(s => s.photos || []), ...(t.ideas || []).flatMap(i => i.photos || [])];
 async function photoUrl(id){
   if (photoUrls[id]) return photoUrls[id];
   let b = null; try { b = await idb.get('ph-' + id); } catch {}
@@ -4449,9 +4520,10 @@ function ideaCard(i){
       </div>
       <div class="tr-line" data-tr="${i.id}"${transLine(i) ? '' : ' hidden'}>${transLine(i)}</div>
       <div class="row stop-row">
-        <button type="button" class="chip nbtn${i.note?.trim() ? ' set' : ''}" title="${i.note?.trim() ? esc(i.note) : 'Notiz eintragen'}">${ti('notes')}<span>${i.note?.trim() ? esc(i.note.trim().split('\n')[0]) : 'Notiz'}</span></button>
+        ${noteChip(i)}
         <button type="button" class="chip hbtn${hc.cls}" title="Öffnungszeiten">${hc.html}</button>
       </div>
+      <div class="np-strip" hidden></div>
       <div class="actions">
         <button class="go" title="In den Reiseplan übernehmen">${ti('plus', 'in Route')}</button>
         <button class="show" title="Auf der Karte zeigen">${ti('focus-2', 'Zeigen')}</button>
@@ -4475,6 +4547,7 @@ function ideaCard(i){
   wrap.querySelector('.name').onchange = e => { const v = e.target.value.trim(); if (!v) { e.target.value = i.name; return; } i.name = v; if (!i.local) { delete i.trans; delete i.localMt; } save(); render(); };
   wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, i, { multi: true });
   wrap.querySelector('.nbtn').onclick = () => openNote(i);
+  notePhotoStrip(wrap, i);
   wrap.querySelector('.hbtn').onclick = () => openHours(i);
   wrap.querySelector('.del').onclick = () => { state.ideas = state.ideas.filter(x => x !== i); save(); renderIdeas(); updateRail(); };
   wrap.querySelector('.show').onclick = () => map.flyTo([i.lat, i.lon], 15);
@@ -8122,6 +8195,7 @@ function hoursClean(s){
   const days = d.map(r => (Array.isArray(r) ? r : []).slice(0, 2).filter(x => Array.isArray(x) && tm(x[0]) && tm(x[1])).map(x => [x[0], x[1]]));
   return { hours: { days, raw: str(s.hours.raw, 300), src: s.hours.src === 'osm' ? 'osm' : '' } };
 }
+const photosClean = s => { const l = [...new Set((Array.isArray(s.photos) ? s.photos : []).filter(id => /^[\w-]{1,40}$/.test(id || '')))].slice(0, 12); return l.length ? { photos: l } : {}; };
 const videosClean = s => (Array.isArray(s.videos) ? s.videos : []).filter(v => isTikTok(str(v?.url))).map(v => ({
   url: str(v.url), id: /^\d+$/.test(v.id) ? v.id : null, title: str(v.title), author: str(v.author, 100),
   thumb: /^https:\/\//.test(v.thumb) ? str(v.thumb, 2000) : ''
@@ -8143,7 +8217,7 @@ function cleanTrip(t){
       ...(str(s.local, 150).trim() ? { local: str(s.local, 150).trim() } : {}),
       ...(typeof s.trans === 'string' ? { trans: str(s.trans, 150) } : {}),
       ...(str(s.localMt, 150).trim() ? { localMt: str(s.localMt, 150).trim() } : {}),
-      ...hoursClean(s),
+      ...hoursClean(s), ...photosClean(s),
       videos: videosClean(s)
     };
   }).filter(Boolean);
@@ -8195,7 +8269,7 @@ function cleanTrip(t){
       const name = str(i?.name, 120).trim(); if (!name) return null;
       const vids = has ? videosClean(i) : [];
       return { id: str(i.id, 40) || uid(), name, note: str(i.note, 1000), ...(has ? { lat, lon } : {}), ...(has ? iconsClean(i) : STOP_ICONS[i.icon] ? { icon: i.icon } : {}), ...transClean(i),
-        ...(has ? hoursClean(i) : {}), ...(vids.length ? { videos: vids } : {}), ...(has && str(i.wiki, 150).trim() ? { wiki: str(i.wiki, 150).trim() } : {}), done: !!i.done };
+        ...(has ? hoursClean(i) : {}), ...photosClean(i), ...(vids.length ? { videos: vids } : {}), ...(has && str(i.wiki, 150).trim() ? { wiki: str(i.wiki, 150).trim() } : {}), done: !!i.done };
     }).filter(Boolean),
     notes: (Array.isArray(t.notes) ? t.notes : []).slice(0, 300).map(n => n && typeof n === 'object' ? {
       id: str(n.id, 40) || uid(), title: str(n.title, 120), html: cleanNoteHtml(n.html),

@@ -23,10 +23,10 @@ try { const t = localStorage.getItem('reiseplaner.theme'), r = document.document
 </script>
 <script>
 // Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
-try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=62"><\/script>'); } } catch {}
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=63"><\/script>'); } } catch {}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<link rel="stylesheet" href="app.css?v=62">
+<link rel="stylesheet" href="app.css?v=63">
 </head>
 <body>
 <div class="app">
@@ -654,9 +654,19 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
     <div class="dlg-body">
       <h2><i class="ti ti-notes" aria-hidden="true" style="font-size:22px;color:var(--gold)"></i> Notiz <small class="dlg-sub" id="noteFor"></small></h2>
       <div class="jd-tw"><textarea id="noteText" rows="8" maxlength="1000" placeholder="z. B. Tickets für 10:30 gebucht · Eingang Via Celio Vibenna · Wasser mitnehmen"></textarea><button type="button" class="mic" id="noteMic" title="Diktieren" aria-label="Diktieren"><i class="ti ti-microphone" aria-hidden="true"></i></button></div>
+      <div class="np-row" id="notePhotos"></div>
       <div class="dlg-bar" style="margin-top:12px"><button type="button" class="danger-btn" id="noteDel"><i class="ti ti-trash" aria-hidden="true"></i>Leeren</button><span class="sp"></span><button type="button" id="noteClose">Abbrechen</button><button type="button" class="primary" id="noteSave">Speichern</button></div>
     </div>
   </div>
+</div>
+
+<!-- Fotos einer Notiz groß ansehen -->
+<div class="np-view" id="npView" hidden>
+  <img id="npImg" alt="">
+  <button type="button" class="np-nav prev" id="npPrev" aria-label="Voriges Foto"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+  <button type="button" class="np-nav next" id="npNext" aria-label="Nächstes Foto"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+  <button type="button" class="np-close" id="npClose" aria-label="Schließen"><i class="ti ti-x" aria-hidden="true"></i></button>
+  <div class="np-count" id="npCount"></div>
 </div>
 
 <!-- Dialog: Öffnungszeiten eines Stopps -->
@@ -1009,6 +1019,6 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
-<script defer src="app.js?v=62"></script>
+<script defer src="app.js?v=63"></script>
 </body>
 </html>
