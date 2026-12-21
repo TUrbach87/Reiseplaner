@@ -1823,3 +1823,7 @@ details.y-info[open] summary{margin-bottom:4px}
 #updBar .x{border:0;background:none;color:var(--faint);padding:6px}
 
 .pin-sym .ti.ti-svg{font-size:15px}
+
+/* Merklisten-Eintrag kurz aufleuchten lassen ("Zeigen") */
+.flash>.stop,.idea.flash{animation:idFlash 1.6s ease-out}
+@keyframes idFlash{0%,30%{box-shadow:0 0 0 3px var(--gold),0 0 24px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}

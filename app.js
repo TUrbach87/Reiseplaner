@@ -106,7 +106,7 @@ const ti = (name, label = '') => SVG_ICONS[name]
 const $ = s => document.querySelector(s);
 // Versionsnummer der App – bei jeder Fassung mit sw.js (CACHE) und index.html (?v=) erhöhen.
 // Wird gleich am Anfang angezeigt, damit man sie auch sieht, wenn später etwas nicht lädt.
-const APP_VER = 70;
+const APP_VER = 71;
 try {
   const vt = (localStorage.getItem('reiseplaner.lang') === 'en' ? `Version ${APP_VER}` : `Fassung ${APP_VER}`) + (location.protocol === 'file:' ? (localStorage.getItem('reiseplaner.lang') === 'en' ? ' · PC file' : ' · PC-Datei') : '');
   if ($('#appVer')) $('#appVer').textContent = 'Reiseplaner ' + vt;
@@ -430,7 +430,10 @@ $('#searchForm').onsubmit = async e => {
     if (!d.length) { ul.innerHTML = `<li>Nichts gefunden in ${esc(dn.of(state.country))}.</li>`; return; }
     ul.innerHTML = '';
     d.forEach(p => {
-      let name = p.name || p.display_name.split(',')[0];
+      // Bahnhöfe heißen in OpenStreetMap oft nur wie die Stadt („Osaka“) – dann „Bahnhof“ dazuschreiben
+      const isStation = (p.category === 'railway' && /^(station|halt)$/.test(p.type)) || (p.category === 'building' && p.type === 'train_station') || (p.category === 'public_transport' && p.type === 'station');
+      const stName = n => isStation && n && !/bahnhof|hbf|station|stazione|estaci|gare|駅|역|站/i.test(n) ? L2(`Bahnhof ${n}`, `${n} Station`) : n;
+      let name = stName(p.name || p.display_name.split(',')[0]);
       // Übersetzung: deutscher Name + Name in Landessprache (bzw. umgekehrt, wenn es keinen deutschen gibt)
       const nd = p.namedetails || {}, local = (nd.name || '').trim(), de = (nd['name:de'] || '').trim();
       let other = local && local.toLowerCase() !== name.toLowerCase() ? local : (de && de.toLowerCase() !== name.toLowerCase() ? de : '');
@@ -453,10 +456,10 @@ $('#searchForm').onsubmit = async e => {
       // Kein deutscher Name in OpenStreetMap? Dann übersetzen: deutscher Name oben, Original darunter
       if (!de && !GERMAN.includes(state.country)) translateDe(local || name).then(t => {
         if (!t || !li.isConnected) return;
-        original = local || name; name = t; other = original;
-        li.querySelector('span b').textContent = t;
+        original = local || name; name = stName(t); other = original;
+        li.querySelector('span b').textContent = name;
         const tr = li.querySelector('.trl'); tr.hidden = false; tr.querySelector('em').textContent = 'Original: ' + original;
-        cm.setTooltipContent(esc(t) + ' (' + esc(original) + ')');
+        cm.setTooltipContent(esc(name) + ' (' + esc(original) + ')');
       });
       li.querySelector('.mk').onclick = () => remember(name, ll[0], ll[1], where.split(',')[0] || '', sym, original);
       li.querySelector('.add').onclick = () => {
@@ -4588,9 +4591,22 @@ function ideaCard(i){
   bindVideos(wrap, i);
   return wrap;
 }
+// Eintrag der Merkliste öffnen, hinscrollen und kurz hervorheben
+function showIdea(i){
+  showPane('ideas');
+  if (matchMedia('(max-width:800px)').matches && $('#sheet').getBoundingClientRect().height < innerHeight * .3) document.documentElement.style.setProperty('--sheet', '50vh');
+  setTimeout(() => {
+    const el = document.querySelector(`#idList [data-id="${i.id}"]`) || [...document.querySelectorAll('#idList .idea')].find(x => x.querySelector('.tx b')?.textContent === i.name);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    if (i.lat != null) { highlightIdea(i.id, true); map.flyTo([i.lat, i.lon], Math.max(map.getZoom(), 15)); }
+  }, 120);
+}
 function remember(name, lat, lon, note, icon, local){
   (state.ideas ||= []);
-  if (lat != null && state.ideas.some(i => i.lat != null && Math.abs(i.lat - lat) < 1e-5 && Math.abs(i.lon - lon) < 1e-5)) { toast('Steht schon auf der Merkliste.'); return; }
+  const dup = lat != null && state.ideas.find(i => i.lat != null && Math.abs(i.lat - lat) < 1e-5 && Math.abs(i.lon - lon) < 1e-5);
+  if (dup) { toast(L2(`Steht schon auf der Merkliste: „${dup.name}“${dup.done ? ' (abgehakt)' : ''}.`, `Already on the wishlist: “${dup.name}”${dup.done ? ' (done)' : ''}.`), false, { label: L2('Zeigen', 'Show'), fn: () => showIdea(dup) }); return; }
   state.ideas.unshift({ id: uid(), name, note: note || '', ...(lat != null ? { lat, lon } : {}), ...(STOP_ICONS[icon] ? { icon } : {}), ...(local ? { local } : {}), done: false });
   save(); renderIdeas(); updateRail();
   toast(`„${name}“ gemerkt.`, false, { label: 'Merkliste', fn: () => showPane('ideas') });
