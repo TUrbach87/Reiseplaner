@@ -6587,7 +6587,7 @@ async function mapTap(e){
     return;
   }
   const div = document.createElement('div'); div.className = 'poi-pop';
-  div.innerHTML = `<div class="pp-h">${ti('map-search')} ${L2('Was ist hier?', 'What’s here?')}</div><div class="pp-list"><div class="pp-wait">${L2('Orte in der Nähe werden gesucht …', 'Looking for places nearby …')}</div></div>`;
+  div.innerHTML = `<div class="pp-h">${ti('map-search')} ${L2('Was ist hier?', 'What’s here?')}<button type="button" class="pp-trbtn${ppTransOn() ? ' on' : ''}" title="${L2('Übersetzung der Namen ein/aus', 'Name translation on/off')}">${ti('language')}${L2('Übersetzen', 'Translate')}</button></div><div class="pp-list"><div class="pp-wait">${L2('Orte in der Nähe werden gesucht …', 'Looking for places nearby …')}</div></div>`;
   const pop = L.popup({ maxWidth: 320, minWidth: 250, className: 'poi-popup' }).setLatLng(e.latlng).setContent(div).openOn(map);
   const [pois, exact] = await Promise.all([nearbyPois(lat, lng), reverse(lat, lng)]);
   if (!map.hasLayer(pop)) return;
@@ -6600,12 +6600,48 @@ async function mapTap(e){
       <button type="button" class="pp-mk" title="${L2('Auf die Merkliste', 'Add to wishlist')}" aria-label="${L2('Auf die Merkliste', 'Add to wishlist')}">${ti('bookmark')}</button>
       <button type="button" class="pp-add" title="${esc(L2('Zu ', 'Add to ') + targetLabel())}" aria-label="${esc(L2('Zur Route', 'Add to route'))}">${ti('plus')}</button>`;
     row.querySelector('.pp-mk').onclick = () => { remember(r.name, r.lat, r.lon, r.where.split(',')[0] || '', r.icon); map.closePopup(); };
-    row.querySelector('.pp-add').onclick = () => { addStop(r.name, r.lat, r.lon, r.icon ? { icon: r.icon } : {}); map.closePopup(); };
+    row.querySelector('.pp-add').onclick = () => { addStop(r.name, r.lat, r.lon, { ...(r.icon ? { icon: r.icon } : {}), ...(r.tr ? { trans: r.tr } : {}) }); map.closePopup(); };
     row.querySelector('span').onclick = () => map.flyTo([r.lat, r.lon], Math.max(map.getZoom(), 17));
     list.appendChild(row);
   });
   if (pois === null) list.insertAdjacentHTML('afterbegin', `<div class="pp-wait">${L2('Orte in der Nähe konnten nicht geladen werden.', 'Couldn’t load nearby places.')}</div>`);
   pop.update();
+  // Übersetzung der Namen nachladen (z. B. Japanisch → Deutsch) und klein unter den Namen schreiben
+  const showTr = () => rows.forEach((r, k) => {
+    const row = list.children[k + (pois === null ? 1 : 0)]; if (!row || r.point) return;
+    row.querySelector('.pp-tr')?.remove();
+    if (ppTransOn() && r.tr) row.querySelector('span b').insertAdjacentHTML('afterend', `<i class="pp-tr">≈ ${esc(r.tr)}</i>`);
+  });
+  const fill = async () => {
+    await Promise.all(rows.filter(r => !r.point && r.tr === undefined).map(async r => { r.tr = await nameTranslation(r.name) || ''; }));
+    if (map.hasLayer(pop)) { showTr(); pop.update(); }
+  };
+  div.querySelector('.pp-trbtn').onclick = e => {
+    const on = !ppTransOn(); localStorage.setItem(PP_TRANS, on ? '1' : '0'); e.currentTarget.classList.toggle('on', on);
+    if (on) fill(); else { showTr(); pop.update(); }
+  };
+  if (ppTransOn()) fill();
+}
+// Sprache eines Namens an der Schrift erkennen (sonst: Sprache des Reiselands)
+const PP_TRANS = 'reiseplaner.ppTrans';
+const ppTransOn = () => localStorage.getItem(PP_TRANS) !== '0';
+function nameLang(s){
+  const cc = state?.country;
+  if (/[\u3040-\u30ff]/.test(s)) return 'ja';
+  if (/[\uac00-\ud7af\u1100-\u11ff]/.test(s)) return 'ko';
+  if (/[\u4e00-\u9fff]/.test(s)) return cc === 'JP' ? 'ja' : cc === 'TW' || cc === 'HK' ? 'zh-TW' : 'zh-CN';
+  if (/[\u0e00-\u0e7f]/.test(s)) return 'th';
+  if (/[\u0400-\u04ff]/.test(s)) return cc === 'UA' ? 'uk' : cc === 'BG' ? 'bg' : cc === 'RS' || cc === 'ME' ? 'sr' : cc === 'MK' ? 'mk' : 'ru';
+  if (/[\u0370-\u03ff]/.test(s)) return 'el';
+  if (/[\u0590-\u05ff]/.test(s)) return 'he';
+  if (/[\u0600-\u06ff]/.test(s)) return 'ar';
+  if (/[\u10a0-\u10ff]/.test(s)) return 'ka';
+  return cc && !GERMAN.includes(cc) ? LANG_OF[cc] || null : null;
+}
+async function nameTranslation(name){
+  const from = nameLang(name), to = LANG === 'en' ? 'en' : 'de';
+  if (!from || from === to || !navigator.onLine) return null;
+  return translateText(name, from, to);
 }
 
 // ---------- Weltkarte der Reisebilanz: zoombar, mit Städten, Vollbild ----------
@@ -8385,6 +8421,8 @@ async function runSync(){
 
 function renderSyncState(mode, label){
   const b = $('#btnSync');
+  $('#homeRefresh').hidden = !sync.url;
+  [$('#homeRefresh'), $('#refreshBtn')].forEach(x => x?.classList.toggle('spin', mode === 'running'));
   const time = sync.last ? new Date(sync.last).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '';
   b.className = 'sync-chip';
   if (!sync.url) b.innerHTML = ti('brand-google-drive', 'Google Drive verbinden');
@@ -8469,6 +8507,19 @@ $('#syncForm').onsubmit = async e => {
     $('#syncErr').textContent = 'Verbindung fehlgeschlagen: ' + (err.message || err);
   } finally { $('#syncGo').disabled = false; if (!sync.url) $('#syncGo').textContent = 'Verbinden'; }
 };
+
+// Knopf „Aktualisieren“: sofort abgleichen und Bescheid geben
+async function refreshNow(){
+  if (!sync.url) { openSyncDlg(); return; }
+  if (!navigator.onLine) { toast(L2('Kein Internet – Aktualisieren geht gerade nicht.', 'No internet – can’t refresh right now.'), true); return; }
+  for (let i = 0; syncing && i < 80; i++) await new Promise(r => setTimeout(r, 250));   // laufenden Abgleich abwarten
+  clearTimeout(syncTimer);
+  await runSync();
+  for (let i = 0; (syncing || syncAgain) && i < 80; i++) await new Promise(r => setTimeout(r, 250));
+  toast(sync.err ? L2('Aktualisieren fehlgeschlagen: ', 'Refresh failed: ') + sync.err : L2('Aktualisiert – alles auf dem neuesten Stand.', 'Refreshed – everything is up to date.'), !!sync.err);
+}
+$('#refreshBtn').onclick = refreshNow;
+$('#homeRefresh').onclick = refreshNow;
 
 // Wann abgeglichen wird: beim Start, beim Zurückkehren in die App, alle 5 Minuten, wenn wieder online
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(300); });
@@ -8824,6 +8875,64 @@ $('#colsBtn').onclick = () => {
 $('#s3Close').onclick = () => { localStorage.setItem(COLS3, '0'); applyCols3(); };
 addEventListener('resize', () => { clearTimeout(applyCols3.t); applyCols3.t = setTimeout(applyCols3, 150); });
 applyCols3();
+
+// ---------- Laufschrift für zu lange Namen ----------
+// Gekürzte Texte („…“) laufen am PC beim Darüberfahren mit der Maus durch, am Handy (ohne Maus) von selbst.
+// Technik: das Element wird per scrollLeft verschoben – kein Umbau der Seite nötig, auch Eingabefelder gehen.
+const MQ = new Map();
+let mqRaf = 0, mqLast = 0;
+const mqTrunc = el => el && el.nodeType === 1 && el.scrollWidth > el.clientWidth + 2
+  && (el.tagName === 'INPUT' ? /^(text|search|)$/.test(el.type) && document.activeElement !== el : MQ.has(el) || getComputedStyle(el).textOverflow === 'ellipsis');
+function mqStart(el, auto){
+  if (MQ.has(el)) return;
+  const max = el.scrollWidth - el.clientWidth; if (max < 4) return;
+  el.classList.add('mq-on');
+  MQ.set(el, { pos: 0, dir: 1, wait: auto ? 1400 : 450, max, auto });
+  if (!mqRaf) mqRaf = requestAnimationFrame(mqTick);
+}
+function mqStop(el){ if (!MQ.has(el)) return; MQ.delete(el); el.classList.remove('mq-on'); if (document.activeElement !== el) el.scrollLeft = 0; }
+function mqTick(ts){
+  const dt = mqLast ? Math.min(250, ts - mqLast) : 16; mqLast = ts;
+  for (const [el, m] of MQ) {
+    if (!el.isConnected || document.activeElement === el) { mqStop(el); continue; }
+    if (m.wait > 0) { m.wait -= dt; continue; }
+    m.pos += m.dir * dt * (m.dir > 0 ? 0.045 : 0.18);            // vorwärts 45 px/s, zurück schneller
+    if (m.pos >= m.max) { m.pos = m.max; m.dir = -1; m.wait = 1300; }
+    else if (m.pos <= 0) { m.pos = 0; m.dir = 1; m.wait = m.auto ? 2600 : 900; }
+    el.scrollLeft = m.pos;
+  }
+  if (MQ.size) mqRaf = requestAnimationFrame(mqTick); else { mqRaf = 0; mqLast = 0; }
+}
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (canHover) {
+  document.addEventListener('mouseover', e => {
+    let el = e.target;
+    for (let i = 0; i < 4 && el && el !== document.body; i++, el = el.parentElement) {
+      if (mqTrunc(el)) { const t = el; mqStart(t, false); t.addEventListener('mouseleave', () => mqStop(t), { once: true }); break; }
+    }
+  });
+} else if (!calmMotion) {
+  // Handy: alle 2,5 s nachsehen, welche gekürzten Texte gerade sichtbar sind
+  let mqSel = '';
+  const mqSelectors = () => {                       // alle CSS-Regeln mit „…“ einsammeln (einmal, sobald das CSS geladen ist)
+    const sels = new Set(['.stop input.name']);
+    for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; }
+      for (const r of rules || []) if (r.style?.textOverflow === 'ellipsis' && r.selectorText) r.selectorText.split(',').forEach(x => sels.add(x.trim())); }
+    return sels.size > 1 ? [...sels].filter(x => { try { document.querySelector(x); return true; } catch { return false; } }).join(',') : '';
+  };
+  setInterval(() => {
+    if (!mqSel) { try { mqSel = mqSelectors(); } catch {} }
+    if (!mqSel || document.visibilityState !== 'visible') return;
+    const vh = innerHeight, seen = new Set();
+    document.querySelectorAll(mqSel).forEach(el => {
+      if (!el.offsetParent) return;
+      const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh || !r.width) return;
+      if (mqTrunc(el)) { seen.add(el); mqStart(el, true); }
+    });
+    for (const el of MQ.keys()) if (!seen.has(el)) mqStop(el);
+  }, 2500);
+}
 
 // ---------- Start ----------
 const sharedParams = new URLSearchParams(location.search);

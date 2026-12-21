@@ -1739,3 +1739,16 @@ details.y-info[open] summary{margin-bottom:4px}
 .sync-share .row>button{flex:1;justify-content:center}
 .sync-qr{display:flex;justify-content:center;padding:6px 0}
 .sync-qr svg{width:220px;height:220px;background:#fff;border-radius:12px;padding:6px}
+/* Aktualisieren */
+.refresh-chip{gap:6px}
+#homeRefresh.spin .ti,#refreshBtn.spin .ti{animation:rp-spin 1s linear infinite}
+@keyframes rp-spin{to{transform:rotate(360deg)}}
+/* Übersetzung bei „Was ist hier?“ */
+.pp-h{display:flex;align-items:center;gap:6px}
+.pp-trbtn{margin-left:auto;font-size:10.5px;padding:3px 8px;border-radius:999px;gap:4px;color:var(--faint);border-color:var(--line)}
+.pp-trbtn .ti{font-size:13px}
+.pp-trbtn.on{color:var(--gold2);border-color:var(--gold);background:var(--goldbg)}
+.pp-tr{display:block;font-style:italic;font-size:11.5px;color:var(--gold2);margin-top:1px}
+/* Laufschrift: während des Laufens keine „…“ */
+.mq-on{text-overflow:clip!important}
+.hero-top .hb{padding:5px 5px 4px;min-width:44px}.hero-top .hero-acts{gap:3px}.hero-top .hb span{font-size:9px}
