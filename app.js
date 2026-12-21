@@ -8454,7 +8454,9 @@ function openSyncDlg(){
 }
 const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
-const connectLink = () => `${location.origin}${location.pathname}#connect=${b64u(JSON.stringify({ u: sync.url, k: sync.key }))}`;
+// Aus der Einzeldatei (file://) heraus zeigt der Link auf die Web-Fassung, damit Handys ihn öffnen können
+const APP_URL = location.protocol === 'file:' ? 'https://turbach87.github.io/Reiseplaner/' : location.origin + location.pathname;
+const connectLink = () => `${APP_URL}#connect=${b64u(JSON.stringify({ u: sync.url, k: sync.key }))}`;
 $('#syncQrBtn').onclick = async () => {
   const box = $('#syncQr');
   if (!box.hidden) { box.hidden = true; return; }
@@ -8494,6 +8496,9 @@ $('#syncForm').onsubmit = async e => {
   e.preventDefault();
   if (sync.url) { $('#syncDlg').hidden = true; await runSync(); toast(sync.err ? 'Abgleich fehlgeschlagen: ' + sync.err : 'Abgeglichen.', !!sync.err); return; }
   const url = $('#sUrl').value.trim(), key = $('#sKey').value.trim();
+  // Verbindungslink eines anderen Geräts eingefügt („…#connect=…“)? Dann gleich damit verbinden.
+  const lc = /#connect=([\w-]+)/.exec(url)?.[1];
+  if (lc) { $('#syncDlg').hidden = true; await handleConnect(lc); return; }
   if (!isScriptUrl(url)) { $('#syncErr').textContent = 'Die Adresse muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden.'; return; }
   if (key.length < 20) { $('#syncErr').textContent = 'Der Schlüssel ist zu kurz – bitte komplett aus dem Protokoll kopieren.'; return; }
   $('#syncGo').disabled = true; $('#syncGo').textContent = 'Prüfe …';
@@ -8937,7 +8942,7 @@ if (canHover) {
 // ---------- Start ----------
 const sharedParams = new URLSearchParams(location.search);
 const connectCode = /^#connect=([\w-]+)$/.exec(location.hash)?.[1];
-history.replaceState({}, '', location.pathname);         // geteilte Parameter aus der Adresse nehmen
+try { history.replaceState({}, '', location.pathname); } catch {}   // geteilte Parameter aus der Adresse nehmen
 renderHome();
 renderSyncState();
 initGlobe();

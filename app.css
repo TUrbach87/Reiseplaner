@@ -1689,7 +1689,7 @@ body.playing .side3{display:none!important}
 :root[data-theme="riviera"] .rt.on{background:#1F6FD1;border-color:#1F6FD1;color:#fff;box-shadow:none}
 :root[data-theme="riviera"] .today{border-radius:20px;background:linear-gradient(135deg,#FFF6D6,#fff);border-color:#F4C430}
 :root[data-theme="riviera"] .home{background:repeating-linear-gradient(90deg,#F7F1E4 0 46px,#EEF4FA 46px 92px)}
-:root[data-theme="riviera"] .cover,:root[data-theme="riviera"] .dlg-cover{background:radial-gradient(circle at 78% 30%,#F4C430 0 26px,transparent 27px),linear-gradient(180deg,#8FD3FF 0%,#D9F1FF 52%,#2A7FE0 52.5%,#0F4C9E 100%)}
+:root[data-theme="riviera"] .cover,:root[data-theme="riviera"] .dlg-cover{background:radial-gradient(circle at 78% 20%,#F4C430 0 24px,transparent 25px),linear-gradient(180deg,#8FD3FF 0%,#D9F1FF 33%,#2A7FE0 33.5%,#0F4C9E 100%)}
 :root[data-theme="aurora"] .tile,:root[data-theme="aurora"] .tile.add{background:rgba(28,24,72,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 /* Infos zur Unterkunft */
 details.y-info{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
@@ -1752,3 +1752,8 @@ details.y-info[open] summary{margin-bottom:4px}
 /* Laufschrift: während des Laufens keine „…“ */
 .mq-on{text-overflow:clip!important}
 .hero-top .hb{padding:5px 5px 4px;min-width:44px}.hero-top .hero-acts{gap:3px}.hero-top .hb span{font-size:9px}
+/* Reise ohne Titelbild: Schriftzug gut lesbar über dem Farbverlauf (sonst „zerschnitten“ wirkend) */
+:root[data-premium] .cover .ph{color:#F6EEDD;text-shadow:0 1px 3px rgba(0,0,0,.5),0 0 18px rgba(0,0,0,.35)}
+:root[data-theme="mono"] .cover .ph{color:#0B0B0B;text-shadow:none}
+:root[data-theme="washi"] .cover .ph{color:#1C1A17;text-shadow:0 0 12px rgba(255,253,248,.8)}
+:root[data-theme="riviera"] .cover .ph{color:#fff;text-shadow:0 1px 3px rgba(15,42,74,.7),0 0 16px rgba(15,42,74,.5)}
