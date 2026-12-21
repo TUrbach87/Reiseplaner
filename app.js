@@ -106,7 +106,7 @@ const ti = (name, label = '') => SVG_ICONS[name]
 const $ = s => document.querySelector(s);
 // Versionsnummer der App – bei jeder Fassung mit sw.js (CACHE) und index.html (?v=) erhöhen.
 // Wird gleich am Anfang angezeigt, damit man sie auch sieht, wenn später etwas nicht lädt.
-const APP_VER = 67;
+const APP_VER = 68;
 try {
   const vt = (localStorage.getItem('reiseplaner.lang') === 'en' ? `Version ${APP_VER}` : `Fassung ${APP_VER}`) + (location.protocol === 'file:' ? (localStorage.getItem('reiseplaner.lang') === 'en' ? ' · PC file' : ' · PC-Datei') : '');
   if ($('#appVer')) $('#appVer').textContent = 'Reiseplaner ' + vt;
@@ -444,7 +444,7 @@ $('#searchForm').onsubmit = async e => {
       const li = document.createElement('li');
       li.innerHTML = `<span><b style="font-weight:500">${esc(name)}</b><small class="trl"${other ? '' : ' hidden'}>${ti('language')} <em>${other ? 'Original: ' + esc(other) : ''}</em></small><small>${esc(where || p.display_name)}</small></span>
         <button type="button" class="mk" title="Auf die Merkliste" aria-label="Auf die Merkliste">${ti('bookmark')}</button><button type="button" class="add">${ti('plus', esc(targetLabel()))}</button>`;
-      if (sym) li.querySelector('span b').insertAdjacentHTML('beforebegin', `<i class="ti ti-${STOP_ICONS[sym].icon} res-sym" title="${STOP_ICONS[sym].label}" aria-hidden="true"></i>`);
+      if (sym) li.querySelector('span b').insertAdjacentHTML('beforebegin', `<span class="res-sym" title="${STOP_ICONS[sym].label}">${ti(STOP_ICONS[sym].icon)}</span>`);
       // Vorschlag in der Karte hervorheben: Maus darüber bzw. antippen
       const hl = on => { cm.setStyle(on ? { radius: 13, weight: 4, fillOpacity: .7, color: '#fff', fillColor: '#ff2e6a' } : { radius: 7, weight: 2, fillOpacity: .35, color: '#ff7aa2', fillColor: '#ff7aa2' }); if (on) { cm.bringToFront(); cm.openTooltip(); } else cm.closeTooltip(); li.classList.toggle('hl', on); };
       li.addEventListener('mouseenter', () => hl(true));
@@ -946,12 +946,12 @@ const STOP_ICONS = {
   bridge:     { g: 'sight', label: 'Brücke',           icon: 'building-bridge' },
   lighthouse: { g: 'sight', label: 'Leuchtturm',       icon: 'building-lighthouse' },
   view:       { g: 'sight', label: 'Aussicht',         icon: 'binoculars' },
-  manhole:    { g: 'collect', label: 'Gullideckel',          icon: 'circle-dot' },
-  manholecard:{ g: 'collect', label: 'Gullideckel-Karte',    icon: 'cards' },
-  pokefuta:   { g: 'collect', label: 'Poké-Deckel',          icon: 'pokeball' },
-  ekistamp:   { g: 'collect', label: 'Eki-Stempel',          icon: 'train' },
-  goshuin:    { g: 'collect', label: 'Goshuin',              icon: 'torii' },
-  castlestamp:{ g: 'collect', label: 'Burgen-Stempel',       icon: 'building-castle' },
+  manhole:    { g: 'collect', label: 'Gullideckel',          icon: 'x-manhole' },
+  manholecard:{ g: 'collect', label: 'Gullideckel-Karte',    icon: 'x-manholecard' },
+  pokefuta:   { g: 'collect', label: 'Poké-Deckel',          icon: 'x-pokefuta' },
+  ekistamp:   { g: 'collect', label: 'Eki-Stempel',          icon: 'x-ekistamp' },
+  goshuin:    { g: 'collect', label: 'Goshuin',              icon: 'x-goshuin' },
+  castlestamp:{ g: 'collect', label: 'Burgen-Stempel',       icon: 'x-castlestamp' },
   roadstation:{ g: 'collect', label: 'Michi-no-Eki',         icon: 'road' },
   damcard:    { g: 'collect', label: 'Damm-Karte',           icon: 'droplet' },
   omamori:    { g: 'collect', label: 'Omamori',              icon: 'heart' },
