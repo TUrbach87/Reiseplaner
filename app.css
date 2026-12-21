@@ -1691,3 +1691,51 @@ body.playing .side3{display:none!important}
 :root[data-theme="riviera"] .home{background:repeating-linear-gradient(90deg,#F7F1E4 0 46px,#EEF4FA 46px 92px)}
 :root[data-theme="riviera"] .cover,:root[data-theme="riviera"] .dlg-cover{background:radial-gradient(circle at 78% 30%,#F4C430 0 26px,transparent 27px),linear-gradient(180deg,#8FD3FF 0%,#D9F1FF 52%,#2A7FE0 52.5%,#0F4C9E 100%)}
 :root[data-theme="aurora"] .tile,:root[data-theme="aurora"] .tile.add{background:rgba(28,24,72,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+/* Infos zur Unterkunft */
+details.y-info{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+details.y-info summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--ink);list-style:none}
+details.y-info summary::-webkit-details-marker{display:none}
+details.y-info summary .ti{color:var(--gold)}
+details.y-info summary small{font-weight:400;color:var(--faint);font-size:11.5px}
+details.y-info[open] summary{margin-bottom:4px}
+.yi-dlg{max-width:440px}
+.yi-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.yi-row>.ti{font-size:22px;color:var(--gold);flex:none}
+.yi-row>div{flex:1;min-width:0}
+.yi-row small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.yi-row b{font-size:19px;font-weight:600;word-break:break-all;color:var(--head)}
+.yi-row .btn,.yi-row button{padding:8px 10px}
+.yi-qr{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.yi-qr svg{width:170px;height:170px;background:#fff;border-radius:10px;padding:4px}
+.td-yi{padding:2px 6px;font-size:12px}
+.td-ci{margin-left:6px;font-size:11.5px;color:var(--gold2)}
+.td-out{color:var(--gold2)}
+/* Foto: Aufnahmeort festlegen */
+#phLoc.warn{color:var(--gold2);border-color:var(--gold)}
+.ph-locmenu{position:absolute;right:12px;bottom:64px;z-index:5;width:min(300px,calc(100% - 24px));max-height:50vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:8px;box-shadow:0 20px 40px -10px rgba(0,0,0,.6)}
+.ph-locmenu .pl-h{font-size:12px;color:var(--faint);padding:4px 6px 8px}
+.ph-locmenu button{display:flex;width:100%;justify-content:flex-start;gap:8px;border:0;padding:9px 8px;border-radius:9px;white-space:normal;text-align:left}
+.ph-locmenu button:hover{background:var(--card2)}
+.ph-locmenu .pl-clear{color:var(--danger)}
+/* Offline-Check der Reise */
+.off-trip{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.off-h2{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.off-h2 .ti{color:var(--gold);font-size:18px}
+.off-bar{height:5px;border-radius:3px;background:var(--line);margin:10px 0;overflow:hidden}
+.off-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.off-miss{list-style:none;margin:0 0 10px;padding:0;font-size:13px}
+.off-miss li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--muted)}
+.off-miss li .ti{color:var(--faint)}
+.off-miss li small{color:var(--faint);margin-left:4px}
+.off-miss li.more{color:var(--faint);font-size:12px;padding-left:24px}
+.off-guide{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:1200;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--gold);box-shadow:0 14px 34px -10px rgba(0,0,0,.55);max-width:calc(100vw - 20px);font-size:13px}
+.off-guide>.ti{color:var(--gold);font-size:18px}
+.off-guide span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.off-guide button{flex:none;border-radius:999px}
+@media (min-width:801px){.off-guide{left:calc(524px + (100vw - 524px) / 2)}}
+@media (max-width:800px){.off-guide{top:calc(env(safe-area-inset-top) + 64px);bottom:auto}}
+/* Gemeinsam planen */
+.sync-share{margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.sync-share .row>button{flex:1;justify-content:center}
+.sync-qr{display:flex;justify-content:center;padding:6px 0}
+.sync-qr svg{width:220px;height:220px;background:#fff;border-radius:12px;padding:6px}

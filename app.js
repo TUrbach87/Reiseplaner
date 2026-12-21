@@ -113,12 +113,15 @@ function setImgHave(id, ver){ if (ver) imgHave[id] = ver; else delete imgHave[id
 
 // changed =die Reise, die gerade geändert wurde (bekommt einen Zeitstempel für den Abgleich)
 function save(changed = state){
-  if (changed) changed.updated = Date.now();
+  if (changed) { changed.updated = Date.now(); changed.by = deviceName(); }
   persist();
   localStorage.setItem('reiseplaner.lastChange', Date.now());
   scheduleSync();
 }
 const persist = () => localStorage.setItem(TRIPS, JSON.stringify(trips));
+// Name dieses Geräts – erscheint bei den anderen Geräten als „geändert auf …“
+const DEVICE_KEY = 'reiseplaner.device';
+const deviceName = () => localStorage.getItem(DEVICE_KEY) || (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Handy' : 'PC');
 
 // Titelbilder sind zu groß für den normalen Speicher – sie liegen in IndexedDB
 const idb = (() => {
@@ -1743,16 +1746,19 @@ function renderStays(){
         <div class="meta">${dm(y.from)} – ${dm(y.to)} · ${k} ${k === 1 ? 'Nacht' : 'Nächte'}${y.price != null ? ` · ${euro(y.price)}${k > 1 ? ` (${euro(y.price / k)}/Nacht)` : ''}` : ''}${outside ? ' · außerhalb des Reisezeitraums' : ''}</div>
         ${y.addr ? `<div class="note2">${ti('map-pin')} ${esc(y.addr)}</div>` : ''}
         ${y.note ? `<div class="note2">${esc(y.note)}</div>` : ''}
+        ${y.info?.cin || y.info?.cout ? `<div class="note2">${ti('clock')} ${[y.info.cin && L2('Check-in ab ', 'Check-in from ') + y.info.cin, y.info.cout && L2('Check-out bis ', 'Check-out by ') + y.info.cout].filter(Boolean).join(' · ')}</div>` : ''}
         <div class="actions">
           ${y.lat != null ? `<button class="show">${ti('focus-2', 'Zeigen')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${y.lat},${y.lon}">${ti('brand-google-maps', 'Maps')}</a>` : ''}
           ${y.link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(y.link)}">${ti('external-link', 'Buchung')}</a>` : ''}
           ${y.lat != null || y.addr ? `<button class="taxi-b">${ti('car', 'Taxi-Karte')}</button>` : ''}
+          ${y.info ? `<button class="yi-b">${ti('key', L2('Infos', 'Info'))}</button>` : ''}
         </div>
       </div>`;
     el.onclick = e => { if (e.target.closest('a,button')) return; openStay(y); };
     const sh = el.querySelector('.show');
     if (sh) sh.onclick = () => map.flyTo([y.lat, y.lon], 15);
     el.querySelector('.taxi-b')?.addEventListener('click', () => openTaxi(y));
+    el.querySelector('.yi-b')?.addEventListener('click', () => openStayInfo(y));
     list.appendChild(el);
   });
 }
@@ -1769,6 +1775,41 @@ function dayStayLine(i, n){
   return el;
 }
 
+// ---------- Infos zur Unterkunft (WLAN, Türcode, Check-in/-out) ----------
+function stayInfoClean(v){
+  if (!v || typeof v !== 'object') return {};
+  const tm = x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x || '') ? x : '';
+  const o = { wifi: str(v.wifi, 80).trim(), pw: str(v.pw, 80).trim(), door: str(v.door, 80).trim(), tel: str(v.tel, 40).trim(), cin: tm(v.cin), cout: tm(v.cout) };
+  Object.keys(o).forEach(k => { if (!o[k]) delete o[k]; });
+  return Object.keys(o).length ? { info: o } : {};
+}
+const wifiEsc = x => String(x).replace(/([\\;,:"])/g, '\\$1');
+async function qrSvg(text){
+  if (!window.qrcode) await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+  const q = qrcode(0, 'M'); q.addData(unescape(encodeURIComponent(text))); q.make();
+  return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+}
+let yiStay = null;
+function openStayInfo(y){
+  yiStay = y; const f = y.info || {};
+  const row = (icon, label, val, copy) => val ? `<div class="yi-row">${ti(icon)}<div><small>${label}</small><b class="notr">${esc(val)}</b></div>${copy ? `<button type="button" class="yi-copy" data-v="${esc(val)}" title="${L2('Kopieren', 'Copy')}">${ti('copy')}</button>` : ''}</div>` : '';
+  $('#yiTitle').innerHTML = `${ti(stayIcon(y))} ${esc(y.name)}`;
+  $('#yiBody').innerHTML = (Object.keys(f).length ? '' : `<p class="dlg-text">${L2('Noch keine Infos eingetragen.', 'No info added yet.')}</p>`)
+    + row('wifi', L2('WLAN', 'Wi-Fi'), f.wifi, true) + row('password', L2('WLAN-Passwort', 'Wi-Fi password'), f.pw, true)
+    + (f.wifi ? `<div class="yi-qr" id="yiQr"><span class="hint-small">${L2('QR-Code wird erstellt …', 'Creating QR code …')}</span></div>` : '')
+    + row('lock-open', L2('Türcode / Schlüsselbox', 'Door code / key box'), f.door, true)
+    + row('login', 'Check-in', f.cin && L2('ab ', 'from ') + f.cin) + row('logout', 'Check-out', f.cout && L2('bis ', 'by ') + f.cout)
+    + (f.tel ? `<div class="yi-row">${ti('phone')}<div><small>${L2('Telefon', 'Phone')}</small><b class="notr">${esc(f.tel)}</b></div><a class="btn" href="tel:${esc(f.tel.replace(/[^\d+]/g, ''))}">${ti('phone-call')}</a></div>` : '');
+  $('#yiBody').querySelectorAll('.yi-copy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.v); toast(L2('Kopiert.', 'Copied.')); } catch { toast(L2('Kopieren nicht möglich.', 'Could not copy.'), true); } });
+  $('#yiDlg').hidden = false;
+  if (f.wifi) qrSvg(`WIFI:T:${f.pw ? 'WPA' : 'nopass'};S:${wifiEsc(f.wifi)};${f.pw ? `P:${wifiEsc(f.pw)};` : ''};`)
+    .then(svg => { const el = $('#yiQr'); if (el) el.innerHTML = svg + `<span class="hint-small">${L2('Mit der Handykamera scannen, um ins WLAN zu kommen.', 'Scan with a phone camera to join the Wi-Fi.')}</span>`; })
+    .catch(() => { const el = $('#yiQr'); if (el) el.remove(); });
+}
+$('#yiClose').onclick = () => { $('#yiDlg').hidden = true; };
+$('#yiDlg').onclick = e => { if (e.target.id === 'yiDlg') $('#yiDlg').hidden = true; };
+$('#yiEdit').onclick = () => { $('#yiDlg').hidden = true; openStay(yiStay); };
+
 // Dialog
 let stayEdit = null, stayLoc = null;
 function openStay(y, presetFrom, gap){
@@ -1784,6 +1825,10 @@ function openStay(y, presetFrom, gap){
   $('#yNote').value = y?.note || '';
   $('#yBooked').checked = !!y?.booked;
   $('#yCancel2').value = y?.cancelUntil || '';
+  const inf = y?.info || {};
+  $('#yWifi').value = inf.wifi || ''; $('#yWifiPw').value = inf.pw || ''; $('#yDoor').value = inf.door || '';
+  $('#yTel').value = inf.tel || ''; $('#yCin').value = inf.cin || ''; $('#yCout').value = inf.cout || '';
+  $('#yInfoBox').open = !!Object.keys(inf).length;
   stayKind = y?.kind || null; stayKindPicked = !!y?.kind; renderStayKinds();
   stayLoc = y?.lat != null ? { lat: y.lat, lon: y.lon } : null;
   $('#yLoc').innerHTML = stayLoc ? `${ti('circle-check')} Auf der Karte eingetragen` : '';
@@ -1875,6 +1920,8 @@ $('#stayForm').onsubmit = e => {
     link, price, booked: $('#yBooked').checked, note: $('#yNote').value.trim() });
   if (stayKind) y.kind = stayKind; else delete y.kind;
   if ($('#yCancel2').value) y.cancelUntil = $('#yCancel2').value; else delete y.cancelUntil;
+  const info = stayInfoClean({ wifi: $('#yWifi').value, pw: $('#yWifiPw').value, door: $('#yDoor').value, tel: $('#yTel').value, cin: $('#yCin').value, cout: $('#yCout').value }).info;
+  if (info) y.info = info; else delete y.info;
   state.stays ||= [];
   if (!stayEdit) state.stays.push(y);
   save(); closeStay(); render();
@@ -2281,6 +2328,8 @@ async function openPhotoList(items, k){
   $('#phSave').href = url || '#'; $('#phSave').download = `${fileName(tripTitle(state))}-${it.date}-${k + 1}.jpg`;
   $('#phPrev').hidden = $('#phNext').hidden = items.length < 2;
   $('#phMap').hidden = ph.lat == null;
+  $('#phLoc').classList.toggle('warn', ph.lat == null);
+  $('#phLocMenu').hidden = true;
   $('#phDlg').hidden = false;
 }
 function closePhoto(){ $('#phDlg').hidden = true; phView = null; renderJournal(); renderPhotoMarkers(); }
@@ -2304,6 +2353,30 @@ $('#phDel').onclick = async () => {
   save();
   const rest = phView.items.filter(x => x !== it);
   rest.length ? openPhotoList(rest, Math.min(phView.k, rest.length - 1)) : closePhoto();
+};
+// Aufnahmeort festlegen: einen Ort des Tages wählen oder auf der Karte antippen (für Fotos ohne GPS)
+let photoPick = null;                                 // { date, id } – nächstes Antippen der Karte setzt den Ort
+$('#phLoc').onclick = () => {
+  const it = phView.items[phView.k], ph = phRef(it), menu = $('#phLocMenu');
+  if (!menu.hidden) { menu.hidden = true; return; }
+  const n = days().length, i = state.start ? nightsBetween(state.start, it.date) + 1 : 0;
+  const places = [...routed().filter(s => effDay(s, n) === i), ...staysOn(it.date).filter(y => y.lat != null)];
+  menu.innerHTML = `<div class="pl-h">${L2('Wo wurde das Foto aufgenommen?', 'Where was this photo taken?')}</div>`
+    + places.map((p, k) => `<button type="button" data-k="${k}">${ti(p.from ? 'bed' : 'map-pin')}${esc(p.name)}</button>`).join('')
+    + `<button type="button" data-pick="1">${ti('hand-finger')}${L2('Auf der Karte antippen …', 'Tap on the map …')}</button>`
+    + (ph.lat != null ? `<button type="button" data-clear="1" class="pl-clear">${ti('map-pin-off')}${L2('Ort entfernen', 'Remove location')}</button>` : '');
+  menu.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (b.dataset.clear) { delete ph.lat; delete ph.lon; save(); toast(L2('Ort entfernt.', 'Location removed.')); openPhotoList(phView.items, phView.k); return; }
+    if (b.dataset.pick) {
+      photoPick = { date: it.date, id: it.id }; closePhoto();
+      if (matchMedia('(max-width:800px)').matches) document.documentElement.style.setProperty('--sheet', '18vh');
+      toast(L2('Tippe jetzt auf die Stelle in der Karte, wo das Foto entstanden ist.', 'Now tap the spot on the map where the photo was taken.'), false, { label: L2('Abbrechen', 'Cancel'), fn: () => { photoPick = null; } });
+      return;
+    }
+    const p = places[+b.dataset.k]; ph.lat = p.lat; ph.lon = p.lon; save(); renderPhotoMarkers();
+    toast(L2(`Ort gesetzt: ${p.name}`, `Location set: ${p.name}`)); openPhotoList(phView.items, phView.k);
+  });
+  menu.hidden = false;
 };
 // Zum Aufnahmeort auf der Karte springen
 $('#phMap').onclick = () => {
@@ -3098,9 +3171,78 @@ async function renderOfflineInfo(){
 function openOffline(){
   $('#offDlg').hidden = false;
   tileCount = null; renderOfflineInfo(); askTiles('tile-count');
+  checkTripOffline();
   if (!navigator.serviceWorker?.controller) $('#offTiles').textContent = 'Kartenspeicher steht erst nach einmaligem Neuladen der App bereit.';
 }
 $('#offBtn').onclick = openOffline;
+
+// ---------- Offline-Check für die geöffnete Reise ----------
+// Prüft im Kartenspeicher, ob rund um jeden Ort der Reise die Kartenteile in Zoomstufe 16 schon liegen.
+// Fehlende Orte zeigt die App nacheinander an – beim Ansehen speichert der Service Worker die Teile
+// (das erlauben die OpenStreetMap-Regeln; Vorab-Downloads ganzer Gebiete nicht).
+const OFF_Z = 16;
+const tileXY = (lat, lon, z) => { const n = 2 ** z, r = lat * Math.PI / 180;
+  return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; };
+function tripPlaces(){
+  if (!state) return [];
+  const n = days().length, out = [], seen = new Set();
+  const add = (p, kind, day) => { const [x, y] = tileXY(p.lat, p.lon, OFF_Z), k = x + ':' + y; if (seen.has(k)) return; seen.add(k); out.push({ name: p.name, lat: p.lat, lon: p.lon, kind, day, x, y }); };
+  (state.stays || []).filter(y => y.lat != null).sort((a, b) => a.from.localeCompare(b.from)).forEach(y => add(y, 'stay', 0));
+  routed().filter(s => effDay(s, n)).forEach(s => add(s, 'stop', effDay(s, n)));
+  return out;
+}
+async function placeOffline(p){
+  let c; try { c = await caches.open('reiseplaner-karten-v1'); } catch { return null; }
+  const hosts = ['https://tile.openstreetmap.de', 'https://tile.openstreetmap.org'];
+  const need = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (const h of hosts) {
+    let have = 0;
+    for (const [dx, dy] of need) if (await c.match(`${h}/${OFF_Z}/${p.x + dx}/${p.y + dy}.png`)) have++;
+    if (have === need.length) return true;
+  }
+  return false;
+}
+let offMissing = [];
+async function checkTripOffline(){
+  const box = $('#offTrip');
+  if (!state || !$('#home').hidden || !('caches' in window)) { box.hidden = true; return; }
+  const places = tripPlaces();
+  box.hidden = false;
+  if (!places.length) { $('#offTripSum').textContent = L2('Diese Reise hat noch keine Orte auf der Karte.', 'This trip has no places on the map yet.'); $('#offTripList').innerHTML = ''; $('#offGuideBtn').hidden = true; $('#offTripBar').style.width = '0'; return; }
+  $('#offTripSum').textContent = L2('Diese Reise wird geprüft …', 'Checking this trip …');
+  offMissing = [];
+  for (const p of places) if (!(await placeOffline(p))) offMissing.push(p);
+  const ok = places.length - offMissing.length;
+  $('#offTripSum').innerHTML = `<b>${esc(tripTitle(state))}</b>: ` + (offMissing.length
+    ? L2(`${ok} von ${places.length} Orten offline bereit`, `${ok} of ${places.length} places ready offline`)
+    : L2(`alle ${places.length} Orte offline bereit ✓`, `all ${places.length} places ready offline ✓`));
+  $('#offTripBar').style.width = (ok / places.length * 100) + '%';
+  $('#offTripList').innerHTML = offMissing.slice(0, 8).map(p => `<li>${ti(p.kind === 'stay' ? 'bed' : 'map-pin')}<span>${esc(p.name)}${p.day ? ` <small>${L2('Tag', 'Day')} ${p.day}</small>` : ''}</span></li>`).join('')
+    + (offMissing.length > 8 ? `<li class="more">${L2(`und ${offMissing.length - 8} weitere`, `and ${offMissing.length - 8} more`)}</li>` : '');
+  $('#offGuideBtn').hidden = !offMissing.length;
+}
+let offGuide = null;                                  // { list, k }
+function offGuideShow(){
+  const g = offGuide, p = g.list[g.k];
+  $('#offGuideTxt').innerHTML = `${L2('Offline vorbereiten', 'Preparing offline')} · ${g.k + 1}/${g.list.length}: <b>${esc(p.name)}</b>`;
+  $('#offGuideNext').innerHTML = g.k + 1 < g.list.length ? `${L2('Nächster Ort', 'Next place')}${ti('chevron-right')}` : `${L2('Fertig', 'Done')}${ti('check')}`;
+  if (matchMedia('(max-width:800px)').matches) document.documentElement.style.setProperty('--sheet', '18vh');
+  map.setView([p.lat, p.lon], OFF_Z);
+}
+$('#offGuideBtn').onclick = () => {
+  if (!offMissing.length) return;
+  if (!navigator.onLine) { toast(L2('Dafür braucht es Internet (am besten WLAN).', 'This needs internet (ideally Wi-Fi).'), true); return; }
+  $('#offDlg').hidden = true;
+  offGuide = { list: offMissing.slice(), k: 0 }; $('#offGuide').hidden = false; offGuideShow();
+};
+$('#offGuideNext').onclick = () => {
+  if (offGuide.k + 1 < offGuide.list.length) { offGuide.k++; offGuideShow(); return; }
+  $('#offGuideEnd').click();
+};
+$('#offGuideEnd').onclick = () => {
+  $('#offGuide').hidden = true; offGuide = null;
+  setTimeout(() => { openOffline(); }, 600);           // kurz warten, bis die letzten Kartenteile gespeichert sind
+};
 $('#offClose').onclick = () => { $('#offDlg').hidden = true; };
 $('#offDlg').onclick = e => { if (e.target.id === 'offDlg') $('#offDlg').hidden = true; };
 $('#offClear').onclick = () => { if (confirm('Alle gespeicherten Kartenteile löschen? Ohne Internet ist die Karte dann leer, bis du sie dir wieder ansiehst.')) askTiles('tile-clear'); };
@@ -4714,7 +4856,8 @@ function renderToday(){
     ${(() => { const pl = p || next; if (!pl || pl.lat == null) return ''; const st = sunTimes(pl.lat, pl.lon, date), tz = tzFor(), f = d => d ? d.toLocaleTimeString(LOC, { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit' }) : '–';
       const b = state.budget || {}, sp = (b.items || []).filter(x => x.date === date).reduce((a, x) => a + (x.eur || 0), 0);
       return `<div class="td-stay">${ti('sunrise')} ${f(st.rise)} · ${ti('sunset-2')} ${f(st.set)}${b.daily ? ` &nbsp;·&nbsp; ${ti('wallet')} heute ${fmtEur(sp)} von ${fmtEur(b.daily)}` : ''}</div>`; })()}
-    ${stay ? `<div class="td-stay">${ti(stayIcon(stay))} Heute Nacht: <b>${esc(stay.name)}</b>${stay.lat != null ? ` <a target="_blank" rel="noopener" href="${navUrl(stay, 'walk')}" title="Navigation zur Unterkunft">${ti('navigation')}</a>` : ''} <button type="button" class="td-taxi" title="Taxi-Karte: Adresse in Landesschrift">${ti('car')}</button></div>` : (i < n ? `<div class="td-stay no">${ti('alert-triangle')} Für heute Nacht ist noch keine Unterkunft eingetragen.</div>` : '')}
+    ${stay ? `<div class="td-stay">${ti(stayIcon(stay))} Heute Nacht: <b>${esc(stay.name)}</b>${stay.lat != null ? ` <a target="_blank" rel="noopener" href="${navUrl(stay, 'walk')}" title="Navigation zur Unterkunft">${ti('navigation')}</a>` : ''} <button type="button" class="td-taxi" title="Taxi-Karte: Adresse in Landesschrift">${ti('car')}</button>${stay.info ? ` <button type="button" class="td-yi" title="WLAN, Türcode, Check-in">${ti('key')}</button>` : ''}${stay.from === date && stay.info?.cin ? `<span class="td-ci">${L2('Check-in ab', 'Check-in from')} ${stay.info.cin}</span>` : ''}</div>` : (i < n ? `<div class="td-stay no">${ti('alert-triangle')} Für heute Nacht ist noch keine Unterkunft eingetragen.</div>` : '')}
+    ${(state.stays || []).filter(y => y.to === date).map(y => `<div class="td-stay td-out">${ti('door-exit')} ${L2('Check-out heute', 'Check-out today')}: <b>${esc(y.name)}</b>${y.info?.cout ? ` ${L2('bis', 'by')} <b>${y.info.cout}</b>` : ''}</div>`).join('')}
     ${stops.some(s => s.visited) ? `<button type="button" class="td-reset">Häkchen „war da“ zurücksetzen</button>` : ''}`;
   if (next) {
     box.querySelector('.td-taxi')?.addEventListener('click', () => openTaxi(stay));
@@ -4722,6 +4865,8 @@ function renderToday(){
     box.querySelector('.td-show').onclick = () => { highlightStop(next.id, true, true); map.flyTo([next.lat, next.lon], 16); };
   }
   box.querySelector('.td-reset')?.addEventListener('click', () => { stops.forEach(s => delete s.visited); save(); render(); });
+  box.querySelector('.td-yi')?.addEventListener('click', () => openStayInfo(stay));
+  if (!next) box.querySelector('.td-taxi')?.addEventListener('click', () => openTaxi(stay));
 }
 // Startbildschirm: Hinweis, wenn gerade eine Reise läuft
 function renderHomeToday(){
@@ -6011,8 +6156,8 @@ const HELP = [
         `<p>Each day shows the weather: the forecast for the next 2 weeks, otherwise the typical weather of recent years ("rain in 1 of 3 years"). On rainy days <b>☔ Plan B</b> suggests indoor places. Public holidays and peak seasons appear in the day header and under <b>Essentials</b>.</p>`] },
   { id: 'offline', cat: 'during', icon: 'wifi-off', go: 'settings',
     t: ['Offline nutzen', 'Using it offline'], k: 'offline internet karte kacheln ohne netz roaming offline maps tiles no connection',
-    b: [`<p>Die App funktioniert nach dem ersten Öffnen auch ohne Internet. Kartenteile, die du dir angesehen hast, werden gemerkt. Unter <b>Einstellungen → Offline-Karten</b> siehst du, wie viel gespeichert ist. Tipp: vor der Reise die Gegenden einmal in der Karte durchzoomen.</p>`,
-        `<p>After opening it once, the app also works without internet. Map pieces you have looked at are remembered. Under <b>Settings → Offline maps</b> you see how much is stored. Tip: zoom through the areas on the map once before the trip.</p>`] },
+    b: [`<p>Die App funktioniert nach dem ersten Öffnen auch ohne Internet. Kartenteile, die du dir angesehen hast, werden gemerkt. Unter <b>Einstellungen → Offline-Karten</b> siehst du, wie viel gespeichert ist – und für die geöffnete Reise, welche Orte schon offline bereit sind. Mit <b>Fehlende Orte nacheinander ansehen</b> gehst du sie im WLAN einmal durch.</p>`,
+        `<p>After opening it once, the app also works without internet. Map pieces you have looked at are remembered. Under <b>Settings → Offline maps</b> you see how much is stored – and, for the open trip, which places are ready offline. With <b>View missing places one by one</b> you go through them once on Wi-Fi.</p>`] },
   { id: 'info', cat: 'during', icon: 'shield-check', go: 'info',
     t: ['Notfall, Sprachführer, Landestipps, Doku-Safe', 'Emergency, phrase guide, country tips, document safe'], k: 'notruf botschaft versicherung allergie sprache sätze trinkgeld stecker safe pass kopie verschlüsselt emergency embassy insurance allergy phrases tipping plug encrypted',
     b: [`<p>Im Reiter <b>Wichtiges</b>:</p><ul><li><b>Notfall:</b> Notrufnummern des Landes, Botschaft, Versicherung, Allergien (in Landessprache anzeigbar). Persönliche Angaben bleiben nur auf diesem Gerät.</li><li><b>Sprachführer</b> mit Aussprache und Vorlesen.</li><li><b>Landestipps:</b> Trinkgeld, Bargeld, Kleidung, Stecker, Leitungswasser. Dazu Ortszeit und Jetlag-Tipps.</li><li><b>Doku-Safe:</b> Fotos von Pass, Tickets usw. – mit Passwort verschlüsselt, nur auf dem Gerät.</li></ul>`,
@@ -6037,6 +6182,10 @@ const HELP = [
     t: ['Google Drive, Sicherung und Geräte', 'Google Drive, backup and devices'], k: 'google drive abgleich sync sicherung backup wiederherstellen export import geräte handy pc restore devices',
     b: [`<p>Über <b>Menü → Google-Drive-Abgleich</b> verbindest du die App mit deinem eigenen Google-Skript (Anleitung: ANLEITUNG-Google-Drive). Danach sind Reisen, Fotos, Belege und Vorlagen auf allen Geräten gleich. Unabhängig davon speichert <b>Menü → Sichern</b> alle Reisen samt Bildern als Datei; <b>Wiederherstellen</b> liest sie wieder ein.</p><p>Nur auf dem Gerät bleiben: Videos, Sprachnotizen, Doku-Safe, persönliche Notfall-Angaben und Pass-Datum.</p>`,
         `<p>Via <b>Menu → Google Drive sync</b> you connect the app to your own Google script (guide: ANLEITUNG-Google-Drive). After that, trips, photos, receipts and templates are the same on all devices. Independently, <b>Menu → Back up</b> saves all trips including pictures as a file; <b>Restore</b> reads it back in.</p><p>Kept on the device only: videos, voice notes, document safe, personal emergency details and passport date.</p>`] },
+  { id: 'together', cat: 'data', icon: 'users', go: null,
+    t: ['Gemeinsam planen (mehrere Handys und PC)', 'Plan together (several phones and PCs)'], k: 'gemeinsam zusammen partner frau mann mitreisende teilen qr code verbinden gleichzeitig together share partner companions connect qr simultaneous',
+    b: [`<p>Ist Google Drive verbunden, öffne <b>Google Drive</b> (Knopf oben auf der Startseite) → <b>Gemeinsam planen</b> → <b>QR-Code zeigen</b>. Auf dem anderen Handy den Code mit der Kamera scannen (oder den Link schicken) und bestätigen. Danach sehen alle verbundenen Geräte dieselben Reisen.</p><p>Änderungen erscheinen nach etwa 15 Sekunden auf den anderen Geräten. Ändern zwei gleichzeitig, führt die App beides zusammen – nur wenn beide <i>dasselbe</i> Feld unterschiedlich ändern, gewinnt die neuere Änderung. Gib jedem Gerät einen Namen, dann siehst du, wer etwas geändert hat. Dafür muss die neue Code.gs übernommen sein (Anleitung, Abschnitt „Gemeinsam planen“).</p>`,
+        `<p>With Google Drive connected, open <b>Google Drive</b> (button at the top of the start screen) → <b>Plan together</b> → <b>Show QR code</b>. Scan the code with the camera of the other phone (or send the link) and confirm. All connected devices then see the same trips.</p><p>Changes show up on the other devices after about 15 seconds. If two people change something at the same time, the app merges both – only if both change <i>the same</i> field differently does the newer change win. Give each device a name to see who changed something. This needs the new Code.gs (guide, section “Plan together”).</p>`] },
   { id: 'install', cat: 'data', icon: 'device-mobile', go: null,
     t: ['Als App auf dem Handy, Schnellstart', 'As an app on your phone, shortcuts'], k: 'installieren startbildschirm app handy android iphone schnellstart kurzbefehle install home screen shortcuts',
     b: [`<p>Öffne die Seite in Chrome (Android) bzw. Safari (iPhone) und wähle <b>Zum Startbildschirm hinzufügen</b>. Dann startet der Reiseplaner wie eine App. Lange auf das App-Symbol drücken zeigt <b>Schnellstart</b>: Heute, Neue Notiz, Ort merken, In meiner Nähe. Links aus Google Maps oder TikTok kannst du direkt an die App <b>teilen</b>.</p>`,
@@ -6432,6 +6581,11 @@ async function nearbyPois(lat, lon){
 }
 async function mapTap(e){
   const { lat, lng } = e.latlng;
+  if (photoPick) {                                    // Foto-Ort wird gerade gewählt
+    const ph = jEntry(photoPick.date).photos.find(p => p.id === photoPick.id); photoPick = null;
+    if (ph) { ph.lat = Math.round(lat * 1e6) / 1e6; ph.lon = Math.round(lng * 1e6) / 1e6; save(); renderPhotoMarkers(); toast(L2('Ort für das Foto gespeichert.', 'Photo location saved.')); }
+    return;
+  }
   const div = document.createElement('div'); div.className = 'poi-pop';
   div.innerHTML = `<div class="pp-h">${ti('map-search')} ${L2('Was ist hier?', 'What’s here?')}</div><div class="pp-list"><div class="pp-wait">${L2('Orte in der Nähe werden gesucht …', 'Looking for places nearby …')}</div></div>`;
   const pop = L.popup({ maxWidth: 320, minWidth: 250, className: 'poi-popup' }).setLatLng(e.latlng).setContent(div).openOn(map);
@@ -7819,7 +7973,7 @@ function cleanTrip(t){
     };
   }).filter(Boolean);
   return {
-    id: str(t.id, 40), v: 2, title: str(t.title, 60), country: CODES.includes(t.country) ? t.country : 'IT',
+    id: str(t.id, 40), v: 2, ...(str(t.by, 30).trim() ? { by: str(t.by, 30).trim() } : {}), title: str(t.title, 60), country: CODES.includes(t.country) ? t.country : 'IT',
     start: isDate(t.start), end: isDate(t.end), roads: t.roads !== false, stops,
     activeDay: Number.isInteger(t.activeDay) || t.activeDay === '' ? t.activeDay : 1,
     stays: (Array.isArray(t.stays) ? t.stays : []).map(y => {
@@ -7832,7 +7986,8 @@ function cleanTrip(t){
         lat: hasLoc ? lat : null, lon: hasLoc ? lon : null,
         link: /^https?:\/\//i.test(y.link) ? str(y.link, 1000) : '',
         price: Number.isFinite(price) ? price : null, booked: !!y.booked, note: str(y.note, 300), ...whoClean(y),
-        ...(STAY_KINDS[y.kind] ? { kind: y.kind } : {}), ...transClean(y), ...(isDate(y.cancelUntil) ? { cancelUntil: y.cancelUntil } : {})
+        ...(STAY_KINDS[y.kind] ? { kind: y.kind } : {}), ...transClean(y), ...(isDate(y.cancelUntil) ? { cancelUntil: y.cancelUntil } : {}),
+        ...stayInfoClean(y.info)
       };
     }).filter(Boolean),
     mode: MODES[t.mode] ? t.mode : 'car',
@@ -8013,6 +8168,47 @@ function toast(text, bad = false, action = null){
 // Die App spricht mit deinem eigenen Google-Skript (Code.gs). Pro Reise gewinnt der neuere Stand,
 // Löschvermerke entfernen Reisen auf allen Geräten, Titelbilder werden nur bei Änderung übertragen.
 let syncTimer = null, syncing = false, syncAgain = false;
+
+// ---------- Gemeinsam bearbeiten ----------
+// Für jede Reise merkt sich das Gerät den zuletzt abgeglichenen Stand („Basis“, mit Versionsnummer vom Skript).
+// Haben zwei Geräte gleichzeitig geändert, werden die Änderungen Eintrag für Eintrag zusammengeführt:
+// was nur hier geändert wurde, bleibt; was nur drüben geändert wurde, kommt dazu; Gelöschtes bleibt gelöscht.
+// Nur wenn beide dasselbe Feld unterschiedlich geändert haben, gewinnt die neuere Änderung.
+const bases = {};                                       // id → { rev, data }
+let basesDirty = false;
+const basesReady = (async () => { try { const v = await idb.get('sync-bases'); if (v && typeof v === 'object') Object.assign(bases, v); } catch {} })();
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const stable = v => JSON.stringify(v, (k, x) => isObj(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x);
+const eqS = (a, b) => a === b || stable(a) === stable(b);
+const idArr = a => Array.isArray(a) && a.every(x => isObj(x) && typeof x.id === 'string' && x.id);
+function merge3(b, l, r, preferL){
+  if (eqS(l, r)) return l;
+  if (eqS(b, l)) return r;
+  if (eqS(b, r)) return l;
+  if (isObj(l) && isObj(r)) {
+    const bo = isObj(b) ? b : {}, out = {};
+    for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) {
+      const v = merge3(bo[k], l[k], r[k], preferL);
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  }
+  if (idArr(l) && idArr(r) && (l.length || r.length)) {
+    const bm = new Map((idArr(b) ? b : []).map(x => [x.id, x])), lm = new Map(l.map(x => [x.id, x])), rm = new Map(r.map(x => [x.id, x]));
+    const order = preferL ? [...l, ...r.filter(x => !lm.has(x.id))] : [...r, ...l.filter(x => !rm.has(x.id))];
+    const out = [];
+    for (const x of order) {
+      const li = lm.get(x.id), ri = rm.get(x.id), bi = bm.get(x.id);
+      if (li && ri) { out.push(merge3(bi, li, ri, preferL)); continue; }
+      const only = li || ri;
+      if (bi && eqS(bi, only)) continue;               // auf der anderen Seite gelöscht, hier unverändert → weg
+      out.push(only);                                  // neu – oder hier geändert, drüben gelöscht → behalten
+    }
+    return out;
+  }
+  return preferL ? l : r;
+}
+const saveBases = () => { if (basesDirty) { basesDirty = false; idb.set('sync-bases', bases).catch(() => {}); } };
 const saveSync = () => localStorage.setItem(SYNC, JSON.stringify(sync));
 const isScriptUrl = u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
 
@@ -8049,7 +8245,17 @@ async function runSync(){
     const sentTomb = { ...tomb };
     const sentTplTomb = tplTomb();
     const sentPast = pastData();
-    const d = await callScript({ action: 'sync', trips, deleted: sentTomb, templates: ownTpls(), tplDeleted: sentTplTomb, past: sentPast });
+    await basesReady;
+    // Selten: Einträge ohne feste ID o. ä. – cleanTrip würde jedes Mal neue Werte erzeugen. Dann einmal fest übernehmen.
+    for (let i = 0; i < trips.length; i++) {
+      const t = trips[i]; if (t === state && editingTrip()) continue;
+      const c1 = cleanTrip(t); if (!c1 || eqS(c1, cleanTrip(t))) continue;
+      trips[i] = c1; persist();
+      if (t === state) { state = c1; if ($('#home').hidden) { applyTripToUi(); render(); } }
+    }
+    // Nur geänderte Reisen schicken – mit der Version, auf der die Änderung beruht
+    const sendTrips = trips.filter(t => bases[t.id] && !eqS(cleanTrip(t), bases[t.id].data)).map(t => ({ ...t, _base: bases[t.id].rev }));
+    const d = await callScript({ action: 'sync', trips: sendTrips, deleted: sentTomb, templates: ownTpls(), tplDeleted: sentTplTomb, past: sentPast });
     // Früher bereiste Länder: der neuere Stand gewinnt (nur mit neuer Code.gs)
     if (d.past && typeof d.past === 'object') {
       const srv = cleanPast(d.past), loc = pastData();
@@ -8060,21 +8266,34 @@ async function runSync(){
     // 1. Reisen zusammenführen
     const local = Object.fromEntries(trips.map(t => [t.id, t]));
     const merged = [];
-    let openChanged = false;
+    let openChanged = false, openBy = '';
     for (const raw of d.trips || []) {
       const t = cleanTrip(raw); if (!t) continue;
+      const rev = Number.isFinite(+raw._rev) ? +raw._rev : 0;
       const l = local[t.id]; delete local[t.id];
-      const keepLocal = l && ((l.updated || 0) >= (t.updated || 0) || (l === state && editingTrip()));
-      if (keepLocal) { merged.push(l); if ((l.updated || 0) > (t.updated || 0)) syncAgain = true; }
-      else { merged.push(t); if (l && l === state) openChanged = true; }
+      if (!l) { merged.push(t); bases[t.id] = { rev, data: structuredClone(t) }; basesDirty = true; continue; }
+      if (l === state && editingTrip()) { merged.push(l); syncAgain = true; continue; }   // nicht unter den Fingern austauschen
+      const lc = cleanTrip(l), b = bases[t.id]?.data || undefined;
+      bases[t.id] = { rev, data: structuredClone(t) }; basesDirty = true;
+      if (eqS(lc, t)) { merged.push(l); continue; }
+      const m = merge3(b, lc, t, (lc.updated || 0) >= (t.updated || 0));
+      m.updated = t.updated;
+      if (eqS(m, t)) merged.push(t);
+      else { m.updated = Math.max(Date.now(), (t.updated || 0) + 1); merged.push(m); syncAgain = true; }   // Zusammengeführtes zurückschicken
+      if (l === state && !eqS({ ...m, updated: 0, by: '' }, { ...lc, updated: 0, by: '' })) { openChanged = true; openBy = t.by || ''; }
     }
     // Lokale Reisen, die drüben fehlen: behalten, außer sie wurden anderswo gelöscht
     for (const l of Object.values(local)) {
       const del = d.deleted?.[l.id];
-      if (del && (l.updated || 0) <= del) { if (l === state) openChanged = true; continue; }
+      if (del && (l.updated || 0) <= del) { if (l === state) openChanged = true; delete bases[l.id]; basesDirty = true; continue; }
       merged.push(l);
+      if (!bases[l.id] || bases[l.id].data) { bases[l.id] = { rev: 0, data: null }; basesDirty = true; }   // neu: beim nächsten Durchgang hochladen
       syncAgain = true;                                     // während des Abgleichs angelegt – gleich nachschicken
     }
+    for (const id in bases) if (!merged.some(t => t.id === id)) { delete bases[id]; basesDirty = true; }
+    saveBases();
+    if (d.stand) { sync.stand = d.stand; sync.noStand = false; }
+    sync.collab = d.rev === 2;
     trips = merged;
     persist();
     for (const id in sentTomb) if (tomb[id] === sentTomb[id]) delete tomb[id];   // drüben angekommen
@@ -8149,6 +8368,7 @@ async function runSync(){
       else if (now !== state || openChanged) {
         state = now;
         if ($('#home').hidden) { applyTripToUi(); render(); }
+        if (openChanged && $('#home').hidden && openBy && openBy !== deviceName()) toast(L2(`Aktualisiert – geändert auf „${openBy}“.`, `Updated – changed on “${openBy}”.`));
       }
     }
     if (!$('#home').hidden) renderHome();
@@ -8188,7 +8408,42 @@ function openSyncDlg(){
       + (sync.tplOld ? `<br><span style="color:var(--gold2)">Packlisten-Vorlagen werden noch nicht abgeglichen – bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Packlisten-Vorlagen“).</span>` : '')
     : 'Gleicht deine Reisen samt Titelbildern zwischen PC und Handy ab und sichert sie in deinem Google Drive. Einmalig brauchst du dafür ein eigenes Google-Skript – die Schritte stehen in <b>ANLEITUNG-Google-Drive.md</b> im Ordner Reiseplaner.';
   if (!on) { $('#sUrl').value = ''; $('#sKey').value = ''; }
+  $('#syncShare').hidden = !on;
+  $('#syncQr').innerHTML = ''; $('#syncQr').hidden = true;
+  $('#sDevice').value = deviceName();
+  $('#syncCollabOld').hidden = !on || sync.collab !== false;
   $('#syncDlg').hidden = false;
+}
+const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+const connectLink = () => `${location.origin}${location.pathname}#connect=${b64u(JSON.stringify({ u: sync.url, k: sync.key }))}`;
+$('#syncQrBtn').onclick = async () => {
+  const box = $('#syncQr');
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = `<span class="hint-small">${L2('QR-Code wird erstellt …', 'Creating QR code …')}</span>`;
+  try { box.innerHTML = await qrSvg(connectLink()); } catch { box.innerHTML = `<span class="hint-small">${L2('QR-Code braucht einmal Internet.', 'The QR code needs internet once.')}</span>`; }
+};
+$('#syncLinkBtn').onclick = async () => {
+  const url = connectLink();
+  try { if (navigator.share) { await navigator.share({ title: 'Reiseplaner', text: L2('Reiseplaner verbinden – gemeinsam planen:', 'Connect Reiseplaner – plan together:'), url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast(L2('Link kopiert.', 'Link copied.')); } catch { prompt(L2('Link kopieren:', 'Copy link:'), url); }
+};
+$('#sDevice').onchange = e => { const v = e.target.value.trim().slice(0, 30); if (v) localStorage.setItem(DEVICE_KEY, v); else localStorage.removeItem(DEVICE_KEY); e.target.value = deviceName(); toast(L2(`Dieses Gerät heißt jetzt „${deviceName()}“.`, `This device is now called “${deviceName()}”.`)); };
+// Link „#connect=…“ von einem anderen Gerät geöffnet: dieses Gerät mit demselben Google-Skript verbinden
+async function handleConnect(code){
+  let c; try { c = JSON.parse(unb64u(code)); } catch { toast(L2('Der Verbindungslink ist unvollständig.', 'The connection link is incomplete.'), true); return; }
+  if (!isScriptUrl(c?.u) || String(c?.k || '').length < 20) { toast(L2('Der Verbindungslink ist ungültig.', 'The connection link is invalid.'), true); return; }
+  if (sync.url === c.u && sync.key === c.k) { toast(L2('Dieses Gerät ist schon verbunden.', 'This device is already connected.')); return; }
+  if (!confirm(L2('Dieses Gerät mit dem gemeinsamen Reiseplaner verbinden?\n\nDanach erscheinen hier alle Reisen aus diesem Google Drive. Änderungen sehen alle verbundenen Geräte nach wenigen Sekunden.'
+    + (sync.url ? '\n\nDie bisherige Verbindung dieses Geräts wird ersetzt.' : ''),
+    'Connect this device to the shared trip planner?\n\nAll trips from that Google Drive will then appear here. Changes show up on all connected devices within seconds.'
+    + (sync.url ? '\n\nThis device’s current connection will be replaced.' : '')))) return;
+  try {
+    await callScript({ action: 'ping' }, { url: c.u, key: c.k });
+    sync = { url: c.u, key: c.k }; saveSync();
+    await runSync();
+    toast(sync.err ? L2('Verbunden, aber der Abgleich ist fehlgeschlagen: ', 'Connected, but syncing failed: ') + sync.err : L2('Verbunden – ihr plant jetzt gemeinsam.', 'Connected – you are now planning together.'), !!sync.err);
+  } catch (err) { toast(L2('Verbindung fehlgeschlagen: ', 'Connection failed: ') + (err.message || err), true); }
 }
 $('#btnSync').onclick = openSyncDlg;
 $('#syncClose').onclick = () => { $('#syncDlg').hidden = true; };
@@ -8219,6 +8474,15 @@ $('#syncForm').onsubmit = async e => {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(300); });
 addEventListener('online', () => scheduleSync(300));
 setInterval(() => { if (document.visibilityState === 'visible') scheduleSync(0); }, 5 * 60 * 1000);
+// Gemeinsam bearbeiten: alle 15 Sekunden kurz nachfragen, ob ein anderes Gerät etwas geändert hat
+let standTick = 0;
+async function pollStand(){
+  if (!sync.url || syncing || document.visibilityState !== 'visible' || !navigator.onLine) return;
+  if (sync.noStand) { if (++standTick % 4 === 0) scheduleSync(0); return; }   // altes Skript: jede Minute ganz abgleichen
+  try { const r = await callScript({ action: 'stand' }); if (r.stand && r.stand !== sync.stand) scheduleSync(0); }
+  catch (e) { if (/Unbekannte Aktion/.test(e.message || '')) { sync.noStand = true; saveSync(); } }
+}
+setInterval(pollStand, 15000);
 
 // Ältere Reisen kennen noch keine Bild-Version: einmalig nachtragen
 async function initImageVersions(){
@@ -8563,6 +8827,7 @@ applyCols3();
 
 // ---------- Start ----------
 const sharedParams = new URLSearchParams(location.search);
+const connectCode = /^#connect=([\w-]+)$/.exec(location.hash)?.[1];
 history.replaceState({}, '', location.pathname);         // geteilte Parameter aus der Adresse nehmen
 renderHome();
 renderSyncState();
@@ -8570,6 +8835,7 @@ initGlobe();
 initImageVersions().then(() => scheduleSync(500));
 handleShare(sharedParams);
 handleShortcut(sharedParams.get('go'));
+if (connectCode) setTimeout(() => handleConnect(connectCode), 400);
 
 // Offline-Fähigkeit und Installation
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

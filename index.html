@@ -23,10 +23,10 @@ try { const t = localStorage.getItem('reiseplaner.theme'); if (t && t !== 'midni
 </script>
 <script>
 // Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
-try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=57"><\/script>'); } } catch {}
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=58"><\/script>'); } } catch {}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<link rel="stylesheet" href="app.css?v=57">
+<link rel="stylesheet" href="app.css?v=58">
 </head>
 <body>
 <div class="app">
@@ -413,6 +413,12 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </aside>
 <div id="map"></div>
+<div class="off-guide" id="offGuide" hidden>
+  <i class="ti ti-wifi-off" aria-hidden="true"></i>
+  <span id="offGuideTxt"></span>
+  <button type="button" class="primary" id="offGuideNext">Nächster Ort<i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+  <button type="button" id="offGuideEnd" title="Beenden"><i class="ti ti-x" aria-hidden="true"></i></button>
+</div>
 <aside id="side3" class="side3" hidden aria-label="Auf einen Blick">
   <div class="s3-head"><span class="brand">Auf einen Blick</span><button type="button" class="s3-close" id="s3Close" title="Zurück zur 2-Spalten-Ansicht"><i class="ti ti-layout-sidebar-right-collapse" aria-hidden="true"></i></button></div>
 </aside>
@@ -806,6 +812,18 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
         <div><label for="yLink">Buchungslink</label><input id="yLink" inputmode="url" placeholder="https://…"></div>
       </div>
       <div><label for="yNote">Notiz</label><input id="yNote" maxlength="300" placeholder="Check-in ab 15 Uhr, Frühstück inklusive …"></div>
+      <details class="y-info" id="yInfoBox">
+        <summary><i class="ti ti-key" aria-hidden="true"></i>Infos für vor Ort <small>WLAN, Türcode, Check-in</small></summary>
+        <div class="grid2">
+          <div><label for="yWifi">WLAN-Name</label><input id="yWifi" maxlength="80" autocomplete="off" spellcheck="false"></div>
+          <div><label for="yWifiPw">WLAN-Passwort</label><input id="yWifiPw" maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+          <div><label for="yDoor">Türcode / Schlüsselbox</label><input id="yDoor" maxlength="80" autocomplete="off" spellcheck="false"></div>
+          <div><label for="yTel">Telefon der Unterkunft</label><input id="yTel" type="tel" maxlength="40" autocomplete="off"></div>
+          <div><label for="yCin">Check-in ab</label><input id="yCin" type="time"></div>
+          <div><label for="yCout">Check-out bis</label><input id="yCout" type="time"></div>
+        </div>
+        <p class="small-note">Wird mit der Reise gespeichert. Ist Google Drive verbunden, sehen es auch die anderen verbundenen Geräte.</p>
+      </details>
       <label class="check"><input type="checkbox" id="yBooked"> Schon gebucht</label>
       <div style="margin-top:8px"><label for="yCancel2">Kostenlos stornierbar bis (optional)</label><input type="date" id="yCancel2"></div>
       <div class="dlg-err" id="yErr"></div>
@@ -838,10 +856,12 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
     <img id="phImg" alt="">
     <button type="button" class="ph-nav prev" id="phPrev" aria-label="Vorheriges Foto"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
     <button type="button" class="ph-nav next" id="phNext" aria-label="Nächstes Foto"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+    <div class="ph-locmenu" id="phLocMenu" hidden></div>
     <div class="ph-bar">
       <input id="phCap" placeholder="Bildunterschrift …" maxlength="200">
       <span id="phPos"></span>
       <button type="button" id="phMap" title="Aufnahmeort auf der Karte zeigen"><i class="ti ti-map-pin" aria-hidden="true"></i></button>
+      <button type="button" id="phLoc" title="Aufnahmeort festlegen oder ändern"><i class="ti ti-map-pin-cog" aria-hidden="true"></i></button>
       <button type="button" id="phCard" title="Postkarte erstellen und teilen"><i class="ti ti-mail-heart" aria-hidden="true"></i></button>
       <button type="button" id="phCover" title="Als Titelbild der Reise verwenden"><i class="ti ti-photo-star" aria-hidden="true"></i></button>
       <a class="btn" id="phSave" title="Foto speichern"><i class="ti ti-download" aria-hidden="true"></i></a>
@@ -860,6 +880,17 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
+<!-- Infos zur Unterkunft für vor Ort -->
+<div class="modal" id="yiDlg" hidden>
+  <div class="dlg yi-dlg">
+    <div class="dlg-body">
+      <h2 id="yiTitle"></h2>
+      <div id="yiBody"></div>
+      <div class="dlg-bar"><button type="button" id="yiEdit"><i class="ti ti-pencil" aria-hidden="true"></i>Bearbeiten</button><span class="sp"></span><button type="button" class="primary" id="yiClose">Schließen</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- Dialog: Offline & Navi-Apps -->
 <div class="modal" id="offDlg" hidden>
   <div class="dlg">
@@ -872,6 +903,12 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
           <b>Tipp:</b> Schau dir vor der Abreise (im WLAN) jeden Tag einmal an – tipp auf den Tag und zoom auf die Orte,
           die du zu Fuß erkunden willst. Satellitenbilder werden nicht gespeichert.</p>
         <div class="off-stat"><span id="offTiles"></span><button type="button" class="linklike" id="offClear">Löschen</button></div>
+        <div class="off-trip" id="offTrip" hidden>
+          <div class="off-h2"><i class="ti ti-map-check" aria-hidden="true"></i><span id="offTripSum">Diese Reise wird geprüft …</span></div>
+          <div class="off-bar"><i id="offTripBar"></i></div>
+          <ul class="off-miss" id="offTripList"></ul>
+          <button type="button" class="primary" id="offGuideBtn" style="justify-content:center;padding:10px" hidden><i class="ti ti-player-play" aria-hidden="true"></i>Fehlende Orte nacheinander ansehen</button>
+        </div>
         <p class="dlg-text small-note">Ganze Gebiete auf Knopfdruck herunterzuladen erlauben die OpenStreetMap-Server nicht – dafür gibt es die Navi-Apps unten.</p>
       </div>
 
@@ -934,6 +971,18 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
         <div><label for="sUrl">Web-App-Adresse</label><input id="sUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
         <div><label for="sKey">Schlüssel</label><input id="sKey" placeholder="aus dem Protokoll von „verbindungscode“"></div>
       </div>
+      <div class="sync-share" id="syncShare" hidden>
+        <div class="off-h"><i class="ti ti-users" aria-hidden="true"></i>Gemeinsam planen</div>
+        <p class="dlg-text">Verbinde weitere Handys oder PCs – auch die von Mitreisenden. Alle sehen und bearbeiten dieselben Reisen, Änderungen erscheinen nach wenigen Sekunden überall. Ändern zwei gleichzeitig, wird beides zusammengeführt.</p>
+        <div class="row" style="gap:8px">
+          <button type="button" id="syncQrBtn"><i class="ti ti-qrcode" aria-hidden="true"></i>QR-Code zeigen</button>
+          <button type="button" id="syncLinkBtn"><i class="ti ti-share" aria-hidden="true"></i>Link schicken</button>
+        </div>
+        <div class="sync-qr" id="syncQr" hidden></div>
+        <p class="small-note"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Wer diesen Code oder Link hat, kann alle Reisen in diesem Google Drive sehen und ändern – nur an Mitreisende geben.</p>
+        <p class="small-note" id="syncCollabOld" hidden style="color:var(--gold2)">Für sicheres gleichzeitiges Bearbeiten bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Gemeinsam planen“).</p>
+        <div><label for="sDevice">Name dieses Geräts</label><input id="sDevice" maxlength="30" placeholder="z. B. Handy Anna"></div>
+      </div>
       <div class="dlg-err" id="syncErr"></div>
       <div class="dlg-bar">
         <button type="button" class="danger-btn" id="syncDisconnect">Trennen</button>
@@ -958,6 +1007,6 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
-<script defer src="app.js?v=57"></script>
+<script defer src="app.js?v=58"></script>
 </body>
 </html>
