@@ -23,10 +23,10 @@ try { const t = localStorage.getItem('reiseplaner.theme'), r = document.document
 </script>
 <script>
 // Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
-try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=66"><\/script>'); } } catch {}
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=67"><\/script>'); } } catch {}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<link rel="stylesheet" href="app.css?v=66">
+<link rel="stylesheet" href="app.css?v=67">
 </head>
 <body>
 <div class="app">
@@ -477,6 +477,8 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
               <button type="button" role="menuitem" id="hmHelp"><i class="ti ti-help-circle" aria-hidden="true"></i><span>Hilfe &amp; Anleitung<small>Anleitung zu allen Funktionen, mit Suche</small></span></button>
               <button type="button" role="menuitem" id="hmLang"><i class="ti ti-language" aria-hidden="true"></i><span>Sprache / Language<small>Deutsch ⇄ English</small></span></button>
               <button type="button" role="menuitem" id="hmSettings"><i class="ti ti-settings" aria-hidden="true"></i><span>Einstellungen<small>Design, Export, Drucken</small></span></button>
+              <hr>
+              <button type="button" role="menuitem" id="hmUpd"><i class="ti ti-refresh" aria-hidden="true"></i><span>Nach neuer Fassung suchen<small id="hmVer"></small></span></button>
             </div>
           </div>
         </div>
@@ -1020,6 +1022,6 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
-<script defer src="app.js?v=66"></script>
+<script defer src="app.js?v=67"></script>
 </body>
 </html>

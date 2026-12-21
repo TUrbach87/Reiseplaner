@@ -104,6 +104,14 @@ const ti = (name, label = '') => SVG_ICONS[name]
   ? `<i class="ti ti-svg" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:1em;height:1em;display:block" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${SVG_ICONS[name]}</svg></i>${label}`
   : `<i class="ti ti-${name}" aria-hidden="true"></i>${label}`;
 const $ = s => document.querySelector(s);
+// Versionsnummer der App – bei jeder Fassung mit sw.js (CACHE) und index.html (?v=) erhöhen.
+// Wird gleich am Anfang angezeigt, damit man sie auch sieht, wenn später etwas nicht lädt.
+const APP_VER = 67;
+try {
+  const vt = (localStorage.getItem('reiseplaner.lang') === 'en' ? `Version ${APP_VER}` : `Fassung ${APP_VER}`) + (location.protocol === 'file:' ? (localStorage.getItem('reiseplaner.lang') === 'en' ? ' · PC file' : ' · PC-Datei') : '');
+  if ($('#appVer')) $('#appVer').textContent = 'Reiseplaner ' + vt;
+  if ($('#hmVer')) $('#hmVer').textContent = vt;
+} catch {}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -9185,8 +9193,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 // ---------- Neue Fassung erkennen ----------
 // Die Versionsnummer steht im Service Worker (CACHE 'reiseplaner-vNN'). Kommt die App aus dem Hintergrund zurück
 // (oder alle 30 Minuten), fragt sie online nach. Ist dort eine neuere Fassung, erscheint ein Hinweis zum Neuladen.
-const APP_VER = 66;   // bei jeder Fassung mit sw.js (CACHE) und index.html (?v=) erhöhen
-$('#appVer').textContent = L2(`Reiseplaner Fassung ${APP_VER}`, `Travel planner version ${APP_VER}`) + (location.protocol === 'file:' ? L2(' (PC-Datei)', ' (PC file)') : '');
+// APP_VER steht ganz oben in app.js
 let updLast = 0, updShown = 0;
 async function checkUpdate(manual){
   if (!location.protocol.startsWith('http') && !manual) return;
@@ -9219,6 +9226,7 @@ function showUpdate(v){
   });
 }
 $('#updCheck').onclick = () => checkUpdate(true);
+$('#hmUpd').onclick = () => { $('#homeMenu').hidden = true; $('#homeMenuBtn')?.setAttribute('aria-expanded', 'false'); checkUpdate(true); };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 addEventListener('focus', () => checkUpdate());
 setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(); }, 30 * 60e3);
