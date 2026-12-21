@@ -106,7 +106,7 @@ const ti = (name, label = '') => SVG_ICONS[name]
 const $ = s => document.querySelector(s);
 // Versionsnummer der App – bei jeder Fassung mit sw.js (CACHE) und index.html (?v=) erhöhen.
 // Wird gleich am Anfang angezeigt, damit man sie auch sieht, wenn später etwas nicht lädt.
-const APP_VER = 68;
+const APP_VER = 69;
 try {
   const vt = (localStorage.getItem('reiseplaner.lang') === 'en' ? `Version ${APP_VER}` : `Fassung ${APP_VER}`) + (location.protocol === 'file:' ? (localStorage.getItem('reiseplaner.lang') === 'en' ? ' · PC file' : ' · PC-Datei') : '');
   if ($('#appVer')) $('#appVer').textContent = 'Reiseplaner ' + vt;
@@ -8603,7 +8603,7 @@ async function runSync(){
         } else if (!here.has(id) && there.has(id)) {
           renderSyncState('running', `Foto ${moved + 1} laden …`);
           const r = await callScript({ action: 'getPhoto', id });
-          if (typeof r.data === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(r.data)) { await idb.set('ph-' + id, await (await fetch(r.data)).blob()); moved++; }
+          if (typeof r.data === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(r.data)) { await idb.set('ph-' + id, await (await fetch(r.data)).blob()); moved++; if (state && tripPhotoIds(state).includes(id)) openChanged = true; }
         }
       }
       sync.photosOld = false;
