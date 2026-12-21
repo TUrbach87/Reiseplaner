@@ -106,7 +106,7 @@ const ti = (name, label = '') => SVG_ICONS[name]
 const $ = s => document.querySelector(s);
 // Versionsnummer der App – bei jeder Fassung mit sw.js (CACHE) und index.html (?v=) erhöhen.
 // Wird gleich am Anfang angezeigt, damit man sie auch sieht, wenn später etwas nicht lädt.
-const APP_VER = 69;
+const APP_VER = 70;
 try {
   const vt = (localStorage.getItem('reiseplaner.lang') === 'en' ? `Version ${APP_VER}` : `Fassung ${APP_VER}`) + (location.protocol === 'file:' ? (localStorage.getItem('reiseplaner.lang') === 'en' ? ' · PC file' : ' · PC-Datei') : '');
   if ($('#appVer')) $('#appVer').textContent = 'Reiseplaner ' + vt;
@@ -8505,6 +8505,7 @@ async function callScript(body, conn = sync){
 // Tippt gerade jemand in der geöffneten Reise? Dann die Reise nicht unter den Fingern austauschen.
 const editingTrip = () => $('#home').hidden && document.activeElement?.closest?.('#sheet') && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
 
+var rejectWarned = false;   // Hinweis auf abgelehnte Fotos nur einmal pro Sitzung
 async function runSync(){
   if (!sync.url) return;
   if (syncing) { syncAgain = true; return; }
@@ -8563,6 +8564,7 @@ async function runSync(){
     for (const id in bases) if (!merged.some(t => t.id === id)) { delete bases[id]; basesDirty = true; }
     saveBases();
     if (d.stand) { sync.stand = d.stand; sync.noStand = false; }
+    sync.script = +d.skript || 0;
     sync.collab = d.rev === 2;
     trips = merged;
     persist();
@@ -8594,19 +8596,22 @@ async function runSync(){
       const there = new Set(d.photos), used = [];
       trips.forEach(t => used.push(...tripPhotoIds(t)));
       const here = new Set((await idb.keys()).filter(k => String(k).startsWith('ph-')).map(k => k.slice(3)));
-      let moved = 0;
+      let moved = 0, rejected = 0;
       for (const id of used) {
         if (moved >= 12) { syncAgain = true; break; }
         if (here.has(id) && !there.has(id)) {
           const b = await idb.get('ph-' + id);
-          if (b) { renderSyncState('running', `Foto ${moved + 1} hochladen …`); await callScript({ action: 'putPhoto', id, data: await blobToDataUrl(b) }); moved++; }
+          if (b) { renderSyncState('running', `Foto ${moved + 1} hochladen …`); const r = await callScript({ action: 'putPhoto', id, data: await blobToDataUrl(b) }); if (r?.unbekannt) rejected++; else { there.add(id); moved++; } }
         } else if (!here.has(id) && there.has(id)) {
           renderSyncState('running', `Foto ${moved + 1} laden …`);
           const r = await callScript({ action: 'getPhoto', id });
-          if (typeof r.data === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(r.data)) { await idb.set('ph-' + id, await (await fetch(r.data)).blob()); moved++; if (state && tripPhotoIds(state).includes(id)) openChanged = true; }
+          if (typeof r.data === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(r.data)) { await idb.set('ph-' + id, await (await fetch(r.data)).blob()); here.add(id); moved++; if (state && tripPhotoIds(state).includes(id)) openChanged = true; }
         }
       }
       sync.photosOld = false;
+      const all = [...new Set(used)];
+      sync.photoInfo = { all: all.length, here: all.filter(id => here.has(id)).length, there: all.filter(id => there.has(id)).length, rejected };
+      if (rejected && !rejectWarned) { rejectWarned = true; toast(L2(`${rejected} Foto(s) lehnt dein Google-Skript ab – bitte die neue Code.gs bereitstellen (Details unter Google-Drive-Abgleich).`, `Your Google script rejects ${rejected} photo(s) – please deploy the new Code.gs (details under Google Drive sync).`), true); }
       await cleanupPhotos();
     } else sync.photosOld = trips.some(t => tripPhotoIds(t).length);   // altes Skript ohne Fotos
 
@@ -8676,6 +8681,9 @@ function openSyncDlg(){
   $('#syncErr').textContent = on && sync.err ? 'Letzter Fehler: ' + sync.err : '';
   $('#syncInfo').innerHTML = on
     ? `Verbunden mit deinem Google Drive (Ordner „Reiseplaner Sync“).<br>Letzter Abgleich: <b>${sync.last ? new Date(sync.last).toLocaleString(LOC, { dateStyle: 'medium', timeStyle: 'short' }) : 'noch keiner'}</b>.<br>Änderungen werden nach wenigen Sekunden automatisch übertragen.`
+      + `<br>${L2('Google-Skript', 'Google script')}: <b>${sync.script ? L2(`Stand ${sync.script}`, `version ${sync.script}`) : L2('älterer Stand', 'older version')}</b>${sync.script >= 3 ? ' ✓' : ''}`
+      + (sync.photoInfo?.all ? `<br>${L2('Fotos', 'Photos')}: <b>${sync.photoInfo.there} ${L2('von', 'of')} ${sync.photoInfo.all}</b> ${L2('in Google Drive', 'in Google Drive')}, <b>${sync.photoInfo.here} ${L2('von', 'of')} ${sync.photoInfo.all}</b> ${L2('auf diesem Gerät', 'on this device')}` : '')
+      + (sync.photoInfo?.rejected || (sync.url && sync.last && sync.script < 3) ? `<br><span style="color:var(--gold2)">${L2('Dein Google-Skript ist nicht auf dem neuesten Stand' + (sync.photoInfo?.rejected ? ` und lehnt ${sync.photoInfo.rejected} Foto(s) ab` : '') + '. Bitte die Code.gs aus dem Reiseplaner-Ordner einfügen, speichern und dann <b>Bereitstellen → Bereitstellungen verwalten → Bearbeiten (Stift) → Version: Neue Version → Bereitstellen</b>. Nicht „Neue Bereitstellung“ wählen – das ergibt eine neue Adresse, mit der die App nicht verbunden ist.', 'Your Google script is out of date' + (sync.photoInfo?.rejected ? ` and rejects ${sync.photoInfo.rejected} photo(s)` : '') + '. Paste the Code.gs from the Reiseplaner folder, save, then <b>Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy</b>. Do not choose “New deployment” – that creates a new address the app is not connected to.')}</span>` : '')
       + (sync.photosOld ? `<br><span style="color:var(--gold2)">Tagebuchfotos werden noch nicht gesichert – bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Tagebuchfotos“).</span>` : '')
       + (sync.tplOld ? `<br><span style="color:var(--gold2)">Packlisten-Vorlagen werden noch nicht abgeglichen – bitte die neue Code.gs übernehmen (Anleitung, Abschnitt „Packlisten-Vorlagen“).</span>` : '')
     : 'Gleicht deine Reisen samt Titelbildern zwischen PC und Handy ab und sichert sie in deinem Google Drive. Einmalig brauchst du dafür ein eigenes Google-Skript – die Schritte stehen in <b>ANLEITUNG-Google-Drive.md</b> im Ordner Reiseplaner.';
