@@ -972,6 +972,17 @@ button.cty{cursor:pointer;text-transform:none;letter-spacing:0;font-weight:500;m
 .idea-card.done .stop{opacity:.6}
 .idea-card.done input.name{text-decoration:line-through;color:var(--faint)}
 .idea-card .actions .go{color:var(--gold2);border-color:var(--gold)}
+.imap{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;border:1.5px dashed var(--line2);color:var(--faint);cursor:pointer;position:relative;transition:all .15s}
+.imap input{position:absolute;opacity:0;pointer-events:none}
+.imap .ti{font-size:16px}
+.imap:hover{border-color:#be8cff;color:#be8cff}
+.imap.on{border:1.5px solid #be8cff;background:#be8cff;color:#fff;box-shadow:0 2px 8px -2px rgba(190,140,255,.7)}
+.imap:focus-within{outline:2px solid var(--gold);outline-offset:1px}
+.imap-bar{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.imap-bar>.ti{color:#be8cff;font-size:16px}
+.imap-bar span{flex:1}
+.imap-bar b{color:var(--ink);font-weight:600}
+.imap-bar .linklike{font-size:12.5px}
 .results li .mk{padding:6px 8px}
 .results small.trl{color:var(--gold2);font-size:12.5px}
 .results small.trl .ti{font-size:13px}

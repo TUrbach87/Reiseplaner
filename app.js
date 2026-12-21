@@ -4123,6 +4123,7 @@ function showPane(p){
   if (p === 'info' && state && typeof renderInfo === 'function') setTimeout(renderInfo, 0);
   const changed = p !== curPane;
   curPane = p; localStorage.setItem('reiseplaner.pane', p);
+  if (typeof renderIdeaMarkers === 'function') { renderIdeaMarkers(); if (changed && p === 'ideas') setTimeout(fitIdeas, 350); }
   $('#sheet').dataset.pane = p;
   document.querySelectorAll('.rt').forEach(b => { b.classList.toggle('on', b.dataset.pane === p); b.setAttribute('aria-current', b.dataset.pane === p ? 'page' : 'false'); });
   if (changed) {
@@ -4346,11 +4347,21 @@ $('#flDel').onclick = () => {
 // ---------- Merkliste ----------
 function renderIdeas(){
   const list = (state.ideas ||= []), box = $('#idList');
+  setTimeout(renderIdeaMarkers, 0);
   const open = list.filter(i => !i.done).length;
   $('#idSum').textContent = list.length ? `${open} offen` : '';
   box.innerHTML = list.length ? '' : `<div class="pane-empty" style="margin-top:10px">Noch nichts gemerkt. Tipp: Bei der Ortssuche unter <b>Reiseplan</b> legt ${ti('bookmark')} einen Ort hier ab, statt ihn gleich in die Route zu nehmen.</div>`;
+  const places = list.filter(i => i.lat != null);
+  if (places.length) {
+    const n = places.filter(ideaOnMap).length, bar = document.createElement('div');
+    bar.className = 'imap-bar';
+    bar.innerHTML = `${ti('map-pin')}<span>${L2('Auf der Karte', 'On the map')}: <b>${n} ${L2('von', 'of')} ${places.length}</b></span>
+      <button type="button" class="linklike" data-v="1">${L2('Alle', 'All')}</button><button type="button" class="linklike" data-v="0">${L2('Keine', 'None')}</button>`;
+    bar.querySelectorAll('button').forEach(b => b.onclick = () => { setIdeaOnMap(places.map(i => i.id), b.dataset.v === '1'); renderIdeas(); if (b.dataset.v === '1') setTimeout(fitIdeas, 50); });
+    box.appendChild(bar);
+  }
   list.forEach(i => {
-    if (i.lat != null) { box.appendChild(ideaCard(i)); return; }
+    if (i.lat != null) { box.appendChild(ideaCard(i)); return; }   // Orte: volle Karte
     const el = document.createElement('div');
     el.className = 'idea' + (i.done ? ' done' : '');
     const place = i.lat != null;
@@ -4375,6 +4386,52 @@ function renderIdeas(){
     box.appendChild(el);
   });
 }
+// Orte der Merkliste auf der Karte – nur solange der Reiter „Merkliste“ offen ist
+var IDEA_PIN = '#be8cff', ideaLayer = L.layerGroup().addTo(map), ideaMarkers = new Map();   // var: showPane läuft schon vorher
+// Welche Orte der Merkliste auf der Karte erscheinen, wählt man per Haken – gespeichert nur auf diesem Gerät
+var IDEA_MAP_KEY = 'reiseplaner.ideaMap';
+function ideaMapSet(){ try { return new Set(JSON.parse(localStorage.getItem(IDEA_MAP_KEY) || '[]')); } catch { return new Set(); } }
+function ideaOnMap(i){ return ideaMapSet().has(i.id); }
+function setIdeaOnMap(ids, on){
+  const st = ideaMapSet(); ids.forEach(id => on ? st.add(id) : st.delete(id));
+  const valid = new Set(); trips.forEach(t => (t.ideas || []).forEach(x => valid.add(x.id)));
+  if (state) (state.ideas || []).forEach(x => valid.add(x.id));
+  localStorage.setItem(IDEA_MAP_KEY, JSON.stringify([...st].filter(id => valid.has(id))));
+}
+function renderIdeaMarkers(){
+  if (!ideaLayer) return;
+  ideaLayer.clearLayers(); ideaMarkers.clear();
+  if (!state || curPane !== 'ideas') return;
+  const sel = ideaMapSet();
+  (state.ideas || []).filter(i => i.lat != null && sel.has(i.id)).forEach(i => {
+    const sym = STOP_ICONS[i.icon]?.icon, more = stopIcons(i).length - 1;
+    const m = L.marker([i.lat, i.lon], { zIndexOffset: i.done ? 600 : 1800, icon: icon(ti('bookmark'), IDEA_PIN, i.done, sym, more) })
+      .addTo(ideaLayer).bindTooltip(`${esc(i.name)} · ${L2('Merkliste', 'Wishlist')}${i.done ? ' · ' + L2('erledigt', 'done') : ''}`, { direction: 'top' })
+      .on('click', () => {
+        const c = document.querySelector(`.idea-card[data-id="${i.id}"]`);
+        if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); highlightIdea(i.id, true); }
+      });
+    ideaMarkers.set(i.id, m);
+  });
+}
+var ideaHl = null;
+function highlightIdea(id, on){
+  if (ideaHl && (ideaHl !== id || !on)) { ideaMarkers.get(ideaHl)?.getElement()?.querySelector('.pin')?.classList.remove('hl'); document.querySelector(`.idea-card[data-id="${ideaHl}"] > .stop`)?.classList.remove('hl'); ideaHl = null; }
+  if (!on) return;
+  const m = ideaMarkers.get(id); if (!m) return;
+  m.getElement()?.querySelector('.pin')?.classList.add('hl');
+  document.querySelector(`.idea-card[data-id="${id}"] > .stop`)?.classList.add('hl');
+  ideaHl = id;
+}
+// Karte so zoomen, dass alle (offenen) Orte der Merkliste zu sehen sind
+function fitIdeas(){
+  if (!state) return;
+  const sel = ideaMapSet(), l = (state.ideas || []).filter(i => i.lat != null && sel.has(i.id));
+  if (!l.length) return;
+  if (l.length === 1) map.flyTo([l[0].lat, l[0].lon], Math.max(map.getZoom(), 14), { duration: .8 });
+  else map.flyToBounds(L.latLngBounds(l.map(i => [i.lat, i.lon])), { ...fitOpts(15), duration: .8 });
+}
+
 // Ort der Merkliste – gleiche Möglichkeiten wie ein Stopp im Reiseplan (Symbole, Notiz, Öffnungszeiten, Infos, Videos)
 function ideaCard(i){
   const ic = stopIcons(i), hc = hoursChip(i);
@@ -4385,6 +4442,7 @@ function ideaCard(i){
     <div class="stop">
       <div class="stop-top">
         <input type="checkbox" class="idone" ${i.done ? 'checked' : ''} title="${L2('Erledigt', 'Done')}" aria-label="${L2('Erledigt', 'Done')}">
+        <label class="imap${ideaOnMap(i) ? ' on' : ''}" title="${L2('Auf der Karte zeigen', 'Show on map')}"><input type="checkbox" ${ideaOnMap(i) ? 'checked' : ''} aria-label="${L2('Auf der Karte zeigen', 'Show on map')}">${ti('map-pin')}</label>
         <button type="button" class="sicon${ic.length ? ' set' : ''}${ic.length > 1 ? ' multi' : ''}" title="${ic.length ? esc(ic.map(k => STOP_ICONS[k].label).join(', ')) + ' – Symbole ändern' : 'Symbole wählen (Museum, Schrein, Gullideckel …)'}" aria-label="Symbole wählen">${ic.length ? ic.slice(0, 3).map(k => ti(STOP_ICONS[k].icon)).join('') + (ic.length > 3 ? `<em>+${ic.length - 3}</em>` : '') : ti('category-plus')}</button>
         <input class="name" value="${esc(i.name)}" aria-label="Name">
         <button class="del" title="Entfernen" aria-label="Entfernen">${ti('x')}</button>
@@ -4410,6 +4468,10 @@ function ideaCard(i){
       <div class="vid-err"></div>
     </div>`;
   wrap.querySelector('.idone').onchange = e => { i.done = e.target.checked; save(); renderIdeas(); updateRail(); };
+  wrap.querySelector('.imap input').onchange = e => {
+    setIdeaOnMap([i.id], e.target.checked); renderIdeas();
+    if (e.target.checked) setTimeout(fitIdeas, 50);
+  };
   wrap.querySelector('.name').onchange = e => { const v = e.target.value.trim(); if (!v) { e.target.value = i.name; return; } i.name = v; if (!i.local) { delete i.trans; delete i.localMt; } save(); render(); };
   wrap.querySelector('.sicon').onclick = e => openIconPicker(e.currentTarget, i, { multi: true });
   wrap.querySelector('.nbtn').onclick = () => openNote(i);
@@ -4424,7 +4486,13 @@ function ideaCard(i){
     toast(`„${i.name}“ ist jetzt im Reiseplan.`, false, { label: 'Ansehen', fn: () => showPane('plan') });
   };
   const card = wrap.querySelector('.stop');
-  card.addEventListener('click', e => { if (!e.target.closest('button,a,input,select,textarea,.vid')) marqueeCard(card); });
+  card.addEventListener('mouseenter', () => highlightIdea(i.id, true));
+  card.addEventListener('mouseleave', () => highlightIdea(i.id, false));
+  card.addEventListener('click', e => {
+    if (e.target.closest('button,a,input,select,textarea,.vid')) return;
+    highlightIdea(i.id, true); marqueeCard(card);
+    const m = ideaMarkers.get(i.id); if (m) { const o = fitOpts(); map.panInside(m.getLatLng(), { paddingTopLeft: [40, 60], paddingBottomRight: [40, o.paddingBottomRight[1] + 40] }); m.openTooltip(); }
+  });
   bindVideos(wrap, i);
   return wrap;
 }
