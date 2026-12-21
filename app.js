@@ -91,7 +91,17 @@ const KEY = 'reiseplaner.v1';
 // Tagesfarben, abgestimmt auf den dunklen Hintergrund (Tag 1 = Gold)
 const COLORS = ['#d4b06a','#7fb2ff','#f08a6c','#b69cff','#ff7aa2','#6fd3a0','#f2b35e','#5fd0e0','#e88bf0','#a8d46f'];
 const IDEA_COLOR = '#6b7489';
-const ti = (name, label = '') => `<i class="ti ti-${name}" aria-hidden="true"></i>${label}`;
+// Eigene, gezeichnete Symbole (Sammeln): werden wie Tabler-Symbole über ti() eingesetzt und nehmen die Schriftfarbe an
+const SVG_ICONS = {
+  'x-goshuin': '<rect x="5.2" y="2.4" width="13.6" height="19.2" rx="2.4" stroke-width="1.7"/><text x="12" y="10.4" font-size="6.6" font-family="Yu Mincho,YuMincho,Hiragino Mincho ProN,Noto Serif JP,Noto Serif CJK JP,MS Mincho,serif" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">御</text><text x="12" y="17.4" font-size="5.6" font-family="Yu Mincho,YuMincho,Hiragino Mincho ProN,Noto Serif JP,Noto Serif CJK JP,MS Mincho,serif" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">朱印</text>',
+  'x-pokefuta': '<circle cx="12" cy="12" r="10.4" stroke-width="1.7"/><circle cx="12" cy="12" r="7.6" stroke-width="1"/><path d="M19.90 12.00L21.75 13.72L19.42 14.70L20.57 16.95L18.05 17.08L18.36 19.58L15.95 18.84L15.39 21.30L13.37 19.78L12.00 21.90L10.63 19.78L8.61 21.30L8.05 18.84L5.64 19.58L5.95 17.08L3.43 16.95L4.58 14.70L2.25 13.72L4.10 12.00L2.25 10.28L4.58 9.30L3.43 7.05L5.95 6.92L5.64 4.42L8.05 5.16L8.61 2.70L10.63 4.22L12.00 2.10L13.37 4.22L15.39 2.70L15.95 5.16L18.36 4.42L18.05 6.92L20.57 7.05L19.42 9.30L21.75 10.28Z" stroke-width=".9"/><g transform="translate(12 12) scale(0.97) translate(-12 -12)"><path d="M6.58 10.6A5.6 5.6 0 0 1 17.42 10.6H14.88A3.2 3.2 0 0 0 9.12 10.6z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="5.6"/><path d="M6.4 12h3.9M13.7 12h3.9"/><circle cx="12" cy="12" r="1.7"/></g>',
+  'x-ekistamp': '<rect x="2.4" y="2.4" width="19.2" height="19.2" rx="4.2" stroke-width="1.8"/><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.6" stroke-width=".8"/><g transform="translate(12 12) scale(0.9) translate(-12 -12)"><rect x="8" y="6.3" width="8" height="9.2" rx="2.2"/><rect x="9.5" y="7.9" width="5" height="3.1" rx=".7"/><circle cx="10.1" cy="13.4" r=".55" fill="currentColor"/><circle cx="13.9" cy="13.4" r=".55" fill="currentColor"/><path d="M9.6 15.5 8.5 17.7M14.4 15.5l1.1 2.2M8.9 16.9h6.2"/></g>',
+  'x-castlestamp': '<rect x="2.4" y="2.4" width="19.2" height="19.2" rx="4.2" stroke-width="1.8"/><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.6" stroke-width=".8"/><g transform="translate(12 12) scale(0.9) translate(-12 -12)"><path d="M9 9.3Q12 6.1 15 9.3"/><path d="M12 7.5v-1"/><rect x="10.1" y="9.3" width="3.8" height="2.2"/><path d="M7.4 12.6Q12 9.7 16.6 12.6"/><rect x="9" y="12.6" width="6" height="2.2"/><path d="M8.1 14.8h7.8l1.3 2.9H6.8z"/></g>',
+  'x-manhole': '<circle cx="12" cy="12" r="10.4" stroke-width="1.7"/><circle cx="12" cy="12" r="7.6" stroke-width="1"/><path d="M19.90 12.00L21.75 13.72L19.42 14.70L20.57 16.95L18.05 17.08L18.36 19.58L15.95 18.84L15.39 21.30L13.37 19.78L12.00 21.90L10.63 19.78L8.61 21.30L8.05 18.84L5.64 19.58L5.95 17.08L3.43 16.95L4.58 14.70L2.25 13.72L4.10 12.00L2.25 10.28L4.58 9.30L3.43 7.05L5.95 6.92L5.64 4.42L8.05 5.16L8.61 2.70L10.63 4.22L12.00 2.10L13.37 4.22L15.39 2.70L15.95 5.16L18.36 4.42L18.05 6.92L20.57 7.05L19.42 9.30L21.75 10.28Z" stroke-width=".9"/><path d="M9.6 6.6v10.8M14.4 6.6v10.8M6.6 9.6h10.8M6.6 14.4h10.8" stroke-width="1.1"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+};
+const ti = (name, label = '') => SVG_ICONS[name]
+  ? `<i class="ti ti-svg" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:1em;height:1em;display:block" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${SVG_ICONS[name]}</svg></i>${label}`
+  : `<i class="ti ti-${name}" aria-hidden="true"></i>${label}`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -4787,11 +4797,11 @@ $('#icSet').onclick = () => { const v = parseInt((prompt('Aktuelles Guthaben lau
 const COLLECT_GROUPS = { japan: 'Japan', stamp: 'Stempel', keep: 'Andenken' };
 const COLLECT_KINDS = {
   manholecard: { g: 'japan', label: 'Gullideckel-Karte', icon: 'cards' },
-  manhole:     { g: 'japan', label: 'Gullideckel (Foto)', icon: 'circle-dot' },
-  pokefuta:    { g: 'japan', label: 'Poké-Deckel',        icon: 'pokeball' },
-  ekistamp:    { g: 'japan', label: 'Eki-Stempel',        icon: 'train' },
-  goshuin:     { g: 'japan', label: 'Goshuin',            icon: 'torii' },
-  castlestamp: { g: 'japan', label: 'Burgen-Stempel',     icon: 'building-castle' },
+  manhole:     { g: 'japan', label: 'Gullideckel (Foto)', icon: 'x-manhole' },
+  pokefuta:    { g: 'japan', label: 'Poké-Deckel',        icon: 'x-pokefuta' },
+  ekistamp:    { g: 'japan', label: 'Eki-Stempel',        icon: 'x-ekistamp' },
+  goshuin:     { g: 'japan', label: 'Goshuin',            icon: 'x-goshuin' },
+  castlestamp: { g: 'japan', label: 'Burgen-Stempel',     icon: 'x-castlestamp' },
   roadstation: { g: 'japan', label: 'Michi-no-Eki-Stempel', icon: 'road' },
   damcard:     { g: 'japan', label: 'Damm-Karte',         icon: 'droplet' },
   omamori:     { g: 'japan', label: 'Omamori',            icon: 'heart' },
@@ -8033,7 +8043,7 @@ const kmBetween = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat =
 
 async function buildPrint(t, parts, withPhotos){
   const trTxt = x => x.local && x.local.toLowerCase() !== x.name.toLowerCase() ? `🌐 Original: ${esc(x.local)}` : x.trans ? `🌐 Deutsch: ${esc(x.trans)}` : x.localMt ? `🌐 ${esc(langName(t.country))}: ${esc(x.localMt)}` : '';
-  const pIc = k => k ? `<span class="pi" title="${esc(k.label)}"><i class="ti ti-${k.icon}"></i></span>` : '';
+  const pIc = k => k ? `<span class="pi" title="${esc(k.label)}">${ti(k.icon)}</span>` : '';
   const ds = days(), n = ds.length, route = routed(), on = k => parts.includes(k);
   const cover = await tripImage(t.id);
   const h2 = (k, extra = '') => `<h2><span class="ic">${PRINT_PARTS[k].label}</span>${extra}</h2>`;

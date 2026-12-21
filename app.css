@@ -1804,3 +1804,8 @@ details.y-info[open] summary{margin-bottom:4px}
 .np-nav.prev{left:12px;top:50%;transform:translateY(-50%)}
 .np-nav.next{right:12px;top:50%;transform:translateY(-50%)}
 .np-count{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#ddd;font-size:13px}
+
+/* Eigene, gezeichnete Symbole (SVG) – gleiche Größe wie Tabler-Symbole */
+.ti.ti-svg{display:inline-block;width:1em;height:1em;line-height:1;vertical-align:-.125em}
+.ti.ti-svg::before{content:none}
+.ti.ti-svg svg{width:100%;height:100%;overflow:visible}
