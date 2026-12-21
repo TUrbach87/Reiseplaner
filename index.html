@@ -23,10 +23,10 @@ try { const t = localStorage.getItem('reiseplaner.theme'), r = document.document
 </script>
 <script>
 // Sprache: bei English das Wörterbuch laden und die Seite bis zur Übersetzung verbergen
-try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=65"><\/script>'); } } catch {}
+try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('i18n-wait'); document.write('<script defer src="i18n-en.js?v=66"><\/script>'); } } catch {}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<link rel="stylesheet" href="app.css?v=65">
+<link rel="stylesheet" href="app.css?v=66">
 </head>
 <body>
 <div class="app">
@@ -103,6 +103,7 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
       <button id="tripPrint" title="Diese Reise drucken"><i class="ti ti-printer" aria-hidden="true"></i>Drucken</button>
       <button id="tripSettings" title="Design und Export"><i class="ti ti-palette" aria-hidden="true"></i>Design &amp; Export</button>
     </div>
+    <div class="app-ver"><i class="ti ti-info-circle" aria-hidden="true"></i><span id="appVer"></span><button type="button" class="linklike" id="updCheck">Nach neuer Fassung suchen</button></div>
   </section>
 
   <section data-pane="plan">
@@ -1019,6 +1020,6 @@ try { if (localStorage.getItem('reiseplaner.lang') === 'en') { document.document
   </div>
 </div>
 
-<script defer src="app.js?v=65"></script>
+<script defer src="app.js?v=66"></script>
 </body>
 </html>

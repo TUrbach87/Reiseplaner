@@ -9181,3 +9181,45 @@ if (connectCode) setTimeout(() => handleConnect(connectCode), 400);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+// ---------- Neue Fassung erkennen ----------
+// Die Versionsnummer steht im Service Worker (CACHE 'reiseplaner-vNN'). Kommt die App aus dem Hintergrund zurück
+// (oder alle 30 Minuten), fragt sie online nach. Ist dort eine neuere Fassung, erscheint ein Hinweis zum Neuladen.
+const APP_VER = 66;   // bei jeder Fassung mit sw.js (CACHE) und index.html (?v=) erhöhen
+$('#appVer').textContent = L2(`Reiseplaner Fassung ${APP_VER}`, `Travel planner version ${APP_VER}`) + (location.protocol === 'file:' ? L2(' (PC-Datei)', ' (PC file)') : '');
+let updLast = 0, updShown = 0;
+async function checkUpdate(manual){
+  if (!location.protocol.startsWith('http') && !manual) return;
+  if (!manual && Date.now() - updLast < 60e3) return;
+  updLast = Date.now();
+  try {
+    const base = location.protocol.startsWith('http') ? '' : APP_URL;
+    const txt = await (await fetch(`${base}sw.js?x=${Date.now()}`, { cache: 'no-store' })).text();
+    const v = +(/reiseplaner-v(\d+)/.exec(txt) || [])[1];
+    if (v > APP_VER) showUpdate(v);
+    else if (manual) toast(L2(`Du hast die neueste Fassung (${APP_VER}).`, `You have the latest version (${APP_VER}).`));
+    if (location.protocol.startsWith('http')) navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {});
+  } catch { if (manual) toast(L2('Keine Verbindung – später noch einmal versuchen.', 'No connection – please try again later.'), true); }
+}
+function showUpdate(v){
+  if (updShown >= v) return; updShown = v;
+  let bar = $('#updBar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'updBar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  const file = location.protocol === 'file:';
+  bar.innerHTML = `${ti('sparkles')}<span>${file ? L2(`Online gibt es Fassung ${v}. Die PC-Datei bitte neu erstellen lassen.`, `Version ${v} is online. Please get a new PC file.`) : L2(`Neue Fassung ${v} ist da.`, `New version ${v} is available.`)}</span>`
+    + (file ? '' : `<button type="button" class="primary" id="updGo">${ti('refresh')}${L2('Jetzt neu laden', 'Reload now')}</button>`)
+    + `<button type="button" class="x" id="updX" aria-label="${L2('Später', 'Later')}" title="${L2('Später', 'Later')}">${ti('x')}</button>`;
+  bar.hidden = false;
+  $('#updX').onclick = () => { bar.hidden = true; };
+  $('#updGo')?.addEventListener('click', async () => {
+    $('#updGo').disabled = true;
+    if (typeof ntEdit !== 'undefined' && ntEdit && ntDirty) try { saveNote(); } catch {}
+    try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {}
+    location.reload();
+  });
+}
+$('#updCheck').onclick = () => checkUpdate(true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+addEventListener('focus', () => checkUpdate());
+setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(); }, 30 * 60e3);
+setTimeout(() => checkUpdate(), 4000);
